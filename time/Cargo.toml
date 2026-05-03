@@ -1,0 +1,41 @@
+[package]
+name = "tlpi_time"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow       = { workspace = true }
+rustix       = { workspace = true }
+libc         = { workspace = true }
+nix          = { workspace = true }
+tlpi_common  = { path = "../tlpi_common" }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[bin]]
+name = "curr_time"
+path = "src/bin/curr_time.rs"
+
+[[bin]]
+name = "calendar_time"
+path = "src/bin/calendar_time.rs"
+
+[[bin]]
+name = "process_time"
+path = "src/bin/process_time.rs"
+
+[[bin]]
+name = "show_time"
+path = "src/bin/show_time.rs"
+
+[[bin]]
+name = "strtime"
+path = "src/bin/strtime.rs"
+
+[[bin]]
+name = "t_stime"
+path = "src/bin/t_stime.rs"
+
+[lints]
+workspace = true

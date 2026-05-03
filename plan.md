@@ -532,7 +532,7 @@ Crate: `rustix::system`
 ### `memalloc/` — Memory allocation
 Crate: `std` (Rust's allocator replaces `malloc`/`free`/`sbrk`)
 
-- [ ] `free_and_sbrk` → `free_and_sbrk.rs` — demonstrate `sbrk(2)` program break via `libc::sbrk`; note Rust equivalent is `GlobalAlloc`
+- [x] `free_and_sbrk` → `free_and_sbrk.rs` — demonstrate `sbrk(2)` program break via `libc::sbrk`; note Rust equivalent is `GlobalAlloc`
 
 ---
 
@@ -551,9 +551,9 @@ Crate: `rustix::mm`
 ### `vmem/` — Virtual memory
 Crate: `rustix::mm`
 
-- [ ] `t_mprotect` → `t_mprotect.rs` — `mprotect(2)` change page permissions
-- [ ] `memlock` → `memlock.rs` — `mlock(2)` / `munlock(2)` / `mlockall(2)` `[C]`
-- [ ] `madvise_dontneed` → `madvise_dontneed.rs` — `madvise(MADV_DONTNEED)` `[B]`
+- [x] `t_mprotect` → `t_mprotect.rs` — `mprotect(2)` change page permissions
+- [x] `memlock` → `memlock.rs` — `mlock(2)` / `munlock(2)` / `mlockall(2)` `[C]`
+- [x] `madvise_dontneed` → `madvise_dontneed.rs` — `madvise(MADV_DONTNEED)` `[B]`
 - [ ] `mseal` → `mseal.rs` — `mseal(2)` seal VMA permanently (6.8, new)
 
 ---
@@ -561,22 +561,22 @@ Crate: `rustix::mm`
 ### `time/` — Time and clocks
 Crate: `rustix::time`
 
-- [ ] `calendar_time` → `calendar_time.rs` — `time(2)`, `gmtime`, `localtime`, `mktime` via `rustix::time` + `time` crate
-- [ ] `process_time` → `process_time.rs` — `times(2)` user/sys CPU time
-- [ ] `show_time` → `show_time.rs` — `strftime` formatted output via `time` crate
-- [ ] `strtime` → `strtime.rs` — `strptime(3)` parse formatted time string
-- [ ] `curr_time` → `curr_time.rs` — `gettimeofday(2)` / `clock_gettime(CLOCK_REALTIME)`
-- [ ] `t_stime` → `t_stime.rs` — `stime(2)` set system clock (requires `CAP_SYS_TIME`) `[C]`
+- [x] `calendar_time` → `calendar_time.rs` — `time(2)`, `gmtime`, `localtime`, `mktime` via `rustix::time` + `time` crate
+- [x] `process_time` → `process_time.rs` — `times(2)` user/sys CPU time
+- [x] `show_time` → `show_time.rs` — `strftime` formatted output via `time` crate
+- [x] `strtime` → `strtime.rs` — `strptime(3)` parse formatted time string
+- [x] `curr_time` → `curr_time.rs` — `gettimeofday(2)` / `clock_gettime(CLOCK_REALTIME)`
+- [x] `t_stime` → `t_stime.rs` — `stime(2)` set system clock (requires `CAP_SYS_TIME`) `[C]`
 
 ---
 
 ### `timers/` — Interval timers and POSIX clocks
 Crate: `rustix::time`
 
-- [ ] `real_timer` → `real_timer.rs` — `setitimer(2)` `ITIMER_REAL` / `SIGALRM`
-- [ ] `t_nanosleep` → `t_nanosleep.rs` — `nanosleep(2)`, interrupted sleep restart
-- [ ] `t_clock_nanosleep` → `t_clock_nanosleep.rs` — `clock_nanosleep(2)` absolute wakeup
-- [ ] `demo_timerfd` → `demo_timerfd.rs` — `timerfd_create(2)`, `timerfd_settime`, `read` events
+- [x] `real_timer` → `real_timer.rs` — `setitimer(2)` `ITIMER_REAL` / `SIGALRM`
+- [x] `t_nanosleep` → `t_nanosleep.rs` — `nanosleep(2)`, interrupted sleep restart
+- [x] `t_clock_nanosleep` → `t_clock_nanosleep.rs` — `clock_nanosleep(2)` absolute wakeup
+- [x] `demo_timerfd` → `demo_timerfd.rs` — `timerfd_create(2)`, `timerfd_settime`, `read` events
 - [ ] `ptmr_sigev_signal` → `ptmr_sigev_signal.rs` — POSIX timer `SIGEV_SIGNAL` notification
 - [ ] `ptmr_sigev_thread` → `ptmr_sigev_thread.rs` — POSIX timer `SIGEV_THREAD` notification
 - [ ] `ptmr_null_evp` → `ptmr_null_evp.rs` — POSIX timer `SIGEV_NONE` / poll with `timer_gettime`
@@ -1046,7 +1046,7 @@ Crate: `libc`
 ### `memalloc/` — Memory Allocation
 Crate: `libc` (for `sbrk`), `std` (Rust allocator)
 
-- [ ] `free_and_sbrk` → `free_and_sbrk.rs` — demonstrate program break via `libc::sbrk`; contrast with Rust `Box`/`Vec` heap
+- [x] `free_and_sbrk` → `free_and_sbrk.rs` — demonstrate program break via `libc::sbrk`; contrast with Rust `Box`/`Vec` heap
 
 ---
 

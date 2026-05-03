@@ -10,8 +10,12 @@ members  = [
     "xattr",
     "syslim",
     "mmap",
+    "memalloc",
+    "vmem",
     "proc",
     "sysinfo",
+    "time",
+    "timers",
 ]
 resolver = "2"
 

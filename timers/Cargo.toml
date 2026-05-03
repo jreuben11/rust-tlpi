@@ -1,0 +1,32 @@
+[package]
+name = "timers"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow   = { workspace = true }
+rustix   = { workspace = true }
+libc     = { workspace = true }
+nix      = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[bin]]
+name = "t_nanosleep"
+path = "src/bin/t_nanosleep.rs"
+
+[[bin]]
+name = "t_clock_nanosleep"
+path = "src/bin/t_clock_nanosleep.rs"
+
+[[bin]]
+name = "demo_timerfd"
+path = "src/bin/demo_timerfd.rs"
+
+[[bin]]
+name = "real_timer"
+path = "src/bin/real_timer.rs"
+
+[lints]
+workspace = true

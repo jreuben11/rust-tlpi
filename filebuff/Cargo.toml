@@ -11,5 +11,17 @@ libc     = { workspace = true }
 [dev-dependencies]
 tempfile = { workspace = true }
 
+[[bin]]
+name = "copy_buf"
+path = "src/bin/copy_buf.rs"
+
+[[bin]]
+name = "direct_read"
+path = "src/bin/direct_read.rs"
+
+[[bin]]
+name = "write_bytes"
+path = "src/bin/write_bytes.rs"
+
 [lints]
 workspace = true

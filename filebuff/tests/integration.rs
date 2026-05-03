@@ -6,7 +6,7 @@ fn test_copy_buffered_roundtrip() {
     let src = dir.path().join("src.dat");
     let dst = dir.path().join("dst.dat");
     std::fs::write(&src, b"hello buffered world\n").unwrap();
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_copy"))
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_copy_buf"))
         .args([src.to_str().unwrap(), dst.to_str().unwrap(), "buf"])
         .output()
         .unwrap();
@@ -20,7 +20,7 @@ fn test_copy_raw_roundtrip() {
     let src = dir.path().join("src.dat");
     let dst = dir.path().join("dst.dat");
     std::fs::write(&src, b"hello raw world\n").unwrap();
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_copy"))
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_copy_buf"))
         .args([src.to_str().unwrap(), dst.to_str().unwrap(), "raw"])
         .output()
         .unwrap();
