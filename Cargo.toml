@@ -21,6 +21,7 @@ members  = [
     "time",
     "timers",
     "pgsjc",
+    "pipes",
     "procpri",
     "procres",
     "progconc",

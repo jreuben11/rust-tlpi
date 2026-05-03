@@ -732,13 +732,13 @@ Crate: `libc` (utmpx/wtmpx structures)
 ### `pipes/` — Pipes and FIFOs
 Crate: `rustix::pipe`
 
-- [ ] `simple_pipe` → `simple_pipe.rs` — `pipe(2)`, parent writes, child reads
-- [ ] `pipe_sync` → `pipe_sync.rs` — synchronize parent/child using pipe
-- [ ] `pipe_ls_wc` → `pipe_ls_wc.rs` — replicate `ls | wc` via `fork`/`exec`/`dup2`
-- [ ] `change_case` → `change_case.rs` — bidirectional pipe between processes
-- [ ] `popen_glob` → `popen_glob.rs` — `popen(3)` shell pipeline via `std::process::Command`
-- [ ] `fifo_seqnum_server` → `fifo_seqnum_server.rs` — server reads requests from FIFO, assigns sequence numbers `[D]`
-- [ ] `fifo_seqnum_client` → `fifo_seqnum_client.rs` — client sends request, reads result from private FIFO `[D]`
+- [x] `simple_pipe` → `simple_pipe.rs` — `pipe(2)`, parent writes, child reads
+- [x] `pipe_sync` → `pipe_sync.rs` — synchronize parent/child using pipe
+- [x] `pipe_ls_wc` → `pipe_ls_wc.rs` — replicate `ls | wc` via `fork`/`exec`/`dup2`
+- [x] `change_case` → `change_case.rs` — bidirectional pipe between processes
+- [x] `popen_glob` → `popen_glob.rs` — `popen(3)` shell pipeline via `std::process::Command`
+- [x] `fifo_seqnum_server` → `fifo_seqnum_server.rs` — server reads requests from FIFO, assigns sequence numbers `[D]`
+- [x] `fifo_seqnum_client` → `fifo_seqnum_client.rs` — client sends request, reads result from private FIFO `[D]`
 
 ---
 

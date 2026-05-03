@@ -16,7 +16,7 @@ cargo run -p fileio --bin copy -- src dst                       # run a specific
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # lints — all warnings are errors
 cargo fmt --check                                                # formatting gate
 cargo llvm-cov nextest --workspace --html                        # coverage report (HTML)
-cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs|demo_sched_fifo\.rs|rlimit_nproc\.rs|rusage_wait\.rs'   # coverage gate (CI)
+cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs|demo_sched_fifo\.rs|rlimit_nproc\.rs|rusage_wait\.rs|simple_pipe\.rs|change_case\.rs|pipe_sync\.rs|fifo_seqnum'   # coverage gate (CI)
 ```
 
 Install tools if not present:
@@ -357,6 +357,10 @@ Coverage exclusions and why:
 - `demo_sched_fifo.rs` — requires `CAP_SYS_NICE`/`RLIMIT_RTPRIO` + fork + CPU burn; untestable in standard CI
 - `rlimit_nproc.rs` — modifies `RLIMIT_NPROC` and forks in a loop until EAGAIN; destructive to process table
 - `rusage_wait.rs` — forks + burns 3 s of CPU + sigsuspend; child/parent split and 3 s wall time make it unsuitable for unit CI
+- `simple_pipe.rs` — forks; child process branch cannot be captured by `llvm-cov` when binary is run as a subprocess in tests
+- `change_case.rs` — forks bidirectional pipes; child process branch uncoverable for the same reason
+- `pipe_sync.rs` — forks multiple sleeping children; test is `#[ignore]` (takes seconds per child)
+- `fifo_seqnum_server.rs` / `fifo_seqnum_client.rs` — require a long-running server; tests are `#[ignore]`
 
 ---
 
