@@ -770,8 +770,8 @@ Crate: `io-uring = "0.7"`
 ### `sockets/` — Sockets
 Crate: `rustix::net`
 
-- [ ] `inet_sockets` → `inet_sockets.rs` — helpers: `inetConnect`, `inetListen`, `inetAddressStr`
-- [ ] `unix_sockets` → `unix_sockets.rs` — Unix domain socket helper wrappers
+- [x] `inet_sockets` → `lib.rs` — helpers: `inet_connect`, `inet_listen` (via libc getaddrinfo)
+- [x] `unix_sockets` → `lib.rs` — `unix_connect`, `unix_bind` wrappers using rustix
 - [ ] `us_xfr_sv` → `us_xfr_sv.rs` — Unix stream server (sequential) `[D]`
 - [ ] `us_xfr_cl` → `us_xfr_cl.rs` — Unix stream client `[D]`
 - [ ] `us_xfr_v2_sv` → `us_xfr_v2_sv.rs` — Unix stream server (with `SO_PASSCRED`) `[D]`
@@ -798,13 +798,13 @@ Crate: `rustix::net`
 - [ ] `scm_cred_recv` → `scm_cred_recv.rs` — receive and verify peer credentials `[D]`
 - [ ] `scm_multi_send` → `scm_multi_send.rs` — send both creds and fds in one `sendmsg`
 - [ ] `scm_multi_recv` → `scm_multi_recv.rs` — receive combined ancillary data `[D]`
-- [ ] `t_gethostbyname` → `t_gethostbyname.rs` — `getaddrinfo(3)` name lookup via `rustix::net`
-- [ ] `t_getservbyname` → `t_getservbyname.rs` — `getservbyname(3)` service lookup
-- [ ] `list_host_addresses` → `list_host_addresses.rs` — enumerate all A/AAAA records
-- [ ] `rdwrn` → `rdwrn.rs` — `readn`/`writen` helpers (short read/write loop)
-- [ ] `read_line` → `read_line.rs` — read until newline over socket
+- [x] `t_gethostbyname` → `t_gethostbyname.rs` — `getaddrinfo(3)` name lookup via libc
+- [x] `t_getservbyname` → `t_getservbyname.rs` — `getservbyname(3)` service lookup
+- [x] `list_host_addresses` → `list_host_addresses.rs` — enumerate all A/AAAA records
+- [x] `rdwrn` → `lib.rs` — `readn`/`writen` helpers (short read/write loop)
+- [x] `read_line` → `lib.rs` — read until newline over socket
 - [ ] `read_line_buf` → `read_line_buf.rs` — buffered line reader
-- [ ] `socknames` → `socknames.rs` — `getsockname`/`getpeername` display
+- [x] `socknames` → `socknames.rs` — `getsockname`/`getpeername` display
 - [ ] `sendfile` → `sendfile.rs` — `sendfile(2)` zero-copy socket send
 
 ---
