@@ -1,0 +1,16 @@
+[package]
+name = "filelock"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow   = { workspace = true }
+rustix   = { workspace = true }
+nix      = { workspace = true }
+libc     = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

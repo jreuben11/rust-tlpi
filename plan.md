@@ -401,11 +401,11 @@ Crate: `rustix::fs`, `rustix::io`
 ### `filebuff/` — stdio buffering
 Crate: `std::io` (replaces FILE* stdio buffering), `rustix::fs`
 
-- [ ] `copy` → `copy.rs` — buffered vs unbuffered copy comparison `[B]`
-- [ ] `direct_read` → `direct_read.rs` — `O_DIRECT` bypass of page cache `[B]`
+- [x] `copy` → `copy.rs` — buffered vs unbuffered copy comparison `[B]`
+- [x] `direct_read` → `direct_read.rs` — `O_DIRECT` bypass of page cache `[B]`
 - [ ] `mix23io` → `mix23io.rs` — mixing `read(2)` with `fread(3)` (show buffering dangers) `[B]`
 - [ ] `mix23_linebuff` → `mix23_linebuff.rs` — line-buffered stdio interaction `[B]`
-- [ ] `write_bytes` → `write_bytes.rs` — benchmark different write sizes `[B]`
+- [x] `write_bytes` → `write_bytes.rs` — benchmark different write sizes `[B]`
 
 ---
 
@@ -439,10 +439,10 @@ Crate: `rustix::fs`
 ### `filelock/` — File locking
 Crate: `rustix::fs`
 
-- [ ] `t_flock` → `t_flock.rs` — `flock(2)` advisory locking `[B]`
-- [ ] `i_fcntl_locking` → `i_fcntl_locking.rs` — `fcntl(2)` `F_SETLK`/`F_SETLKW` record locking `[B]`
-- [ ] `region_locking` → `region_locking.rs` — byte-range locking helper `[B]`
-- [ ] `create_pid_file` → `create_pid_file.rs` — PID file with `F_SETLK` lock `[B]`
+- [x] `t_flock` → `t_flock.rs` — `flock(2)` advisory locking `[B]`
+- [x] `i_fcntl_locking` → `i_fcntl_locking.rs` — `fcntl(2)` `F_SETLK`/`F_SETLKW` record locking `[B]`
+- [x] `region_locking` → `region_locking.rs` — byte-range locking helper `[B]`
+- [x] `create_pid_file` → `create_pid_file.rs` — PID file with `F_SETLK` lock `[B]`
 
 ---
 
@@ -462,8 +462,8 @@ Crate: `rustix::fs`, `rustix::mount`
 ### `xattr/` — Extended attributes
 Crate: `rustix::fs`
 
-- [ ] `t_setxattr` → `t_setxattr.rs` — `setxattr(2)`, `getxattr(2)` `[B]`
-- [ ] `xattr_view` → `xattr_view.rs` — `listxattr(2)`, display all xattrs on a file
+- [x] `t_setxattr` → `t_setxattr.rs` — `setxattr(2)`, `getxattr(2)` `[B]`
+- [x] `xattr_view` → `xattr_view.rs` — `listxattr(2)`, display all xattrs on a file
 
 ---
 
@@ -494,13 +494,13 @@ Crate: `rustix::process`, `std::env`
 
 - [x] `display_env` → `display_env.rs` — iterate `std::env::vars()`
 - [x] `modify_env` → `modify_env.rs` — `setenv(3)`/`unsetenv(3)` via `rustix::process`
-- [ ] `setenv` → `setenv.rs` — `putenv` semantics vs `setenv`
-- [ ] `t_getenv` → `t_getenv.rs` — `getenv(3)` thread-safety caveat
+- [x] `setenv` → `setenv.rs` — `putenv` semantics vs `setenv`
+- [x] `t_getenv` → `t_getenv.rs` — `getenv(3)` thread-safety caveat
 - [x] `necho` → `necho.rs` — echo argv without newline
 - [x] `mem_segments` → `mem_segments.rs` — print addresses of BSS/data/text/stack/heap segments
-- [ ] `longjmp` → `longjmp.rs` — non-local goto analogue (Rust: `panic!`/`catch_unwind`)
-- [ ] `bad_longjmp` → `bad_longjmp.rs` — demonstrate stack-frame invalidation (use `unsafe`)
-- [ ] `setjmp_vars` → `setjmp_vars.rs` — volatile variable semantics around longjmp
+- [x] `longjmp` → `longjmp.rs` — non-local goto analogue (Rust: `panic!`/`catch_unwind`)
+- [x] `bad_longjmp` → `bad_longjmp.rs` — demonstrate stack-frame invalidation (use `unsafe`)
+- [x] `setjmp_vars` → `setjmp_vars.rs` — volatile variable semantics around longjmp
 
 ---
 
@@ -524,8 +524,8 @@ Crate: `rustix::system`
 ### `syslim/` — System and process limits
 Crate: `rustix::system`
 
-- [ ] `t_sysconf` → `t_sysconf.rs` — `sysconf(3)` limits via `rustix::system`
-- [ ] `t_fpathconf` → `t_fpathconf.rs` — `fpathconf(3)` per-filesystem limits
+- [x] `t_sysconf` → `t_sysconf.rs` — `sysconf(3)` limits via `rustix::system`
+- [x] `t_fpathconf` → `t_fpathconf.rs` — `fpathconf(3)` per-filesystem limits
 
 ---
 
@@ -539,10 +539,10 @@ Crate: `std` (Rust's allocator replaces `malloc`/`free`/`sbrk`)
 ### `mmap/` — Memory-mapped files
 Crate: `rustix::mm`
 
-- [ ] `t_mmap` → `t_mmap.rs` — `mmap(2)`, `MAP_SHARED`/`MAP_PRIVATE`, read/write `[B]`
-- [ ] `mmcopy` → `mmcopy.rs` — file copy via two `mmap` regions `[B]`
-- [ ] `mmcat` → `mmcat.rs` — `mmap` + `write` to stdout
-- [ ] `anon_mmap` → `anon_mmap.rs` — `MAP_ANONYMOUS` shared between parent/child
+- [x] `t_mmap` → `t_mmap.rs` — `mmap(2)`, `MAP_SHARED`/`MAP_PRIVATE`, read/write `[B]`
+- [x] `mmcopy` → `mmcopy.rs` — file copy via two `mmap` regions `[B]`
+- [x] `mmcat` → `mmcat.rs` — `mmap` + `write` to stdout
+- [x] `anon_mmap` → `anon_mmap.rs` — `MAP_ANONYMOUS` shared between parent/child
 - [ ] `t_remap_file_pages` → `t_remap_file_pages.rs` — `remap_file_pages(2)` (deprecated kernel API) `[B]`
 - [ ] `memfd_secret` → `memfd_secret.rs` — `memfd_secret(2)` secret memory region (5.14, new)
 

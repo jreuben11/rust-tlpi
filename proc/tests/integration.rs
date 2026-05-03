@@ -6,8 +6,7 @@ fn test_display_env_shows_path() {
         .output()
         .unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    let s = String::from_utf8_lossy(&out.stdout);
-    assert!(s.lines().any(|l| l.starts_with("PATH=")));
+    assert!(String::from_utf8_lossy(&out.stdout).lines().any(|l| l.starts_with("PATH=")));
 }
 
 // ── necho ─────────────────────────────────────────────────────────────────────
@@ -34,4 +33,56 @@ fn test_mem_segments_prints_addresses() {
     assert!(s.contains("text"));
     assert!(s.contains("heap"));
     assert!(s.contains("stack"));
+}
+
+// ── setenv ────────────────────────────────────────────────────────────────────
+
+#[test]
+fn test_setenv_overwrite_remove() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_setenv"))
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("first"));
+    assert!(s.contains("overwrite"));
+    assert!(s.contains("None"));
+}
+
+// ── longjmp ───────────────────────────────────────────────────────────────────
+
+#[test]
+fn test_longjmp_catch_unwind() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_longjmp"))
+        .args(["3"])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("Caught panic"));
+    assert!(s.contains("Continuing after catch_unwind"));
+}
+
+// ── bad_longjmp ───────────────────────────────────────────────────────────────
+
+#[test]
+fn test_bad_longjmp_safe_in_rust() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_bad_longjmp"))
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("Stack frames were valid"));
+}
+
+// ── setjmp_vars ───────────────────────────────────────────────────────────────
+
+#[test]
+fn test_setjmp_vars_no_clobbering() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_setjmp_vars"))
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("No clobbering"));
 }

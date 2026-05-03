@@ -3,8 +3,13 @@ members  = [
     "tlpi_common",
     "getopt",
     "fileio",
+    "filebuff",
+    "filelock",
     "files",
     "dirs_links",
+    "xattr",
+    "syslim",
+    "mmap",
     "proc",
     "sysinfo",
 ]
