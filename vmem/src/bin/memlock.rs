@@ -6,7 +6,10 @@
 ///
 /// Usage: `memlock` [num-bytes]
 use anyhow::{Context, Result};
-use rustix::mm::{MapFlags, MlockFlags, ProtFlags, mlock, mmap_anonymous, munlock, munmap};
+use rustix::mm::{
+    MapFlags, MlockAllFlags, MlockFlags, ProtFlags, mlockall, mlock, mmap_anonymous,
+    munlockall, munlock, munmap,
+};
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
@@ -36,14 +39,13 @@ fn main() -> Result<()> {
     unsafe { munlock(addr, num_bytes).context("munlock")? };
     println!("munlock({num_bytes}) succeeded");
 
-    // Try mlockall(MCL_CURRENT) — this may fail for unprivileged users.
-    let result = unsafe { libc::mlockall(libc::MCL_CURRENT) };
-    if result == 0 {
-        println!("mlockall(MCL_CURRENT) succeeded");
-        // SAFETY: mlockall succeeded.
-        unsafe { libc::munlockall() };
-    } else {
-        println!("mlockall(MCL_CURRENT) failed (EPERM expected without CAP_IPC_LOCK)");
+    // Try mlockall(MCL_CURRENT) — may fail for unprivileged users (EPERM).
+    match mlockall(MlockAllFlags::CURRENT) {
+        Ok(()) => {
+            println!("mlockall(MCL_CURRENT) succeeded");
+            munlockall().ok();
+        }
+        Err(e) => println!("mlockall(MCL_CURRENT) failed ({e}) — EPERM expected without CAP_IPC_LOCK"),
     }
 
     // SAFETY: addr from mmap; length unchanged.

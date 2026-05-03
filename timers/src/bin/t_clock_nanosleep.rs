@@ -1,9 +1,11 @@
-/// TLPI §23.6 — `clock_nanosleep(2)` with absolute wakeup time.
-///
-/// Usage: `t_clock_nanosleep` secs [nsecs] [abs]
-///   abs = use `TIMER_ABSTIME` (absolute time from epoch), otherwise relative
+//! TLPI §23.6 — `clock_nanosleep(2)` with absolute wakeup time.
+//!
+//! Usage: `t_clock_nanosleep` secs [nsecs] [abs]
+//!   abs = use `TIMER_ABSTIME` (absolute time from epoch), otherwise relative
 use anyhow::{Context, Result};
-use rustix::time::{ClockId, clock_gettime};
+use nix::time::{ClockId, ClockNanosleepFlags, clock_nanosleep};
+use nix::sys::time::TimeSpec;
+use rustix::time::{ClockId as RustixClock, clock_gettime};
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
@@ -14,28 +16,22 @@ fn main() -> Result<()> {
     let absolute = args.get(3).is_some_and(|s| s == "abs");
 
     let req = if absolute {
-        let now = clock_gettime(ClockId::Realtime);
-        libc::timespec {
-            tv_sec: now.tv_sec + secs,
-            tv_nsec: now.tv_nsec + nsecs,
-        }
+        let now = clock_gettime(RustixClock::Realtime);
+        TimeSpec::new(now.tv_sec + secs, now.tv_nsec + nsecs)
     } else {
-        libc::timespec { tv_sec: secs, tv_nsec: nsecs }
+        TimeSpec::new(secs, nsecs)
     };
 
-    let flags = if absolute { libc::TIMER_ABSTIME } else { 0 };
+    let flags = if absolute {
+        ClockNanosleepFlags::TIMER_ABSTIME
+    } else {
+        ClockNanosleepFlags::empty()
+    };
 
     let start = std::time::Instant::now();
-    // SAFETY: ClockId::Realtime is valid; req is a valid timespec.
-    let ret = unsafe {
-        libc::clock_nanosleep(libc::CLOCK_REALTIME, flags, &raw const req, std::ptr::null_mut())
-    };
+    clock_nanosleep(ClockId::CLOCK_REALTIME, flags, &req)
+        .map_err(|e| anyhow::anyhow!("clock_nanosleep: {e}"))?;
 
-    if ret == 0 {
-        println!("Slept — elapsed: {:.3}s", start.elapsed().as_secs_f64());
-    } else {
-        return Err(anyhow::anyhow!("clock_nanosleep returned {ret}"));
-    }
-
+    println!("Slept — elapsed: {:.3}s", start.elapsed().as_secs_f64());
     Ok(())
 }

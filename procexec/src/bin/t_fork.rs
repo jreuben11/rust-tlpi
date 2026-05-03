@@ -1,14 +1,12 @@
 //! TLPI §24.2 — Basic `fork(2)`: parent and child run independently.
 use anyhow::Result;
-use nix::unistd::{ForkResult, fork};
+use nix::unistd::{ForkResult, fork, getppid};
 
 fn main() -> Result<()> {
     // SAFETY: fork is always safe in a single-threaded process.
     match unsafe { fork() }.map_err(|e| anyhow::anyhow!("fork: {e}"))? {
         ForkResult::Child => {
-            println!("[child] PID={} PPID={}", std::process::id(), unsafe {
-                libc::getppid()
-            });
+            println!("[child] PID={} PPID={}", std::process::id(), getppid());
         }
         ForkResult::Parent { child } => {
             println!("[parent] PID={} child={child}", std::process::id());

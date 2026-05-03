@@ -1,7 +1,8 @@
-//! TLPI §27.2 — `execve(2)`: replace process image.
+//! TLPI §27.2 — `execve(2)`: replace process image via `nix::unistd::execve`.
 //!
-//! Exec's `/bin/echo` with a fixed argument list.
+//! Execs `/bin/echo` with a fixed argument list.
 use anyhow::Result;
+use nix::unistd::execve;
 use std::ffi::CString;
 
 fn main() -> Result<()> {
@@ -12,13 +13,7 @@ fn main() -> Result<()> {
         .collect();
     let envp: Vec<CString> = vec![CString::new("HOME=/tmp").unwrap()];
 
-    let argv_ptrs: Vec<*const libc::c_char> =
-        argv.iter().map(|s| s.as_ptr()).chain(std::iter::once(std::ptr::null())).collect();
-    let envp_ptrs: Vec<*const libc::c_char> =
-        envp.iter().map(|s| s.as_ptr()).chain(std::iter::once(std::ptr::null())).collect();
-
-    // SAFETY: path/argv/envp are valid null-terminated C strings.
-    let rc = unsafe { libc::execve(path.as_ptr(), argv_ptrs.as_ptr(), envp_ptrs.as_ptr()) };
-    // execve only returns on error.
-    Err(anyhow::anyhow!("execve returned {rc}: {}", std::io::Error::last_os_error()))
+    // nix::unistd::execve accepts &[CString] — no raw pointer arrays needed.
+    execve(&path, &argv, &envp).map_err(|e| anyhow::anyhow!("execve: {e}"))?;
+    unreachable!("execve only returns on error")
 }

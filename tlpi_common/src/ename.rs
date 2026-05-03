@@ -12,16 +12,17 @@ pub fn errno_name(code: i32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rustix::io::Errno;
 
     #[test]
     fn test_known_symbolic_names() {
-        assert_eq!(errno_name(libc::EPERM), "EPERM");
-        assert_eq!(errno_name(libc::ENOENT), "ENOENT");
-        assert_eq!(errno_name(libc::EINVAL), "EINVAL");
-        assert_eq!(errno_name(libc::EAGAIN), "EAGAIN");
-        assert_eq!(errno_name(libc::ECONNREFUSED), "ECONNREFUSED");
-        assert_eq!(errno_name(libc::EOWNERDEAD), "EOWNERDEAD");
-        assert_eq!(errno_name(libc::EHWPOISON), "EHWPOISON");
+        assert_eq!(errno_name(Errno::PERM.raw_os_error()), "EPERM");
+        assert_eq!(errno_name(Errno::NOENT.raw_os_error()), "ENOENT");
+        assert_eq!(errno_name(Errno::INVAL.raw_os_error()), "EINVAL");
+        assert_eq!(errno_name(Errno::AGAIN.raw_os_error()), "EAGAIN");
+        assert_eq!(errno_name(Errno::CONNREFUSED.raw_os_error()), "ECONNREFUSED");
+        assert_eq!(errno_name(Errno::OWNERDEAD.raw_os_error()), "EOWNERDEAD");
+        assert_eq!(errno_name(Errno::HWPOISON.raw_os_error()), "EHWPOISON");
     }
 
     #[test]

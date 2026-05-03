@@ -3,7 +3,9 @@
 //! Opens a file with and without `O_CLOEXEC`, then execs `/bin/ls /proc/self/fd`
 //! to show which fds survived the exec.
 use anyhow::{Context, Result};
+use nix::unistd::execve;
 use rustix::fs::{Mode, OFlags, open};
+use std::ffi::CString;
 use std::os::fd::AsRawFd as _;
 
 fn main() -> Result<()> {
@@ -16,12 +18,13 @@ fn main() -> Result<()> {
     println!("inherited={} cloexec={}", inherited.as_raw_fd(), cloexec_fd.as_raw_fd());
     println!("(O_CLOEXEC fd will be closed after exec; fd_keep will survive)");
 
-    let ls_path = std::ffi::CString::new("/bin/ls").unwrap();
-    let prog = std::ffi::CString::new("ls").unwrap();
-    let fd_dir = std::ffi::CString::new("/proc/self/fd").unwrap();
-    let argv: [*const libc::c_char; 3] = [prog.as_ptr(), fd_dir.as_ptr(), std::ptr::null()];
-    let envp: [*const libc::c_char; 1] = [std::ptr::null()];
-    // SAFETY: ls_path/argv/envp are valid null-terminated C strings.
-    unsafe { libc::execve(ls_path.as_ptr(), argv.as_ptr(), envp.as_ptr()) };
-    Err(anyhow::anyhow!("execve: {}", std::io::Error::last_os_error()))
+    let path = CString::new("/bin/ls").unwrap();
+    let argv: Vec<CString> = ["ls", "/proc/self/fd"]
+        .iter()
+        .map(|s| CString::new(*s).unwrap())
+        .collect();
+    let envp: Vec<CString> = vec![];
+
+    execve(&path, &argv, &envp).map_err(|e| anyhow::anyhow!("execve: {e}"))?;
+    unreachable!("execve only returns on error")
 }
