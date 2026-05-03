@@ -20,6 +20,7 @@ members  = [
     "signals",
     "time",
     "timers",
+    "pgsjc",
 ]
 resolver = "2"
 

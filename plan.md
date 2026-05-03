@@ -615,12 +615,12 @@ Crate: `rustix::process`, `rustix::io` (signalfd)
 ### `pgsjc/` — Process groups, sessions, job control
 Crate: `rustix::process`
 
-- [ ] `t_setsid` → `t_setsid.rs` — `setsid(2)` create new session
-- [ ] `catch_SIGHUP` → `catch_SIGHUP.rs` — `SIGHUP` on controlling terminal loss `[C]`
-- [ ] `disc_SIGHUP` → `disc_SIGHUP.rs` — `SIGHUP` sent when leader disconnects `[C]`
-- [ ] `job_mon` → `job_mon.rs` — monitor job-control signals `SIGTSTP`/`SIGCONT`/`SIGTTOU` `[C]`
-- [ ] `handling_SIGTSTP` → `handling_SIGTSTP.rs` — correct `SIGTSTP` handler (suspend/resume) `[C]`
-- [ ] `orphaned_pgrp_SIGHUP` → `orphaned_pgrp_SIGHUP.rs` — orphaned process group `SIGHUP`/`SIGCONT` `[C]`
+- [x] `t_setsid` → `t_setsid.rs` — `setsid(2)` create new session
+- [x] `catch_SIGHUP` → `catch_SIGHUP.rs` — `SIGHUP` on controlling terminal loss `[C]`
+- [x] `disc_SIGHUP` → `disc_SIGHUP.rs` — `SIGHUP` sent when leader disconnects `[C]`
+- [x] `job_mon` → `job_mon.rs` — monitor job-control signals `SIGTSTP`/`SIGCONT`/`SIGTTOU` `[C]`
+- [x] `handling_SIGTSTP` → `handling_SIGTSTP.rs` — correct `SIGTSTP` handler (suspend/resume) `[C]`
+- [x] `orphaned_pgrp_SIGHUP` → `orphaned_pgrp_SIGHUP.rs` — orphaned process group `SIGHUP`/`SIGCONT` `[C]`
 
 ---
 
