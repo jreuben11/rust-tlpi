@@ -150,3 +150,94 @@ fn test_ud_ucase_server_uppercases_message() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("HELLO DATAGRAM"), "got: {stdout:?}");
 }
+
+#[test]
+fn test_is_echo_server_echoes_message() {
+    let mut server = Command::new(exe("is_echo_sv"))
+        .arg("0")
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("is_echo_sv");
+
+    // Read the "Listening on port N" line to get the actual port.
+    let port = {
+        use std::io::BufRead as _;
+        let stdout = server.stdout.as_mut().unwrap();
+        let mut reader = std::io::BufReader::new(stdout);
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        line.split_whitespace()
+            .last()
+            .unwrap_or("0")
+            .trim()
+            .to_string()
+    };
+
+    let mut client = Command::new(exe("is_echo_cl"))
+        .args(["127.0.0.1", &port])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("is_echo_cl");
+    client.stdin.as_mut().unwrap().write_all(b"ping\n").unwrap();
+    drop(client.stdin.take());
+    let client_out = client.wait_with_output().expect("is_echo_cl output");
+
+    server.kill().ok();
+    server.wait().ok();
+
+    assert!(client_out.status.success(), "{:?}", client_out.status);
+    let stdout = String::from_utf8_lossy(&client_out.stdout);
+    assert!(stdout.contains("ping"), "got: {stdout:?}");
+}
+
+#[test]
+fn test_is_seqnum_server_returns_sequence() {
+    let mut server = Command::new(exe("is_seqnum_sv"))
+        .arg("0")
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("is_seqnum_sv");
+
+    let port = {
+        use std::io::BufRead as _;
+        let stdout = server.stdout.as_mut().unwrap();
+        let mut reader = std::io::BufReader::new(stdout);
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        line.split_whitespace()
+            .last()
+            .unwrap_or("0")
+            .trim()
+            .to_string()
+    };
+
+    let out1 = Command::new(exe("is_seqnum_cl"))
+        .args(["127.0.0.1", &port, "3"])
+        .output()
+        .expect("is_seqnum_cl 1");
+    let out2 = Command::new(exe("is_seqnum_cl"))
+        .args(["127.0.0.1", &port, "1"])
+        .output()
+        .expect("is_seqnum_cl 2");
+
+    server.kill().ok();
+    server.wait().ok();
+
+    assert!(out1.status.success(), "{:?}", out1.status);
+    assert!(out2.status.success(), "{:?}", out2.status);
+    let seq1: u64 = String::from_utf8_lossy(&out1.stdout)
+        .split_whitespace()
+        .last()
+        .unwrap_or("0")
+        .parse()
+        .unwrap_or(999);
+    let seq2: u64 = String::from_utf8_lossy(&out2.stdout)
+        .split_whitespace()
+        .last()
+        .unwrap_or("0")
+        .parse()
+        .unwrap_or(999);
+    assert_eq!(seq1, 0, "first seq should be 0");
+    assert_eq!(seq2, 3, "second seq should be 3 (first advanced by 3)");
+}

@@ -779,12 +779,12 @@ Crate: `rustix::net`
 - [x] `us_abstract_bind` → `us_abstract_bind.rs` — Linux abstract namespace sockets `[D]`
 - [x] `ud_ucase_sv` → `ud_ucase_sv.rs` — Unix datagram uppercase server `[D]`
 - [x] `ud_ucase_cl` → `ud_ucase_cl.rs` — Unix datagram uppercase client `[D]`
-- [ ] `is_echo_sv` → `is_echo_sv.rs` — TCP echo server (iterative)
-- [ ] `is_echo_cl` → `is_echo_cl.rs` — TCP echo client
+- [x] `is_echo_sv` → `is_echo_sv.rs` — TCP echo server (iterative)
+- [x] `is_echo_cl` → `is_echo_cl.rs` — TCP echo client
 - [ ] `is_echo_v2_sv` → `is_echo_v2_sv.rs` — TCP echo server (concurrent, fork-per-client)
 - [ ] `is_echo_inetd_sv` → `is_echo_inetd_sv.rs` — inetd-style echo (stdin/stdout)
-- [ ] `is_seqnum_sv` → `is_seqnum_sv.rs` — TCP sequence number server
-- [ ] `is_seqnum_cl` → `is_seqnum_cl.rs` — TCP sequence number client
+- [x] `is_seqnum_sv` → `is_seqnum_sv.rs` — TCP sequence number server
+- [x] `is_seqnum_cl` → `is_seqnum_cl.rs` — TCP sequence number client
 - [ ] `is_seqnum_v2_sv` → `is_seqnum_v2_sv.rs` — sequence server with `SO_REUSEADDR`
 - [ ] `is_seqnum_v2_cl` → `is_seqnum_v2_cl.rs` — sequence client v2
 - [ ] `id_echo_sv` → `id_echo_sv.rs` — UDP echo server

@@ -44,6 +44,22 @@ path = "src/bin/ud_ucase_sv.rs"
 name = "ud_ucase_cl"
 path = "src/bin/ud_ucase_cl.rs"
 
+[[bin]]
+name = "is_echo_sv"
+path = "src/bin/is_echo_sv.rs"
+
+[[bin]]
+name = "is_echo_cl"
+path = "src/bin/is_echo_cl.rs"
+
+[[bin]]
+name = "is_seqnum_sv"
+path = "src/bin/is_seqnum_sv.rs"
+
+[[bin]]
+name = "is_seqnum_cl"
+path = "src/bin/is_seqnum_cl.rs"
+
 [dependencies]
 rustix    = { workspace = true }
 anyhow    = { workspace = true }
