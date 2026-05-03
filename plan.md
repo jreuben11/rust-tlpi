@@ -759,11 +759,11 @@ Crate: `rustix::event`
 ### `io_uring/` — io_uring (new chapter)
 Crate: `io-uring = "0.7"`
 
-- [ ] `basic_read` → `basic_read.rs` — `io_uring_setup`, SQE/CQE lifecycle, `IORING_OP_READ`
-- [ ] `fixed_buffers` → `fixed_buffers.rs` — `IORING_REGISTER_BUFFERS`, zero-copy reads
-- [ ] `linked_ops` → `linked_ops.rs` — linked SQEs with `IOSQE_IO_LINK`
-- [ ] `multishot_accept` → `multishot_accept.rs` — `IORING_OP_MULTISHOT_ACCEPT` (5.19)
-- [ ] `registered_ring` → `registered_ring.rs` — `io_uring_register_ring_fd` (5.18)
+- [x] `basic_read` → `basic_read.rs` — `io_uring_setup`, SQE/CQE lifecycle, `IORING_OP_READ`
+- [x] `fixed_buffers` → `fixed_buffers.rs` — `IORING_REGISTER_BUFFERS`, zero-copy reads
+- [x] `linked_ops` → `linked_ops.rs` — linked SQEs with `IOSQE_IO_LINK`
+- [x] `multishot_accept` → `multishot_accept.rs` — `IORING_OP_MULTISHOT_ACCEPT` (5.19)
+- [x] `registered_ring` → `registered_ring.rs` — `io_uring_register_ring_fd` (5.18)
 
 ---
 

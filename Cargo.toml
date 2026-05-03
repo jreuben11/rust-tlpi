@@ -22,6 +22,7 @@ members  = [
     "timers",
     "pgsjc",
     "altio",
+    "io_uring",
     "pipes",
     "procpri",
     "procres",

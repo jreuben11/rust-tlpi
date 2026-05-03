@@ -1,0 +1,36 @@
+[package]
+name    = "io_uring"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+io-uring = { workspace = true }
+anyhow   = { workspace = true }
+libc     = { workspace = true }
+tempfile = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[bin]]
+name = "basic_read"
+path = "src/bin/basic_read.rs"
+
+[[bin]]
+name = "fixed_buffers"
+path = "src/bin/fixed_buffers.rs"
+
+[[bin]]
+name = "linked_ops"
+path = "src/bin/linked_ops.rs"
+
+[[bin]]
+name = "multishot_accept"
+path = "src/bin/multishot_accept.rs"
+
+[[bin]]
+name = "registered_ring"
+path = "src/bin/registered_ring.rs"
