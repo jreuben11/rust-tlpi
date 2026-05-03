@@ -367,34 +367,34 @@ Shared library items in `lib/` become a common `tlpi_common` crate (not binaries
 
 ### `lib/` → `tlpi_common/` (shared utilities crate)
 
-- [ ] `error_functions` → `tlpi_common::error` — `errExit`, `errMsg`, `fatal` equivalents using `std::io::Error`
-- [ ] `get_num` → `tlpi_common::parse` — `getInt`, `getLong` argument parsers
-- [ ] `curr_time` → `tlpi_common::time` — formatted current time string
-- [ ] `become_daemon` → `tlpi_common::daemon` — daemon helper (double-fork, setsid, close fds)
-- [ ] `ename` → `tlpi_common::ename` — errno name table (build via `build.rs` scanning `errno.h`)
-- [ ] `itimerspec_from_str` → `tlpi_common::itimerspec` — parse `"sec[/nsec][:sec[/nsec]]"` into `Itimerspec`
+- [x] `error_functions` → `tlpi_common::error` — `usage_err`, `cmd_line_err`, `fatal` (Result-based idiom; `errExit` not ported — use `?` in binaries)
+- [x] `get_num` → `tlpi_common::parse` — `get_int`, `get_long` argument parsers with `GN_*` flags
+- [x] `curr_time` → `tlpi_common::time` — formatted current time string via libc `localtime_r`/`strftime`
+- [x] `become_daemon` → `tlpi_common::daemon` — daemon helper (double-fork, setsid, close fds) using libc
+- [x] `ename` → `tlpi_common::ename` — static errno name table (Linux x86-64 codes 1-133)
+- [x] `itimerspec_from_str` → `tlpi_common::itimerspec` — parse `"sec[/nsec][:sec[/nsec]]"` into `Itimerspec`
 
 ---
 
 ### `getopt/` — Argument parsing
 Crate: `clap` (replaces `getopt(3)`/`getopt_long(3)`)
 
-- [ ] `t_getopt` → `t_getopt.rs` — demonstrate short and long option parsing with `clap`
+- [x] `t_getopt` → `t_getopt.rs` — demonstrate short and long option parsing with `clap`
 
 ---
 
 ### `fileio/` — File I/O fundamentals
 Crate: `rustix::fs`, `rustix::io`
 
-- [ ] `copy` → `copy.rs` — open/read/write loop `[B]`
-- [ ] `seek_io` → `seek_io.rs` — `lseek`, hole creation, sparse files `[B]`
-- [ ] `atomic_append` → `atomic_append.rs` — `O_APPEND` atomicity across processes `[B]`
-- [ ] `bad_exclusive_open` → `bad_exclusive_open.rs` — race in open-then-check vs `O_EXCL` `[B]`
-- [ ] `multi_descriptors` → `multi_descriptors.rs` — shared file offset between dup'd fds `[B]`
-- [ ] `t_readv` → `t_readv.rs` — scatter/gather I/O with `readv`/`writev` via `rustix::io` `[B]`
-- [ ] `t_truncate` → `t_truncate.rs` — `truncate(2)` / `ftruncate(2)` `[B]`
-- [ ] `large_file` → `large_file.rs` — `O_LARGEFILE`, 64-bit offsets (mostly automatic in Rust) `[B]`
-- [ ] `close_range` → `close_range.rs` — `close_range(2)` via `rustix::io` (Linux 5.9, new)
+- [x] `copy` → `copy.rs` — open/read/write loop `[B]`
+- [x] `seek_io` → `seek_io.rs` — `lseek`, hole creation, sparse files `[B]`
+- [x] `atomic_append` → `atomic_append.rs` — `O_APPEND` atomicity across processes `[B]`
+- [x] `bad_exclusive_open` → `bad_exclusive_open.rs` — race in open-then-check vs `O_EXCL` `[B]`
+- [x] `multi_descriptors` → `multi_descriptors.rs` — shared file offset between dup'd fds `[B]`
+- [x] `t_readv` → `t_readv.rs` — scatter/gather I/O with `readv`/`writev` via `rustix::io` `[B]`
+- [x] `t_truncate` → `t_truncate.rs` — `truncate(2)` / `ftruncate(2)` `[B]`
+- [x] `large_file` → `large_file.rs` — `O_LARGEFILE`, 64-bit offsets (mostly automatic in Rust) `[B]`
+- [x] `close_range` → `close_range.rs` — `close_range(2)` via `rustix::io` (Linux 5.9, new)
 
 ---
 
@@ -412,27 +412,27 @@ Crate: `std::io` (replaces FILE* stdio buffering), `rustix::fs`
 ### `files/` — File metadata and permissions
 Crate: `rustix::fs`
 
-- [ ] `t_stat` → `t_stat.rs` — `stat(2)`, `lstat`, display all fields
-- [ ] `file_perms` → `file_perms.rs` — `chmod(2)`, `Mode` bits, `S_ISUID`/`S_ISGID`
-- [ ] `t_umask` → `t_umask.rs` — `umask(2)` effect on file creation `[B]`
-- [ ] `t_chown` → `t_chown.rs` — `chown(2)` / `lchown(2)` `[C]`
-- [ ] `t_utime` → `t_utime.rs` — `utime(2)` / `utimes(2)` timestamp modification `[B]`
-- [ ] `t_utimes` → `t_utimes.rs` — `utimensat(2)` nanosecond timestamps `[B]`
-- [ ] `chiflag` → `chiflag.rs` — `ioctl(FS_IOC_GETFLAGS/SETFLAGS)` immutable flag
+- [x] `t_stat` → `t_stat.rs` — `stat(2)`, `lstat`, display all fields
+- [x] `file_perms` → `file_perms.rs` — `chmod(2)`, `Mode` bits, `S_ISUID`/`S_ISGID`
+- [x] `t_umask` → `t_umask.rs` — `umask(2)` effect on file creation `[B]`
+- [x] `t_chown` → `t_chown.rs` — `chown(2)` / `lchown(2)` `[C]`
+- [x] `t_utime` → `t_utime.rs` — `utime(2)` / `utimes(2)` timestamp modification `[B]`
+- [x] `t_utimes` → `t_utimes.rs` — `utimensat(2)` nanosecond timestamps `[B]`
+- [x] `chiflag` → `chiflag.rs` — `ioctl(FS_IOC_GETFLAGS/SETFLAGS)` immutable flag
 
 ---
 
 ### `dirs_links/` — Directories and links
 Crate: `rustix::fs`
 
-- [ ] `list_files` → `list_files.rs` — `opendir`/`readdir` via `rustix::fs::Dir`
+- [x] `list_files` → `list_files.rs` — `opendir`/`readdir` via `rustix::fs::Dir`
 - [ ] `list_files_readdir_r` → `list_files_readdir_r.rs` — thread-safe directory reading
-- [ ] `view_symlink` → `view_symlink.rs` — `readlink(2)`, `lstat` on symlinks
-- [ ] `bad_symlink` → `bad_symlink.rs` — dangling symlink behaviour
-- [ ] `t_unlink` → `t_unlink.rs` — `unlink(2)` and link count `[B]`
-- [ ] `t_dirbasename` → `t_dirbasename.rs` — `dirname(3)`/`basename(3)` via `std::path::Path`
-- [ ] `nftw_dir_tree` → `nftw_dir_tree.rs` — recursive tree walk via `walkdir` crate
-- [ ] `file_type_stats` → `file_type_stats.rs` — count file types in a tree
+- [x] `view_symlink` → `view_symlink.rs` — `readlink(2)`, `lstat` on symlinks
+- [x] `bad_symlink` → `bad_symlink.rs` — dangling symlink behaviour
+- [x] `t_unlink` → `t_unlink.rs` — `unlink(2)` and link count `[B]`
+- [x] `t_dirbasename` → `t_dirbasename.rs` — `dirname(3)`/`basename(3)` via `std::path::Path`
+- [x] `nftw_dir_tree` → `nftw_dir_tree.rs` — recursive tree walk via `walkdir` crate
+- [x] `file_type_stats` → `file_type_stats.rs` — count file types in a tree
 
 ---
 
@@ -449,8 +449,8 @@ Crate: `rustix::fs`
 ### `filesys/` — Filesystems and mounting
 Crate: `rustix::fs`, `rustix::mount`
 
-- [ ] `t_statfs` → `t_statfs.rs` — `statfs(2)` filesystem info
-- [ ] `t_statvfs` → `t_statvfs.rs` — `statvfs(2)` POSIX filesystem info
+- [x] `t_statfs` → `t_statfs.rs` — `statfs(2)` filesystem info
+- [x] `t_statvfs` → `t_statvfs.rs` — `statvfs(2)` POSIX filesystem info
 - [ ] `t_mount` → `t_mount.rs` — legacy `mount(2)` with MS_* flags `[A]`
 - [ ] `t_umount` → `t_umount.rs` — `umount2(2)` with MNT_DETACH `[A]`
 - [ ] `open_tree` → `open_tree.rs` — new mount API: `open_tree(2)` `[A]` (new)
@@ -492,12 +492,12 @@ Crate: `rustix::fs` (inotify), `nix` (fanotify)
 ### `proc/` — Process environment and memory layout
 Crate: `rustix::process`, `std::env`
 
-- [ ] `display_env` → `display_env.rs` — iterate `std::env::vars()`
-- [ ] `modify_env` → `modify_env.rs` — `setenv(3)`/`unsetenv(3)` via `rustix::process`
+- [x] `display_env` → `display_env.rs` — iterate `std::env::vars()`
+- [x] `modify_env` → `modify_env.rs` — `setenv(3)`/`unsetenv(3)` via `rustix::process`
 - [ ] `setenv` → `setenv.rs` — `putenv` semantics vs `setenv`
 - [ ] `t_getenv` → `t_getenv.rs` — `getenv(3)` thread-safety caveat
-- [ ] `necho` → `necho.rs` — echo argv without newline
-- [ ] `mem_segments` → `mem_segments.rs` — print addresses of BSS/data/text/stack/heap segments
+- [x] `necho` → `necho.rs` — echo argv without newline
+- [x] `mem_segments` → `mem_segments.rs` — print addresses of BSS/data/text/stack/heap segments
 - [ ] `longjmp` → `longjmp.rs` — non-local goto analogue (Rust: `panic!`/`catch_unwind`)
 - [ ] `bad_longjmp` → `bad_longjmp.rs` — demonstrate stack-frame invalidation (use `unsafe`)
 - [ ] `setjmp_vars` → `setjmp_vars.rs` — volatile variable semantics around longjmp
@@ -515,9 +515,9 @@ Crate: `rustix::process`, `std::env`
 ### `sysinfo/` — System information
 Crate: `rustix::system`
 
-- [ ] `t_uname` → `t_uname.rs` — `uname(2)` via `rustix::system::uname()`
-- [ ] `procfs_pidmax` → `procfs_pidmax.rs` — read `/proc/sys/kernel/pid_max` via `std::fs`
-- [ ] `procfs_user_exe` → `procfs_user_exe.rs` — read `/proc/<pid>/exe` symlink
+- [x] `t_uname` → `t_uname.rs` — `uname(2)` via `rustix::system::uname()`
+- [x] `procfs_pidmax` → `procfs_pidmax.rs` — read `/proc/sys/kernel/pid_max` via `std::fs`
+- [x] `procfs_user_exe` → `procfs_user_exe.rs` — read `/proc/<pid>/exe` symlink
 
 ---
 

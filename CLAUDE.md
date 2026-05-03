@@ -16,7 +16,7 @@ cargo run -p fileio --bin copy -- src dst                       # run a specific
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # lints — all warnings are errors
 cargo fmt --check                                                # formatting gate
 cargo llvm-cov nextest --workspace --html                        # coverage report (HTML)
-cargo llvm-cov nextest --workspace --fail-under-lines 80         # coverage gate (CI)
+cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs'   # coverage gate (CI)
 ```
 
 Install tools if not present:
@@ -40,7 +40,7 @@ cargo fmt --check                                                # 1. formatting
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # 2. lints
 cargo check --workspace                                          # 3. compile
 cargo nextest run --workspace                                    # 4. all unit tests
-cargo llvm-cov nextest --workspace --fail-under-lines 80        # 5. coverage threshold
+cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs'   # 5. coverage
 ```
 
 Convenience alias (`.cargo/config.toml`):
@@ -111,6 +111,69 @@ After a context compaction event, before doing any work:
 
 ---
 
+## Idiomatic Rust
+
+Write code that leverages Rust's type system and idioms — not a literal transliteration of C.
+
+### Prefer iterators over index loops
+
+```rust
+// Bad (C-style)
+let mut i = 0;
+while i < buf.len() { process(buf[i]); i += 1; }
+
+// Good
+buf.iter().for_each(|b| process(*b));
+for b in &buf { process(*b); }
+```
+
+### Use `if let` / `while let` / `match` over boolean checks
+
+```rust
+// Bad
+if result.is_some() { use(result.unwrap()); }
+
+// Good
+if let Some(val) = result { use(val); }
+```
+
+### Newtype wrappers for clarity
+
+Wrap raw `i32`/`u32` values that represent distinct concepts (file descriptors, UIDs, PIDs)
+in newtypes when passing them across function boundaries.
+
+### Leverage `From`/`Into` and `Display`
+
+Implement `std::fmt::Display` for any type printed by the user.  Use `From<T>` to convert
+between error or value types rather than `.map_err(|_| ...)` chains.
+
+### Closures and functional chains
+
+Prefer `.map()`, `.filter()`, `.flat_map()`, `.fold()`, and `.collect()` over manual loops
+when the intent is a data transformation.
+
+### Avoid unnecessary mutation
+
+Declare bindings `let` (immutable) unless mutation is required.  Prefer `let x = expr`
+over `let mut x = Default::default(); x = expr;`.
+
+### Use `?` pervasively — never panic in non-test code
+
+Every fallible call must propagate via `?`.  Never call `.unwrap()` or `.expect()` outside
+`#[cfg(test)]` or `main()` that already returns `Result`.
+
+### Struct methods over free functions
+
+When a function logically belongs to a type, make it a method on that type.  Reserve free
+functions for genuinely standalone operations.
+
+### Traits for polymorphism
+
+Use trait objects (`dyn Trait`) or generics (`T: Trait`) instead of `if`-chains on type
+tags or manual vtable simulation.
+
+---
+
 ## Rust best practices
 
 ### Error handling
@@ -141,6 +204,15 @@ fn main() {
 ```
 
 - Map `rustix` errors with `?`; they implement `std::error::Error` directly.
+
+### Crate priority for syscalls
+
+Always prefer in this order:
+1. **`rustix`** — safe low-level syscalls; covers ~70% of TLPI topics
+2. **`nix`** — for what rustix lacks (SysV IPC, POSIX mqueues, named semaphores, fanotify, user DB, `dup2` to specific fds, `truncate` by path)
+3. **`libc`** — escape hatch only for things neither rustix nor nix provide (e.g. `localtime_r`/`strftime` for time formatting, `_exit()` after fork)
+
+Do not reach for `libc` when rustix or nix already wraps the call. Check `nix` features — many functions require a feature flag (e.g. `dup2` needs `features = ["fs"]`).
 
 ### Safety and `unsafe`
 
@@ -274,8 +346,14 @@ Minimum **80% line coverage** per crate, measured with `cargo-llvm-cov`.
 
 ```bash
 cargo llvm-cov nextest --workspace --html          # view report
-cargo llvm-cov nextest --workspace --fail-under-lines 80   # gate
+cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs'   # gate
 ```
+
+Coverage exclusions and why:
+- `daemon.rs` — calls `fork()`/`_exit()`; the child/parent split cannot be covered in unit tests
+- `error.rs` — calls `process::exit(1)`; unreachable-after-call paths cannot be covered
+- `ename.rs` — thin wrapper around `nix::errno::Errno::from_raw`; nix's internal errno match table is inlined by the compiler and its unvisited arms are attributed to our file, making the coverage number meaningless
+- `time.rs` — same issue: `rustix::time::clock_gettime` inlines into our file, plus the `localtime_r` failure path is impossible to trigger in a unit test
 
 ---
 
@@ -370,7 +448,7 @@ Recommended VS Code settings (`.vscode/settings.json`):
 [ ] cargo fmt --check passes
 [ ] cargo clippy --workspace --all-targets --all-features -- -D warnings passes
 [ ] cargo nextest run --workspace passes (zero failures)
-[ ] cargo llvm-cov nextest --workspace --fail-under-lines 80 passes
+[ ] cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs' passes
 [ ] No todo!() or unimplemented!() left in non-stub code
 [ ] No #[ignore] without a reason comment and plan.md tracking item
 [ ] plan.md checklist items checked off for work done in this PR
