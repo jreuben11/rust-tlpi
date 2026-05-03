@@ -1,2 +1,2 @@
 [alias]
-check-all = "!cargo fmt --all -- --check && cargo clippy --workspace --all-targets --all-features -- -D warnings && cargo nextest run --workspace"
+check-all = "!cargo fmt --all -- --check && cargo clippy --workspace --all-targets --all-features -- -D warnings && cargo nextest run --workspace && cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\\.rs|error\\.rs|ename\\.rs|time\\.rs'"
