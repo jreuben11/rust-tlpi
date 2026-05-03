@@ -745,14 +745,14 @@ Crate: `rustix::pipe`
 ### `altio/` — Alternative I/O models
 Crate: `rustix::event`
 
-- [ ] `t_select` → `t_select.rs` — `select(2)` with fd_set
-- [ ] `poll_pipes` → `poll_pipes.rs` — `poll(2)` on multiple pipe fds
-- [ ] `epoll_input` → `epoll_input.rs` — `epoll_create1`, `epoll_ctl`, `epoll_wait` event loop
-- [ ] `epoll_flags_fork` → `epoll_flags_fork.rs` — `EPOLLEXCLUSIVE` and epoll fd inheritance across fork
-- [ ] `multithread_epoll_wait` → `multithread_epoll_wait.rs` — multiple threads sharing one epoll fd
-- [ ] `select_mq` → `select_mq.rs` — `select` on POSIX mqueue fd
-- [ ] `self_pipe` → `self_pipe.rs` — self-pipe trick for signal + `select` integration
-- [ ] `demo_sigio` → `demo_sigio.rs` — `SIGIO`/`SIGPOLL` signal-driven I/O with `O_ASYNC` `[C]`
+- [x] `t_select` → `t_select.rs` — `select(2)` with fd_set
+- [x] `poll_pipes` → `poll_pipes.rs` — `poll(2)` on multiple pipe fds
+- [x] `epoll_input` → `epoll_input.rs` — `epoll_create1`, `epoll_ctl`, `epoll_wait` event loop
+- [x] `epoll_flags_fork` → `epoll_flags_fork.rs` — `EPOLLEXCLUSIVE` and epoll fd inheritance across fork
+- [x] `multithread_epoll_wait` → `multithread_epoll_wait.rs` — multiple threads sharing one epoll fd
+- [x] `select_mq` → `select_mq.rs` — `select` on POSIX mqueue fd
+- [x] `self_pipe` → `self_pipe.rs` — self-pipe trick for signal + `select` integration
+- [x] `demo_sigio` → `demo_sigio.rs` — `SIGIO`/`SIGPOLL` signal-driven I/O with `O_ASYNC` `[C]`
 
 ---
 

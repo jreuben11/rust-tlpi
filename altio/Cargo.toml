@@ -1,0 +1,49 @@
+[package]
+name    = "altio"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+rustix  = { workspace = true }
+nix     = { workspace = true }
+libc    = { workspace = true }
+anyhow  = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+nix      = { workspace = true, features = ["fs"] }
+
+[[bin]]
+name = "t_select"
+path = "src/bin/t_select.rs"
+
+[[bin]]
+name = "poll_pipes"
+path = "src/bin/poll_pipes.rs"
+
+[[bin]]
+name = "epoll_input"
+path = "src/bin/epoll_input.rs"
+
+[[bin]]
+name = "epoll_flags_fork"
+path = "src/bin/epoll_flags_fork.rs"
+
+[[bin]]
+name = "multithread_epoll_wait"
+path = "src/bin/multithread_epoll_wait.rs"
+
+[[bin]]
+name = "select_mq"
+path = "src/bin/select_mq.rs"
+
+[[bin]]
+name = "self_pipe"
+path = "src/bin/self_pipe.rs"
+
+[[bin]]
+name = "demo_sigio"
+path = "src/bin/demo_sigio.rs"

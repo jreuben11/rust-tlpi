@@ -16,7 +16,7 @@ cargo run -p fileio --bin copy -- src dst                       # run a specific
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # lints — all warnings are errors
 cargo fmt --check                                                # formatting gate
 cargo llvm-cov nextest --workspace --html                        # coverage report (HTML)
-cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs|demo_sched_fifo\.rs|rlimit_nproc\.rs|rusage_wait\.rs|simple_pipe\.rs|change_case\.rs|pipe_sync\.rs|fifo_seqnum'   # coverage gate (CI)
+cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs|demo_sched_fifo\.rs|rlimit_nproc\.rs|rusage_wait\.rs|simple_pipe\.rs|change_case\.rs|pipe_sync\.rs|fifo_seqnum|demo_sigio\.rs|epoll_flags_fork\.rs|multithread_epoll_wait\.rs|select_mq\.rs'   # coverage gate (CI)
 ```
 
 Install tools if not present:
@@ -214,6 +214,25 @@ Always prefer in this order:
 
 Do not reach for `libc` when rustix or nix already wraps the call. Check `nix` features — many functions require a feature flag (e.g. `dup2` needs `features = ["fs"]`).
 
+#### nix 0.29 Epoll API pitfall
+
+`nix::sys::epoll::Epoll::wait` takes `&mut [EpollEvent]` (a slice) and uses `events.len()` as
+`maxevents`. Passing an empty `Vec` (len=0) causes EINVAL, even if capacity > 0. Always pass a
+pre-initialized buffer:
+
+```rust
+// Correct: array with MAX_EVENTS elements
+let mut events = [EpollEvent::empty(); MAX_EVENTS];
+let n = ep.wait(&mut events, EpollTimeout::NONE)?;
+for ev in &events[..n] { ... }
+
+// Wrong: empty Vec (len=0 → EINVAL even if capacity=MAX_EVENTS)
+let mut events = Vec::with_capacity(MAX_EVENTS);
+ep.wait(&mut events, EpollTimeout::NONE)?;  // EINVAL!
+```
+
+`Epoll::wait` also returns `Result<usize>` (the number of ready events), not `Result<()>`.
+
 ### Safety and `unsafe`
 
 - `unsafe` blocks must have a comment on the immediately preceding line explaining the
@@ -361,6 +380,10 @@ Coverage exclusions and why:
 - `change_case.rs` — forks bidirectional pipes; child process branch uncoverable for the same reason
 - `pipe_sync.rs` — forks multiple sleeping children; test is `#[ignore]` (takes seconds per child)
 - `fifo_seqnum_server.rs` / `fifo_seqnum_client.rs` — require a long-running server; tests are `#[ignore]`
+- `demo_sigio.rs` — requires `O_ASYNC` on a real terminal; test is `#[ignore]`
+- `epoll_flags_fork.rs` — forks multiple children; child branches uncoverable as subprocess
+- `multithread_epoll_wait.rs` — sleeps 4 s total (2+2); test is `#[ignore]`
+- `select_mq.rs` — requires SysV message queues created externally; test is `#[ignore]`
 
 ---
 
