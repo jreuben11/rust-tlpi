@@ -1,0 +1,48 @@
+[package]
+name = "signals"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow   = { workspace = true }
+rustix   = { workspace = true }
+nix      = { workspace = true }
+libc     = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[bin]]
+name = "ouch"
+path = "src/bin/ouch.rs"
+
+[[bin]]
+name = "intquit"
+path = "src/bin/intquit.rs"
+
+[[bin]]
+name = "t_kill"
+path = "src/bin/t_kill.rs"
+
+[[bin]]
+name = "t_sigwaitinfo"
+path = "src/bin/t_sigwaitinfo.rs"
+
+[[bin]]
+name = "t_sigsuspend"
+path = "src/bin/t_sigsuspend.rs"
+
+[[bin]]
+name = "signalfd_sigval"
+path = "src/bin/signalfd_sigval.rs"
+
+[[bin]]
+name = "catch_rtsigs"
+path = "src/bin/catch_rtsigs.rs"
+
+[[bin]]
+name = "sig_receiver"
+path = "src/bin/sig_receiver.rs"
+
+[lints]
+workspace = true

@@ -13,7 +13,11 @@ members  = [
     "memalloc",
     "vmem",
     "proc",
+    "proccred",
+    "users_groups",
+    "procexec",
     "sysinfo",
+    "signals",
     "time",
     "timers",
 ]

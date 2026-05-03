@@ -590,19 +590,19 @@ Crate: `rustix::time`
 ### `signals/` — Signals
 Crate: `rustix::process`, `rustix::io` (signalfd)
 
-- [ ] `ouch` → `ouch.rs` — basic `SIGINT` handler with `sigaction(2)`
-- [ ] `intquit` → `intquit.rs` — `SIGINT` and `SIGQUIT` handlers
+- [x] `ouch` → `ouch.rs` — basic `SIGINT` handler with `sigaction(2)`
+- [x] `intquit` → `intquit.rs` — `SIGINT` and `SIGQUIT` handlers
 - [ ] `signal` → `signal.rs` — `signal(2)` vs `sigaction(2)` portability
 - [ ] `signal_functions` → `signal_functions.rs` — helper wrappers for `sigaction`
-- [ ] `t_kill` → `t_kill.rs` — `kill(2)` send signal to process `[C]`
+- [x] `t_kill` → `t_kill.rs` — `kill(2)` send signal to process `[C]`
 - [ ] `sig_sender` → `sig_sender.rs` — signal sender loop for latency tests `[C]`
-- [ ] `sig_receiver` → `sig_receiver.rs` — count signals received; pair with `sig_sender`
-- [ ] `catch_rtsigs` → `catch_rtsigs.rs` — realtime signals `SIGRTMIN`..`SIGRTMAX`
+- [x] `sig_receiver` → `sig_receiver.rs` — count signals received; pair with `sig_sender`
+- [x] `catch_rtsigs` → `catch_rtsigs.rs` — realtime signals `SIGRTMIN`..`SIGRTMAX`
 - [ ] `t_sigqueue` → `t_sigqueue.rs` — `sigqueue(3)` send signal with value `[C]`
-- [ ] `t_sigwaitinfo` → `t_sigwaitinfo.rs` — `sigwaitinfo(2)` synchronous signal wait
-- [ ] `t_sigsuspend` → `t_sigsuspend.rs` — `sigsuspend(2)` atomic unblock-and-wait
+- [x] `t_sigwaitinfo` → `t_sigwaitinfo.rs` — `sigwaitinfo(2)` synchronous signal wait
+- [x] `t_sigsuspend` → `t_sigsuspend.rs` — `sigsuspend(2)` atomic unblock-and-wait
 - [ ] `t_sigaltstack` → `t_sigaltstack.rs` — `sigaltstack(2)` alternate signal stack
-- [ ] `signalfd_sigval` → `signalfd_sigval.rs` — `signalfd(2)` receive signals as fd events
+- [x] `signalfd_sigval` → `signalfd_sigval.rs` — `signalfd(2)` receive signals as fd events
 - [ ] `siginterrupt` → `siginterrupt.rs` — `SA_RESTART` vs interrupted system calls
 - [ ] `sigmask_longjmp` → `sigmask_longjmp.rs` — `sigsetjmp`/`siglongjmp` mask restoration
 - [ ] `ignore_pending_sig` → `ignore_pending_sig.rs` — effect of ignoring a pending signal
@@ -627,16 +627,16 @@ Crate: `rustix::process`
 ### `proccred/` — Process credentials
 Crate: `rustix::process`
 
-- [ ] `idshow` → `idshow.rs` — display all UIDs, GIDs, supplementary groups
+- [x] `idshow` → `idshow.rs` — display all UIDs, GIDs, supplementary groups
 
 ---
 
 ### `users_groups/` — User and group database
 Crate: `nix` (`getpwnam_r`, `getgrnam_r`)
 
-- [ ] `ugid_functions` → `ugid_functions.rs` — `uid_from_name`, `gid_from_name` helpers
-- [ ] `t_getpwnam_r` → `t_getpwnam_r.rs` — thread-safe `getpwnam_r(3)`
-- [ ] `t_getpwent` → `t_getpwent.rs` — iterate full password database with `getpwent(3)`
+- [x] `ugid_functions` → `ugid_functions.rs` — `uid_from_name`, `gid_from_name` helpers
+- [x] `t_getpwnam_r` → `t_getpwnam_r.rs` — thread-safe `getpwnam_r(3)`
+- [x] `t_getpwent` → `t_getpwent.rs` — iterate full password database with `getpwent(3)`
 - [ ] `check_password` → `check_password.rs` — `getspnam(3)` + `crypt(3)` password check (use `pam` or `nix`) `[C]`
 
 ---
@@ -644,21 +644,21 @@ Crate: `nix` (`getpwnam_r`, `getgrnam_r`)
 ### `procexec/` — Process creation and program execution
 Crate: `rustix::process`, `std::process`
 
-- [ ] `t_fork` → `t_fork.rs` — `fork(2)`, parent/child divergence
+- [x] `t_fork` → `t_fork.rs` — `fork(2)`, parent/child divergence
 - [ ] `t_vfork` → `t_vfork.rs` — `vfork(2)` (use `libc::vfork` via unsafe)
 - [ ] `fork_whos_on_first` → `fork_whos_on_first.rs` — scheduling order after fork
 - [ ] `fork_sig_sync` → `fork_sig_sync.rs` — synchronize parent/child via signal `[C]`
-- [ ] `fork_file_sharing` → `fork_file_sharing.rs` — shared file offset after fork `[B]`
+- [x] `fork_file_sharing` → `fork_file_sharing.rs` — shared file offset after fork `[B]`
 - [ ] `fork_stdio_buf` → `fork_stdio_buf.rs` — stdio buffer duplication hazard after fork
 - [ ] `t_execl` → `t_execl.rs` — `execl(3)` exec family
 - [ ] `t_execle` → `t_execle.rs` — `execle(3)` with custom environment
 - [ ] `t_execlp` → `t_execlp.rs` — `execlp(3)` PATH search
-- [ ] `t_execve` → `t_execve.rs` — `execve(2)` direct syscall
+- [x] `t_execve` → `t_execve.rs` — `execve(2)` direct syscall
 - [ ] `execlp` → `execlp.rs` — exec with PATH demonstration
-- [ ] `envargs` → `envargs.rs` — print argv and envp after exec
+- [x] `envargs` → `envargs.rs` — print argv and envp after exec
 - [ ] `necho` → `necho.rs` — echo args without trailing newline
-- [ ] `closeonexec` → `closeonexec.rs` — `FD_CLOEXEC` / `O_CLOEXEC` flag
-- [ ] `child_status` → `child_status.rs` — decode `waitpid(2)` status with `WIFEXITED` etc.
+- [x] `closeonexec` → `closeonexec.rs` — `FD_CLOEXEC` / `O_CLOEXEC` flag
+- [x] `child_status` → `child_status.rs` — decode `waitpid(2)` status with `WIFEXITED` etc.
 - [ ] `print_wait_status` → `print_wait_status.rs` — pretty-print wait status
 - [ ] `multi_wait` → `multi_wait.rs` — reap multiple children with `waitpid(-1, ...)`
 - [ ] `multi_SIGCHLD` → `multi_SIGCHLD.rs` — `SIGCHLD` handler reaping loop `[C]`

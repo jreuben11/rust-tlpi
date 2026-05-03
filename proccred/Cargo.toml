@@ -1,0 +1,16 @@
+[package]
+name = "proccred"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow   = { workspace = true }
+rustix   = { workspace = true }
+nix      = { workspace = true }
+
+[[bin]]
+name = "idshow"
+path = "src/bin/idshow.rs"
+
+[lints]
+workspace = true

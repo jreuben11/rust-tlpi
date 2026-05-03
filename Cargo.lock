@@ -572,6 +572,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "proccred"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "nix",
+ "rustix",
+]
+
+[[package]]
+name = "procexec"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "nix",
+ "rustix",
+ "tempfile",
+]
+
+[[package]]
 name = "proptest"
 version = "1.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -812,6 +832,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "signals"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "nix",
+ "rustix",
+ "tempfile",
+]
+
+[[package]]
 name = "slab"
 version = "0.4.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -967,6 +998,15 @@ name = "unicode-xid"
 version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ebc1c04c71510c7f702b52b7c350734c9ff1295c464a03335b00bb84fc54f853"
+
+[[package]]
+name = "users_groups"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "nix",
+]
 
 [[package]]
 name = "utf8parse"
