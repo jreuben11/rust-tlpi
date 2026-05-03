@@ -1,0 +1,1061 @@
+# Rust-TLPI: Porting TLPI Examples to Rust
+
+Goal: recreate all 391 TLPI C example programs in Rust using rustix as the primary
+safe low-level syscall binding crate, supplemented by companion crates for gaps.
+
+## Feasibility Summary
+
+~70% covered by rustix directly, ~25% needs companion crates, ~5% is genuinely hard.
+
+## Dependencies
+
+```toml
+[dependencies]
+rustix        = { version = "1", features = ["all-apis"] }  # primary syscall layer
+nix           = "0.29"   # SysV IPC, mqueues, named semaphores, fanotify, user DB
+caps          = "0.5"    # capabilities
+libseccomp    = "0.3"    # seccomp filter construction (wraps libseccomp C library)
+landlock      = "0.4"    # Landlock LSM sandboxing (tracks ABI v1–v4)
+io-uring      = "0.7"    # io_uring interface (no async runtime required)
+posix-acl     = "1"      # ACLs
+libloading    = "2"      # dlopen/dlsym/dlclose
+elf           = "0.7"    # ELF binary parsing (symbols, .dynamic, versioning)
+metagoblin    = "0.1"    # GNU symbol version table inspection
+cgroups-rs    = "0.5"    # cgroups v1+v2 (kata-containers fork, actively maintained)
+libc          = "0.2"    # escape hatch for anything else
+
+[dev-dependencies]
+tempfile      = "3"      # safe temp file/dir handling for destructive examples
+```
+
+## Coverage by TLPI Chapter Directory
+
+### Covered by rustix directly
+
+| TLPI directory | rustix module |
+|---|---|
+| `fileio`, `files`, `dirs_links` | `rustix::fs` |
+| `filesys` (statfs, mount) | `rustix::fs` + `rustix::mount` |
+| `inotify` | `rustix::fs` (inotify ops) |
+| `xattr` | `rustix::fs` |
+| `proc`, `procexec`, `proccred`, `pgsjc` | `rustix::process` |
+| `procpri`, `procres` (rlimit, nice, sched) | `rustix::process` + `rustix::thread` |
+| `pipes` | `rustix::pipe` |
+| `altio` (poll, epoll, select) | `rustix::event` |
+| `sockets` | `rustix::net` |
+| `vmem`, `mmap` | `rustix::mm` |
+| `pshm` | `rustix::shm` |
+| `tty`, `pty` | `rustix::termios` + `rustix::pty` |
+| `time`, `timers` (timerfd, clock_*) | `rustix::time` |
+| `namespaces` (unshare, setns) | `rustix::process` (partial) |
+| `signals` (kill, signalfd) | `rustix::process` |
+| `sysinfo`, `syslim` | `rustix::system` |
+| `daemons` | `rustix::process` + `rustix::fs` |
+
+### Needs companion crates
+
+| TLPI directory | Gap | Crate |
+|---|---|---|
+| `threads/` | no pthread_create/mutex/condvar in rustix | `std::thread` + `std::sync` (idiomatic replacement) |
+| `svmsg`, `svsem`, `svshm` | SysV IPC (shmget, semget, msgget) absent | `nix` |
+| `pmsg/` | POSIX message queues (mq_open, mq_send) | `nix` |
+| `psem/` | POSIX named semaphores (sem_open) | `nix` |
+| `cap/` | Linux capabilities (libcap) | `caps` |
+| `seccomp/` | BPF filter construction and seccomp(2) | `libseccomp` |
+| `acl/` | POSIX ACLs (libacl) | `posix-acl` |
+| `shlibs/` | dlopen/dlsym/dlclose, ELF inspection | `libloading` + `elf` + `metagoblin` |
+| `loginacct/` | utmpx/wtmpx | `libc` (raw bindings) |
+| `users_groups/` | getpwuid_r, getgrnam_r | `nix` |
+| `vdso/` | vDSO parsing | `libc` or raw unsafe |
+
+### Genuinely hard (~5%)
+
+#### `seccomp/` — BPF filter assembly
+
+No Rust crate cleanly replicates hand-crafting `struct sock_filter` bytecode the way
+`linux/filter.h` does in C. Landscape of crates:
+
+| Crate | Hand-craft BPF? | User notifications? | Notes |
+|---|---|---|---|
+| `seccompiler` | No | Yes | High-level policy only; rust-vmm project |
+| `libseccomp` | No | Yes | Safe wrapper around libseccomp C library; best overall |
+| `libseccomp-sys` | No (unsafe FFI) | Yes | Raw FFI bindings; deprecated |
+| `libbpf-rs` | No (eBPF only) | No | Wrong BPF variant entirely |
+| `gaol` | Yes | Partial | Servo sandbox; best reference for raw sock_filter patterns |
+
+**Approach:** Use `libseccomp` for policy-based examples. For the raw-bytecode
+construction demos, construct `sock_filter` arrays manually and call `seccomp(2)` via
+`libc`; use the `gaol` crate's `seccomp.rs` as a reference for the Rust struct
+definitions. For `seccomp_user_notification`: `libseccomp` for filter setup.
+
+#### `shlibs/` — shared library internals
+
+| Feature | Rust solution | Status |
+|---|---|---|
+| dlopen / dlsym / dlclose | `libloading` | Fully covered |
+| Inspect `.dynamic` section | `elf` crate | Fully covered |
+| Read `.dynsym` symbol table | `elf` crate | Fully covered |
+| GNU symbol versioning (VERDEF/VERNEED/VERSYM) | `elf` + `metagoblin` | Fully covered |
+| Linker version scripts (`.map` files) | External `.map` + `build.rs` | Cannot be expressed in Rust source |
+| `__attribute__((constructor/destructor))` | No equivalent | Use `once_cell` / drop glue instead |
+| `__asm__(".symver ...")` | No equivalent | Must use external `.s` files + build.rs |
+| Weak symbols | No language support | Linker directives via build.rs only |
+
+The ELF *inspection* examples port cleanly. The build-system/linker-script examples
+require external files and Cargo build scripts; they cannot be pure Rust source.
+
+#### `cgroups/` — cgroups v2 interface
+
+**`cgroups-rs` 0.5.0** (kata-containers fork) is the recommended crate: actively
+maintained (November 2025), supports both v1 and v2, covers process management, CPU,
+memory, cpuset, block I/O, freezer, and systemd integration.
+
+For simple TLPI-style examples (create group, write limit, move PID), `std::fs` writes
+directly to `/sys/fs/cgroup/` are equally practical and have no dependencies:
+
+```rust
+std::fs::write("/sys/fs/cgroup/demo/memory.max", "104857600")?;
+std::fs::write("/sys/fs/cgroup/demo/cgroup.procs", pid.to_string())?;
+```
+
+Use `cgroups-rs` when coordinating multiple subsystems simultaneously.
+
+## Guardrails for Destructive Examples
+
+Several TLPI examples are intentionally destructive — they demonstrate system calls that
+delete data, exhaust resources, escalate privileges, or modify global kernel state. The
+Rust ports of these must be wrapped with safety controls so they cannot be accidentally
+executed in the wrong environment.
+
+### Category A — Never run outside a container/VM (HIGH risk)
+
+These require an isolated environment (user namespace + mount namespace, or a full VM):
+
+| Example | Destructive operation | Required isolation |
+|---|---|---|
+| `cgroups/fork_bomb.c` | Spawns processes until PID exhaustion | cgroup `pids` limit + container |
+| `cgroups/alloc_mem.c` | Exhausts RAM in a loop | cgroup `memory.max` limit + container |
+| `filesys/t_mount.c` | `mount()` modifies host mount table | Mount namespace (`CLONE_NEWNS`) |
+| `filesys/t_umount.c` | `umount()` modifies host mount table | Mount namespace (`CLONE_NEWNS`) |
+| `namespaces/` (all) | `clone()`/`unshare()`/`setns()` with namespace flags | User namespace |
+| `cap/cap_launcher.c` | `setresuid`, `prctl(PR_CAP_AMBIENT_RAISE)` | User namespace |
+| `namespaces/cred_launcher.c` | `setresuid`/`setresgid` | User namespace |
+| `svshm/svshm_rm.c` | `shmctl(IPC_RMID)` destroys shared memory system-wide | IPC namespace |
+| `svsem/svsem_rm.c` | `semctl(IPC_RMID)` destroys semaphore sets system-wide | IPC namespace |
+| `svmsg/svmsg_rm.c` | `msgctl(IPC_RMID)` destroys message queues system-wide | IPC namespace |
+
+**Rust convention:** Gate with a compile-time feature flag and a runtime env-var check:
+
+```rust
+fn require_isolated_env() {
+    assert!(
+        std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok(),
+        "set TLPI_ALLOW_DESTRUCTIVE=1 and run inside a container"
+    );
+}
+```
+
+### Category B — Scoped to temp paths (MEDIUM risk)
+
+These are safe if pointed at throwaway files/directories:
+
+| Example | Risk | Rust mitigation |
+|---|---|---|
+| `fileio/t_truncate.c` | Destroys file content | Use `tempfile` crate; never accept bare paths |
+| `fileio/copy.c`, `filebuff/copy.c` | `O_TRUNC` overwrites destination | Default dest to `tempfile::NamedTempFile` |
+| `mmap/mmcopy.c`, `mmap/t_remap_file_pages.c` | `O_TRUNC` | Operate on temp files only |
+| `vmem/madvise_dontneed.c` | Discards mapped pages, destroys data | Operate on anonymous mappings in tests |
+| `dirs_links/t_unlink.c` | Deletes files | Only unlink paths under `std::env::temp_dir()` |
+| `inotify/rand_dtree.c` | Modifies directory trees | Use temp directory via `tempfile::TempDir` |
+
+**Rust convention:** All file-creating/deleting examples use `tempfile`:
+
+```toml
+[dev-dependencies]
+tempfile = "3"
+```
+
+### Category C — Process/signal operations (LOW–MEDIUM risk)
+
+| Example | Risk | Rust mitigation |
+|---|---|---|
+| `signals/t_kill.c` | Sends signals to arbitrary PIDs | Require PID as explicit CLI arg; never default to 1 |
+| `signals/sig_sender.c` | Bulk signal sender | Same; add rate-limit check |
+| `procexec/make_zombie.c` | `kill(childPid, SIGKILL)` | Only kills own child; accept as-is |
+| `timers/cpu_burner.c` | CPU starvation | Add SIGALRM timeout (already present in C); default 5s cap |
+| `vmem/memlock.c` | `mlock()` loop | Cap locked region to `RLIMIT_MEMLOCK` before running |
+
+### Category D — IPC unlink (MEDIUM risk)
+
+`psem/psem_unlink.c`, `pshm/pshm_unlink.c`, `pmsg/pmsg_unlink.c` remove named POSIX
+IPC objects that could be in use by other processes. Use unique names in tests
+(e.g., prefix with `/tlpi-test-{pid}-`).
+
+### Integration test harness convention
+
+All Rust ports that are Category A must:
+1. Check `TLPI_ALLOW_DESTRUCTIVE` env var at the start of `main()`
+2. Be excluded from `cargo test` by default (use `#[ignore]`)
+3. Have a `README` in their directory noting the required environment
+
+```rust
+#[test]
+#[ignore = "requires isolated container environment"]
+fn test_fork_bomb_cgroup_limit() { ... }
+```
+
+---
+
+## New Linux APIs to Implement (Since Linux 5.14)
+
+These are additions recommended in TODO.md, expanded with Rust implementation guidance.
+
+### Priority 1 — io_uring (new directory: `io_uring/`)
+
+No C examples exist; this is a net-new chapter. Rust has excellent support.
+
+**Crates:**
+- `rustix::io_uring` — raw, safe syscall wrappers (`io_uring_setup`, `io_uring_enter`,
+  `io_uring_register`)
+- `io-uring` crate — ergonomic builder API over the raw interface, no async runtime
+- `tokio-uring` — async version backed by tokio
+
+**Examples to write:**
+
+| File | Demonstrates |
+|---|---|
+| `io_uring/basic_read.rs` | SQE/CQE lifecycle, `io_uring_setup`, `io_uring_enter` |
+| `io_uring/fixed_buffers.rs` | `IORING_REGISTER_BUFFERS`, zero-copy reads |
+| `io_uring/linked_ops.rs` | Linked SQEs (`IOSQE_IO_LINK`), dependent operations |
+| `io_uring/multishot_accept.rs` | `IORING_OP_MULTISHOT_ACCEPT` (5.19) |
+| `io_uring/registered_ring.rs` | `io_uring_register_ring_fd` (5.18) |
+
+**Crate for this directory:** `io-uring = "0.7"` (no async runtime needed for demos)
+
+### Priority 2 — Landlock LSM (add to `seccomp/`)
+
+**Crate:** `landlock = "0.4"` — idiomatic Rust, actively maintained, tracks ABI versions.
+
+**Examples to write:**
+
+| File | Demonstrates |
+|---|---|
+| `seccomp/landlock_fs.rs` | v1: restrict filesystem access by path |
+| `seccomp/landlock_refer.rs` | v2: `LANDLOCK_ACCESS_FS_REFER` (cross-directory rename) |
+| `seccomp/landlock_net.rs` | v4: network bind/connect restrictions (6.7+) |
+
+```rust
+use landlock::{Access, AccessFs, Ruleset, RulesetAttr, RulesetCreatedAttr, ABI};
+let abi = ABI::V4;
+Ruleset::default().handle_access(AccessFs::from_all(abi))?.create()?
+    .add_rules(...)?.restrict_self()?;
+```
+
+### Priority 3 — pidfd family (new directory: `pidfd/`)
+
+`rustix::process` covers most of these. Gaps filled by `libc`.
+
+| File | Syscall | Crate |
+|---|---|---|
+| `pidfd/pidfd_open.rs` | `pidfd_open(2)` + `PIDFD_NONBLOCK` | `rustix::process` |
+| `pidfd/pidfd_send_signal.rs` | `pidfd_send_signal(2)` | `rustix::process` |
+| `pidfd/pidfd_getfd.rs` | `pidfd_getfd(2)` — duplicate FD from another process | `rustix::process` |
+| `pidfd/process_madvise.rs` | `process_madvise(2)` via pidfd | `rustix::mm` + `libc` |
+| `pidfd/clone3_pidfd.rs` | `clone3()` with `CLONE_PIDFD` | `rustix::process` or `libc` |
+
+### Priority 4 — New mount API (add to `filesys/`)
+
+`rustix::mount` covers the full new API introduced in Linux 5.2.
+
+| File | Syscall | Notes |
+|---|---|---|
+| `filesys/open_tree.rs` | `open_tree(2)` | Clone a mount |
+| `filesys/move_mount.rs` | `move_mount(2)` | Attach detached mount |
+| `filesys/fsopen_fsmount.rs` | `fsopen(2)` + `fsconfig(2)` + `fsmount(2)` | Full new-API mount sequence |
+| `filesys/fspick.rs` | `fspick(2)` | Reconfigure existing mount |
+
+**Must be run inside a mount namespace (Category A).**
+
+### Priority 5 — Time namespaces (add to `namespaces/`)
+
+`CLONE_NEWTIME` (Linux 5.6). Offset `CLOCK_MONOTONIC` and `CLOCK_BOOTTIME` per
+namespace via `/proc/self/timens_offsets`.
+
+| File | Demonstrates |
+|---|---|
+| `namespaces/time_namespace.rs` | Create time namespace, set offsets, verify with `clock_gettime` |
+
+Uses `rustix::process::unshare()` with `UnshareFlags::NEWTIME`.
+**Must be run inside a user namespace (Category A).**
+
+### Priority 6 — fanotify enhancements (add to `inotify/`)
+
+`rustix::fs` does not yet expose fanotify. Use `nix` crate or `libc` directly.
+
+| File | Event type | Linux version |
+|---|---|---|
+| `inotify/fanotify_basic.rs` | `FAN_OPEN`, `FAN_CLOSE`, `FAN_MODIFY` | baseline |
+| `inotify/fanotify_pidfd.rs` | `FAN_REPORT_PIDFD` (5.15) | |
+| `inotify/fanotify_errors.rs` | `FAN_FS_ERROR` (5.16) | |
+| `inotify/fanotify_rename.rs` | `FAN_RENAME` + `FAN_REPORT_TARGET_FID` (5.17) | |
+
+**Crate:** `nix` for `fanotify_init`, `fanotify_mark`; or `libc` for raw syscalls.
+
+### Priority 7 — Smaller additions
+
+| File | Syscall | Crate | Linux |
+|---|---|---|---|
+| `fileio/close_range.rs` | `close_range(2)` | `rustix::io` | 5.9 |
+| `threads/futex_waitv.rs` | `futex_waitv(2)` | `libc` raw syscall | 5.16 |
+| `vmem/memfd_secret.rs` | `memfd_secret(2)` | `libc` raw syscall | 5.14 |
+| `vmem/mseal.rs` | `mseal(2)` | `libc` raw syscall | 6.8 |
+| `procexec/clone3.rs` | `clone3(2)` | `rustix::process` or `libc` | 5.3 |
+
+#### cgroups v2 completions (expand `cgroups/`)
+
+All use `std::fs` writes to `/sys/fs/cgroup/`; no extra crate needed.
+
+| File | Feature | Linux |
+|---|---|---|
+| `cgroups/psi_monitor.rs` | PSI `memory.pressure` / `cpu.pressure` / `io.pressure` | 4.20 |
+| `cgroups/cgroup_kill.rs` | `cgroup.kill` — atomically kill all tasks | 5.14 |
+| `cgroups/cgroup_freeze.rs` | `cgroup.freeze` — suspend all tasks | 5.2 |
+| `cgroups/oom_group.rs` | `memory.oom.group` — OOM kills whole cgroup | 5.4 |
+
+**All cgroup examples are Category A** (require cgroup v2 hierarchy + appropriate
+permissions). Run inside a systemd slice or a dedicated container.
+
+---
+
+The pthreads chapter is actually the cleanest port. Rust's `std::thread`, `Mutex`,
+`Condvar`, `RwLock`, `Arc`, and channels map 1:1 to the pthreads concepts, with
+better ergonomics and safety guarantees. No rustix or nix needed.
+
+## Suggested Directory Structure
+
+Mirror the TLPI layout: one subdirectory per chapter directory, each as its own
+Cargo workspace member or a binary within a single workspace.
+
+```
+rust-tlpi/
+  Cargo.toml          # workspace root
+  fileio/
+    src/bin/
+      seek_io.rs
+      copy.rs
+      ...
+  signals/
+    src/bin/
+      t_kill.rs
+      ...
+  ...
+```
+
+---
+
+## Implementation Checklist
+
+Each item maps one C source file to its Rust equivalent. Destructive category tags:
+- `[A]` = requires container/namespace isolation (`TLPI_ALLOW_DESTRUCTIVE=1`)
+- `[B]` = must use `tempfile` crate — never accept bare user-supplied paths
+- `[C]` = signal/process care — require explicit PID/signal as CLI arg
+- `[D]` = POSIX IPC — use PID-prefixed unique names
+
+Shared library items in `lib/` become a common `tlpi_common` crate (not binaries).
+
+---
+
+### `lib/` → `tlpi_common/` (shared utilities crate)
+
+- [ ] `error_functions` → `tlpi_common::error` — `errExit`, `errMsg`, `fatal` equivalents using `std::io::Error`
+- [ ] `get_num` → `tlpi_common::parse` — `getInt`, `getLong` argument parsers
+- [ ] `curr_time` → `tlpi_common::time` — formatted current time string
+- [ ] `become_daemon` → `tlpi_common::daemon` — daemon helper (double-fork, setsid, close fds)
+- [ ] `ename` → `tlpi_common::ename` — errno name table (build via `build.rs` scanning `errno.h`)
+- [ ] `itimerspec_from_str` → `tlpi_common::itimerspec` — parse `"sec[/nsec][:sec[/nsec]]"` into `Itimerspec`
+
+---
+
+### `getopt/` — Argument parsing
+Crate: `clap` (replaces `getopt(3)`/`getopt_long(3)`)
+
+- [ ] `t_getopt` → `t_getopt.rs` — demonstrate short and long option parsing with `clap`
+
+---
+
+### `fileio/` — File I/O fundamentals
+Crate: `rustix::fs`, `rustix::io`
+
+- [ ] `copy` → `copy.rs` — open/read/write loop `[B]`
+- [ ] `seek_io` → `seek_io.rs` — `lseek`, hole creation, sparse files `[B]`
+- [ ] `atomic_append` → `atomic_append.rs` — `O_APPEND` atomicity across processes `[B]`
+- [ ] `bad_exclusive_open` → `bad_exclusive_open.rs` — race in open-then-check vs `O_EXCL` `[B]`
+- [ ] `multi_descriptors` → `multi_descriptors.rs` — shared file offset between dup'd fds `[B]`
+- [ ] `t_readv` → `t_readv.rs` — scatter/gather I/O with `readv`/`writev` via `rustix::io` `[B]`
+- [ ] `t_truncate` → `t_truncate.rs` — `truncate(2)` / `ftruncate(2)` `[B]`
+- [ ] `large_file` → `large_file.rs` — `O_LARGEFILE`, 64-bit offsets (mostly automatic in Rust) `[B]`
+- [ ] `close_range` → `close_range.rs` — `close_range(2)` via `rustix::io` (Linux 5.9, new)
+
+---
+
+### `filebuff/` — stdio buffering
+Crate: `std::io` (replaces FILE* stdio buffering), `rustix::fs`
+
+- [ ] `copy` → `copy.rs` — buffered vs unbuffered copy comparison `[B]`
+- [ ] `direct_read` → `direct_read.rs` — `O_DIRECT` bypass of page cache `[B]`
+- [ ] `mix23io` → `mix23io.rs` — mixing `read(2)` with `fread(3)` (show buffering dangers) `[B]`
+- [ ] `mix23_linebuff` → `mix23_linebuff.rs` — line-buffered stdio interaction `[B]`
+- [ ] `write_bytes` → `write_bytes.rs` — benchmark different write sizes `[B]`
+
+---
+
+### `files/` — File metadata and permissions
+Crate: `rustix::fs`
+
+- [ ] `t_stat` → `t_stat.rs` — `stat(2)`, `lstat`, display all fields
+- [ ] `file_perms` → `file_perms.rs` — `chmod(2)`, `Mode` bits, `S_ISUID`/`S_ISGID`
+- [ ] `t_umask` → `t_umask.rs` — `umask(2)` effect on file creation `[B]`
+- [ ] `t_chown` → `t_chown.rs` — `chown(2)` / `lchown(2)` `[C]`
+- [ ] `t_utime` → `t_utime.rs` — `utime(2)` / `utimes(2)` timestamp modification `[B]`
+- [ ] `t_utimes` → `t_utimes.rs` — `utimensat(2)` nanosecond timestamps `[B]`
+- [ ] `chiflag` → `chiflag.rs` — `ioctl(FS_IOC_GETFLAGS/SETFLAGS)` immutable flag
+
+---
+
+### `dirs_links/` — Directories and links
+Crate: `rustix::fs`
+
+- [ ] `list_files` → `list_files.rs` — `opendir`/`readdir` via `rustix::fs::Dir`
+- [ ] `list_files_readdir_r` → `list_files_readdir_r.rs` — thread-safe directory reading
+- [ ] `view_symlink` → `view_symlink.rs` — `readlink(2)`, `lstat` on symlinks
+- [ ] `bad_symlink` → `bad_symlink.rs` — dangling symlink behaviour
+- [ ] `t_unlink` → `t_unlink.rs` — `unlink(2)` and link count `[B]`
+- [ ] `t_dirbasename` → `t_dirbasename.rs` — `dirname(3)`/`basename(3)` via `std::path::Path`
+- [ ] `nftw_dir_tree` → `nftw_dir_tree.rs` — recursive tree walk via `walkdir` crate
+- [ ] `file_type_stats` → `file_type_stats.rs` — count file types in a tree
+
+---
+
+### `filelock/` — File locking
+Crate: `rustix::fs`
+
+- [ ] `t_flock` → `t_flock.rs` — `flock(2)` advisory locking `[B]`
+- [ ] `i_fcntl_locking` → `i_fcntl_locking.rs` — `fcntl(2)` `F_SETLK`/`F_SETLKW` record locking `[B]`
+- [ ] `region_locking` → `region_locking.rs` — byte-range locking helper `[B]`
+- [ ] `create_pid_file` → `create_pid_file.rs` — PID file with `F_SETLK` lock `[B]`
+
+---
+
+### `filesys/` — Filesystems and mounting
+Crate: `rustix::fs`, `rustix::mount`
+
+- [ ] `t_statfs` → `t_statfs.rs` — `statfs(2)` filesystem info
+- [ ] `t_statvfs` → `t_statvfs.rs` — `statvfs(2)` POSIX filesystem info
+- [ ] `t_mount` → `t_mount.rs` — legacy `mount(2)` with MS_* flags `[A]`
+- [ ] `t_umount` → `t_umount.rs` — `umount2(2)` with MNT_DETACH `[A]`
+- [ ] `open_tree` → `open_tree.rs` — new mount API: `open_tree(2)` `[A]` (new)
+- [ ] `move_mount` → `move_mount.rs` — new mount API: `move_mount(2)` `[A]` (new)
+- [ ] `fsopen_fsmount` → `fsopen_fsmount.rs` — `fsopen`/`fsconfig`/`fsmount` sequence `[A]` (new)
+
+---
+
+### `xattr/` — Extended attributes
+Crate: `rustix::fs`
+
+- [ ] `t_setxattr` → `t_setxattr.rs` — `setxattr(2)`, `getxattr(2)` `[B]`
+- [ ] `xattr_view` → `xattr_view.rs` — `listxattr(2)`, display all xattrs on a file
+
+---
+
+### `acl/` — POSIX Access Control Lists
+Crate: `posix-acl`
+
+- [ ] `acl_view` → `acl_view.rs` — `acl_get_file`, display ACL entries `[B]`
+- [ ] `acl_update` → `acl_update.rs` — `acl_set_file`, modify ACL entries `[B]`
+
+---
+
+### `inotify/` — File event notification
+Crate: `rustix::fs` (inotify), `nix` (fanotify)
+
+- [ ] `demo_inotify` → `demo_inotify.rs` — `inotify_init1`, `inotify_add_watch`, event loop
+- [ ] `inotify_dtree` → `inotify_dtree.rs` — watch entire directory tree recursively
+- [ ] `dnotify` → `dnotify.rs` — legacy `fcntl(F_NOTIFY)` directory notification `[C]`
+- [ ] `rand_dtree` → `rand_dtree.rs` — randomly modify directory tree (test helper) `[B]`
+- [ ] `fanotify_basic` → `fanotify_basic.rs` — `fanotify_init`/`fanotify_mark` (new)
+- [ ] `fanotify_pidfd` → `fanotify_pidfd.rs` — `FAN_REPORT_PIDFD` (5.15, new)
+- [ ] `fanotify_errors` → `fanotify_errors.rs` — `FAN_FS_ERROR` (5.16, new)
+- [ ] `fanotify_rename` → `fanotify_rename.rs` — `FAN_RENAME` + `FAN_REPORT_TARGET_FID` (5.17, new)
+
+---
+
+### `proc/` — Process environment and memory layout
+Crate: `rustix::process`, `std::env`
+
+- [ ] `display_env` → `display_env.rs` — iterate `std::env::vars()`
+- [ ] `modify_env` → `modify_env.rs` — `setenv(3)`/`unsetenv(3)` via `rustix::process`
+- [ ] `setenv` → `setenv.rs` — `putenv` semantics vs `setenv`
+- [ ] `t_getenv` → `t_getenv.rs` — `getenv(3)` thread-safety caveat
+- [ ] `necho` → `necho.rs` — echo argv without newline
+- [ ] `mem_segments` → `mem_segments.rs` — print addresses of BSS/data/text/stack/heap segments
+- [ ] `longjmp` → `longjmp.rs` — non-local goto analogue (Rust: `panic!`/`catch_unwind`)
+- [ ] `bad_longjmp` → `bad_longjmp.rs` — demonstrate stack-frame invalidation (use `unsafe`)
+- [ ] `setjmp_vars` → `setjmp_vars.rs` — volatile variable semantics around longjmp
+
+---
+
+### `proc/` additions (new)
+- [ ] `pidfd_open` → `pidfd/pidfd_open.rs` — `pidfd_open(2)` + `PIDFD_NONBLOCK` (new)
+- [ ] `pidfd_send_signal` → `pidfd/pidfd_send_signal.rs` — `pidfd_send_signal(2)` (new)
+- [ ] `pidfd_getfd` → `pidfd/pidfd_getfd.rs` — `pidfd_getfd(2)` steal FD from another process (new)
+- [ ] `process_madvise` → `pidfd/process_madvise.rs` — `process_madvise(2)` via pidfd (new)
+
+---
+
+### `sysinfo/` — System information
+Crate: `rustix::system`
+
+- [ ] `t_uname` → `t_uname.rs` — `uname(2)` via `rustix::system::uname()`
+- [ ] `procfs_pidmax` → `procfs_pidmax.rs` — read `/proc/sys/kernel/pid_max` via `std::fs`
+- [ ] `procfs_user_exe` → `procfs_user_exe.rs` — read `/proc/<pid>/exe` symlink
+
+---
+
+### `syslim/` — System and process limits
+Crate: `rustix::system`
+
+- [ ] `t_sysconf` → `t_sysconf.rs` — `sysconf(3)` limits via `rustix::system`
+- [ ] `t_fpathconf` → `t_fpathconf.rs` — `fpathconf(3)` per-filesystem limits
+
+---
+
+### `memalloc/` — Memory allocation
+Crate: `std` (Rust's allocator replaces `malloc`/`free`/`sbrk`)
+
+- [ ] `free_and_sbrk` → `free_and_sbrk.rs` — demonstrate `sbrk(2)` program break via `libc::sbrk`; note Rust equivalent is `GlobalAlloc`
+
+---
+
+### `mmap/` — Memory-mapped files
+Crate: `rustix::mm`
+
+- [ ] `t_mmap` → `t_mmap.rs` — `mmap(2)`, `MAP_SHARED`/`MAP_PRIVATE`, read/write `[B]`
+- [ ] `mmcopy` → `mmcopy.rs` — file copy via two `mmap` regions `[B]`
+- [ ] `mmcat` → `mmcat.rs` — `mmap` + `write` to stdout
+- [ ] `anon_mmap` → `anon_mmap.rs` — `MAP_ANONYMOUS` shared between parent/child
+- [ ] `t_remap_file_pages` → `t_remap_file_pages.rs` — `remap_file_pages(2)` (deprecated kernel API) `[B]`
+- [ ] `memfd_secret` → `memfd_secret.rs` — `memfd_secret(2)` secret memory region (5.14, new)
+
+---
+
+### `vmem/` — Virtual memory
+Crate: `rustix::mm`
+
+- [ ] `t_mprotect` → `t_mprotect.rs` — `mprotect(2)` change page permissions
+- [ ] `memlock` → `memlock.rs` — `mlock(2)` / `munlock(2)` / `mlockall(2)` `[C]`
+- [ ] `madvise_dontneed` → `madvise_dontneed.rs` — `madvise(MADV_DONTNEED)` `[B]`
+- [ ] `mseal` → `mseal.rs` — `mseal(2)` seal VMA permanently (6.8, new)
+
+---
+
+### `time/` — Time and clocks
+Crate: `rustix::time`
+
+- [ ] `calendar_time` → `calendar_time.rs` — `time(2)`, `gmtime`, `localtime`, `mktime` via `rustix::time` + `time` crate
+- [ ] `process_time` → `process_time.rs` — `times(2)` user/sys CPU time
+- [ ] `show_time` → `show_time.rs` — `strftime` formatted output via `time` crate
+- [ ] `strtime` → `strtime.rs` — `strptime(3)` parse formatted time string
+- [ ] `curr_time` → `curr_time.rs` — `gettimeofday(2)` / `clock_gettime(CLOCK_REALTIME)`
+- [ ] `t_stime` → `t_stime.rs` — `stime(2)` set system clock (requires `CAP_SYS_TIME`) `[C]`
+
+---
+
+### `timers/` — Interval timers and POSIX clocks
+Crate: `rustix::time`
+
+- [ ] `real_timer` → `real_timer.rs` — `setitimer(2)` `ITIMER_REAL` / `SIGALRM`
+- [ ] `t_nanosleep` → `t_nanosleep.rs` — `nanosleep(2)`, interrupted sleep restart
+- [ ] `t_clock_nanosleep` → `t_clock_nanosleep.rs` — `clock_nanosleep(2)` absolute wakeup
+- [ ] `demo_timerfd` → `demo_timerfd.rs` — `timerfd_create(2)`, `timerfd_settime`, `read` events
+- [ ] `ptmr_sigev_signal` → `ptmr_sigev_signal.rs` — POSIX timer `SIGEV_SIGNAL` notification
+- [ ] `ptmr_sigev_thread` → `ptmr_sigev_thread.rs` — POSIX timer `SIGEV_THREAD` notification
+- [ ] `ptmr_null_evp` → `ptmr_null_evp.rs` — POSIX timer `SIGEV_NONE` / poll with `timer_gettime`
+- [ ] `cpu_burner` → `cpu_burner.rs` — CPU-intensive loop for timer testing (cap to 5s) `[C]`
+- [ ] `cpu_multi_burner` → `cpu_multi_burner.rs` — multi-process CPU burner `[C]`
+- [ ] `cpu_multithread_burner` → `cpu_multithread_burner.rs` — multi-thread CPU burner `[C]`
+- [ ] `timed_read` → `timed_read.rs` — `select(2)` with timeout on stdin
+
+---
+
+### `signals/` — Signals
+Crate: `rustix::process`, `rustix::io` (signalfd)
+
+- [ ] `ouch` → `ouch.rs` — basic `SIGINT` handler with `sigaction(2)`
+- [ ] `intquit` → `intquit.rs` — `SIGINT` and `SIGQUIT` handlers
+- [ ] `signal` → `signal.rs` — `signal(2)` vs `sigaction(2)` portability
+- [ ] `signal_functions` → `signal_functions.rs` — helper wrappers for `sigaction`
+- [ ] `t_kill` → `t_kill.rs` — `kill(2)` send signal to process `[C]`
+- [ ] `sig_sender` → `sig_sender.rs` — signal sender loop for latency tests `[C]`
+- [ ] `sig_receiver` → `sig_receiver.rs` — count signals received; pair with `sig_sender`
+- [ ] `catch_rtsigs` → `catch_rtsigs.rs` — realtime signals `SIGRTMIN`..`SIGRTMAX`
+- [ ] `t_sigqueue` → `t_sigqueue.rs` — `sigqueue(3)` send signal with value `[C]`
+- [ ] `t_sigwaitinfo` → `t_sigwaitinfo.rs` — `sigwaitinfo(2)` synchronous signal wait
+- [ ] `t_sigsuspend` → `t_sigsuspend.rs` — `sigsuspend(2)` atomic unblock-and-wait
+- [ ] `t_sigaltstack` → `t_sigaltstack.rs` — `sigaltstack(2)` alternate signal stack
+- [ ] `signalfd_sigval` → `signalfd_sigval.rs` — `signalfd(2)` receive signals as fd events
+- [ ] `siginterrupt` → `siginterrupt.rs` — `SA_RESTART` vs interrupted system calls
+- [ ] `sigmask_longjmp` → `sigmask_longjmp.rs` — `sigsetjmp`/`siglongjmp` mask restoration
+- [ ] `ignore_pending_sig` → `ignore_pending_sig.rs` — effect of ignoring a pending signal
+- [ ] `nonreentrant` → `nonreentrant.rs` — reentrancy hazard in signal handlers
+- [ ] `demo_SIGFPE` → `demo_SIGFPE.rs` — `SIGFPE` from integer divide-by-zero (use `unsafe`)
+- [ ] `sig_speed_sigsuspend` → `sig_speed_sigsuspend.rs` — round-trip signal latency benchmark
+
+---
+
+### `pgsjc/` — Process groups, sessions, job control
+Crate: `rustix::process`
+
+- [ ] `t_setsid` → `t_setsid.rs` — `setsid(2)` create new session
+- [ ] `catch_SIGHUP` → `catch_SIGHUP.rs` — `SIGHUP` on controlling terminal loss `[C]`
+- [ ] `disc_SIGHUP` → `disc_SIGHUP.rs` — `SIGHUP` sent when leader disconnects `[C]`
+- [ ] `job_mon` → `job_mon.rs` — monitor job-control signals `SIGTSTP`/`SIGCONT`/`SIGTTOU` `[C]`
+- [ ] `handling_SIGTSTP` → `handling_SIGTSTP.rs` — correct `SIGTSTP` handler (suspend/resume) `[C]`
+- [ ] `orphaned_pgrp_SIGHUP` → `orphaned_pgrp_SIGHUP.rs` — orphaned process group `SIGHUP`/`SIGCONT` `[C]`
+
+---
+
+### `proccred/` — Process credentials
+Crate: `rustix::process`
+
+- [ ] `idshow` → `idshow.rs` — display all UIDs, GIDs, supplementary groups
+
+---
+
+### `users_groups/` — User and group database
+Crate: `nix` (`getpwnam_r`, `getgrnam_r`)
+
+- [ ] `ugid_functions` → `ugid_functions.rs` — `uid_from_name`, `gid_from_name` helpers
+- [ ] `t_getpwnam_r` → `t_getpwnam_r.rs` — thread-safe `getpwnam_r(3)`
+- [ ] `t_getpwent` → `t_getpwent.rs` — iterate full password database with `getpwent(3)`
+- [ ] `check_password` → `check_password.rs` — `getspnam(3)` + `crypt(3)` password check (use `pam` or `nix`) `[C]`
+
+---
+
+### `procexec/` — Process creation and program execution
+Crate: `rustix::process`, `std::process`
+
+- [ ] `t_fork` → `t_fork.rs` — `fork(2)`, parent/child divergence
+- [ ] `t_vfork` → `t_vfork.rs` — `vfork(2)` (use `libc::vfork` via unsafe)
+- [ ] `fork_whos_on_first` → `fork_whos_on_first.rs` — scheduling order after fork
+- [ ] `fork_sig_sync` → `fork_sig_sync.rs` — synchronize parent/child via signal `[C]`
+- [ ] `fork_file_sharing` → `fork_file_sharing.rs` — shared file offset after fork `[B]`
+- [ ] `fork_stdio_buf` → `fork_stdio_buf.rs` — stdio buffer duplication hazard after fork
+- [ ] `t_execl` → `t_execl.rs` — `execl(3)` exec family
+- [ ] `t_execle` → `t_execle.rs` — `execle(3)` with custom environment
+- [ ] `t_execlp` → `t_execlp.rs` — `execlp(3)` PATH search
+- [ ] `t_execve` → `t_execve.rs` — `execve(2)` direct syscall
+- [ ] `execlp` → `execlp.rs` — exec with PATH demonstration
+- [ ] `envargs` → `envargs.rs` — print argv and envp after exec
+- [ ] `necho` → `necho.rs` — echo args without trailing newline
+- [ ] `closeonexec` → `closeonexec.rs` — `FD_CLOEXEC` / `O_CLOEXEC` flag
+- [ ] `child_status` → `child_status.rs` — decode `waitpid(2)` status with `WIFEXITED` etc.
+- [ ] `print_wait_status` → `print_wait_status.rs` — pretty-print wait status
+- [ ] `multi_wait` → `multi_wait.rs` — reap multiple children with `waitpid(-1, ...)`
+- [ ] `multi_SIGCHLD` → `multi_SIGCHLD.rs` — `SIGCHLD` handler reaping loop `[C]`
+- [ ] `make_zombie` → `make_zombie.rs` — create and show zombie process `[C]`
+- [ ] `orphan` → `orphan.rs` — orphaned child reparented to init
+- [ ] `t_system` → `t_system.rs` — `system(3)` run shell command
+- [ ] `simple_system` → `simple_system.rs` — minimal `system(3)` implementation
+- [ ] `system` → `system.rs` — full `system(3)` with signal masking
+- [ ] `exit_handlers` → `exit_handlers.rs` — `atexit(3)` / `on_exit(3)` via Rust `Drop`
+- [ ] `footprint` → `footprint.rs` — RSS / virtual size from `/proc/self/status`
+- [ ] `pdeath_signal` → `pdeath_signal.rs` — `prctl(PR_SET_PDEATHSIG)` parent-death signal
+- [ ] `acct_on` → `acct_on.rs` — `acct(2)` enable process accounting `[A]`
+- [ ] `acct_view` → `acct_view.rs` — read `acct(5)` record file
+- [ ] `acct_v3_view` → `acct_v3_view.rs` — read `acct_v3(5)` extended record
+- [ ] `demo_clone` → `demo_clone.rs` — `clone(2)` with shared memory stack
+- [ ] `t_clone` → `t_clone.rs` — `clone(2)` with namespace flags `[A]`
+- [ ] `vfork_fd_test` → `vfork_fd_test.rs` — fd inheritance through `vfork`
+- [ ] `clone3` → `clone3.rs` — `clone3(2)` extended interface (new) `[A]`
+
+---
+
+### `procpri/` — Process priorities and scheduling
+Crate: `rustix::process`, `rustix::thread`
+
+- [ ] `t_setpriority` → `t_setpriority.rs` — `setpriority(2)` nice values
+- [ ] `sched_set` → `sched_set.rs` — `sched_setscheduler(2)` RT policies `[C]`
+- [ ] `sched_view` → `sched_view.rs` — `sched_getscheduler(2)` display current policy
+- [ ] `demo_sched_fifo` → `demo_sched_fifo.rs` — `SCHED_FIFO` preemption demo `[C]`
+- [ ] `t_sched_setaffinity` → `t_sched_setaffinity.rs` — `sched_setaffinity(2)` CPU pinning `[C]`
+- [ ] `t_sched_getaffinity` → `t_sched_getaffinity.rs` — `sched_getaffinity(2)` display affinity mask
+
+---
+
+### `procres/` — Process resources
+Crate: `rustix::process`
+
+- [ ] `print_rlimit` → `print_rlimit.rs` — `getrlimit(2)` display all limits
+- [ ] `print_rusage` → `print_rusage.rs` — `getrusage(2)` display resource usage
+- [ ] `rusage` → `rusage.rs` — measure child CPU/memory usage via `wait4(2)`
+- [ ] `rusage_wait` → `rusage_wait.rs` — `RUSAGE_CHILDREN` after `waitpid`
+- [ ] `rlimit_nproc` → `rlimit_nproc.rs` — `RLIMIT_NPROC` fork limit
+
+---
+
+### `progconc/` — Program concurrency primitives
+Crate: `rustix::process`
+
+- [ ] `syscall_speed` → `syscall_speed.rs` — measure syscall round-trip latency (`getpid` loop)
+
+---
+
+### `daemons/` — Daemon processes
+Crate: `rustix::process`, `rustix::fs`, `rustix::io`
+
+- [ ] `become_daemon` → `become_daemon.rs` — double-fork, setsid, close fds, redirect stdio
+- [ ] `test_become_daemon` → `test_become_daemon.rs` — test harness for the above
+- [ ] `daemon_SIGHUP` → `daemon_SIGHUP.rs` — daemon that re-reads config on `SIGHUP` `[C]`
+- [ ] `t_syslog` → `t_syslog.rs` — `openlog`/`syslog`/`closelog` via `syslog` crate
+
+---
+
+### `loginacct/` — Login accounting
+Crate: `libc` (utmpx/wtmpx structures)
+
+- [ ] `dump_utmpx` → `dump_utmpx.rs` — read `/var/run/utmp` and `/var/log/wtmp` records
+- [ ] `utmpx_login` → `utmpx_login.rs` — write `utmpx` login record via `pututxline`
+- [ ] `view_lastlog` → `view_lastlog.rs` — read `/var/log/lastlog` per-user records
+
+---
+
+### `pipes/` — Pipes and FIFOs
+Crate: `rustix::pipe`
+
+- [ ] `simple_pipe` → `simple_pipe.rs` — `pipe(2)`, parent writes, child reads
+- [ ] `pipe_sync` → `pipe_sync.rs` — synchronize parent/child using pipe
+- [ ] `pipe_ls_wc` → `pipe_ls_wc.rs` — replicate `ls | wc` via `fork`/`exec`/`dup2`
+- [ ] `change_case` → `change_case.rs` — bidirectional pipe between processes
+- [ ] `popen_glob` → `popen_glob.rs` — `popen(3)` shell pipeline via `std::process::Command`
+- [ ] `fifo_seqnum_server` → `fifo_seqnum_server.rs` — server reads requests from FIFO, assigns sequence numbers `[D]`
+- [ ] `fifo_seqnum_client` → `fifo_seqnum_client.rs` — client sends request, reads result from private FIFO `[D]`
+
+---
+
+### `altio/` — Alternative I/O models
+Crate: `rustix::event`
+
+- [ ] `t_select` → `t_select.rs` — `select(2)` with fd_set
+- [ ] `poll_pipes` → `poll_pipes.rs` — `poll(2)` on multiple pipe fds
+- [ ] `epoll_input` → `epoll_input.rs` — `epoll_create1`, `epoll_ctl`, `epoll_wait` event loop
+- [ ] `epoll_flags_fork` → `epoll_flags_fork.rs` — `EPOLLEXCLUSIVE` and epoll fd inheritance across fork
+- [ ] `multithread_epoll_wait` → `multithread_epoll_wait.rs` — multiple threads sharing one epoll fd
+- [ ] `select_mq` → `select_mq.rs` — `select` on POSIX mqueue fd
+- [ ] `self_pipe` → `self_pipe.rs` — self-pipe trick for signal + `select` integration
+- [ ] `demo_sigio` → `demo_sigio.rs` — `SIGIO`/`SIGPOLL` signal-driven I/O with `O_ASYNC` `[C]`
+
+---
+
+### `io_uring/` — io_uring (new chapter)
+Crate: `io-uring = "0.7"`
+
+- [ ] `basic_read` → `basic_read.rs` — `io_uring_setup`, SQE/CQE lifecycle, `IORING_OP_READ`
+- [ ] `fixed_buffers` → `fixed_buffers.rs` — `IORING_REGISTER_BUFFERS`, zero-copy reads
+- [ ] `linked_ops` → `linked_ops.rs` — linked SQEs with `IOSQE_IO_LINK`
+- [ ] `multishot_accept` → `multishot_accept.rs` — `IORING_OP_MULTISHOT_ACCEPT` (5.19)
+- [ ] `registered_ring` → `registered_ring.rs` — `io_uring_register_ring_fd` (5.18)
+
+---
+
+### `sockets/` — Sockets
+Crate: `rustix::net`
+
+- [ ] `inet_sockets` → `inet_sockets.rs` — helpers: `inetConnect`, `inetListen`, `inetAddressStr`
+- [ ] `unix_sockets` → `unix_sockets.rs` — Unix domain socket helper wrappers
+- [ ] `us_xfr_sv` → `us_xfr_sv.rs` — Unix stream server (sequential) `[D]`
+- [ ] `us_xfr_cl` → `us_xfr_cl.rs` — Unix stream client `[D]`
+- [ ] `us_xfr_v2_sv` → `us_xfr_v2_sv.rs` — Unix stream server (with `SO_PASSCRED`) `[D]`
+- [ ] `us_xfr_v2_cl` → `us_xfr_v2_cl.rs` — client for v2 server `[D]`
+- [ ] `us_abstract_bind` → `us_abstract_bind.rs` — Linux abstract namespace sockets `[D]`
+- [ ] `ud_ucase_sv` → `ud_ucase_sv.rs` — Unix datagram uppercase server `[D]`
+- [ ] `ud_ucase_cl` → `ud_ucase_cl.rs` — Unix datagram uppercase client `[D]`
+- [ ] `is_echo_sv` → `is_echo_sv.rs` — TCP echo server (iterative)
+- [ ] `is_echo_cl` → `is_echo_cl.rs` — TCP echo client
+- [ ] `is_echo_v2_sv` → `is_echo_v2_sv.rs` — TCP echo server (concurrent, fork-per-client)
+- [ ] `is_echo_inetd_sv` → `is_echo_inetd_sv.rs` — inetd-style echo (stdin/stdout)
+- [ ] `is_seqnum_sv` → `is_seqnum_sv.rs` — TCP sequence number server
+- [ ] `is_seqnum_cl` → `is_seqnum_cl.rs` — TCP sequence number client
+- [ ] `is_seqnum_v2_sv` → `is_seqnum_v2_sv.rs` — sequence server with `SO_REUSEADDR`
+- [ ] `is_seqnum_v2_cl` → `is_seqnum_v2_cl.rs` — sequence client v2
+- [ ] `id_echo_sv` → `id_echo_sv.rs` — UDP echo server
+- [ ] `id_echo_cl` → `id_echo_cl.rs` — UDP echo client
+- [ ] `i6d_ucase_sv` → `i6d_ucase_sv.rs` — IPv6 UDP uppercase server
+- [ ] `i6d_ucase_cl` → `i6d_ucase_cl.rs` — IPv6 UDP uppercase client
+- [ ] `scm_functions` → `scm_functions.rs` — `sendmsg`/`recvmsg` + `SCM_RIGHTS` helpers
+- [ ] `scm_rights_send` → `scm_rights_send.rs` — pass file descriptor over Unix socket
+- [ ] `scm_rights_recv` → `scm_rights_recv.rs` — receive passed file descriptor `[D]`
+- [ ] `scm_cred_send` → `scm_cred_send.rs` — send credentials via `SCM_CREDENTIALS`
+- [ ] `scm_cred_recv` → `scm_cred_recv.rs` — receive and verify peer credentials `[D]`
+- [ ] `scm_multi_send` → `scm_multi_send.rs` — send both creds and fds in one `sendmsg`
+- [ ] `scm_multi_recv` → `scm_multi_recv.rs` — receive combined ancillary data `[D]`
+- [ ] `t_gethostbyname` → `t_gethostbyname.rs` — `getaddrinfo(3)` name lookup via `rustix::net`
+- [ ] `t_getservbyname` → `t_getservbyname.rs` — `getservbyname(3)` service lookup
+- [ ] `list_host_addresses` → `list_host_addresses.rs` — enumerate all A/AAAA records
+- [ ] `rdwrn` → `rdwrn.rs` — `readn`/`writen` helpers (short read/write loop)
+- [ ] `read_line` → `read_line.rs` — read until newline over socket
+- [ ] `read_line_buf` → `read_line_buf.rs` — buffered line reader
+- [ ] `socknames` → `socknames.rs` — `getsockname`/`getpeername` display
+- [ ] `sendfile` → `sendfile.rs` — `sendfile(2)` zero-copy socket send
+
+---
+
+### `svipc/` — System V IPC overview
+Crate: `nix`
+
+- [ ] `t_ftok` → `t_ftok.rs` — `ftok(3)` generate IPC key from path + id
+- [ ] `svmsg_demo_server` → `svmsg_demo_server.rs` — minimal SysV message queue server
+
+---
+
+### `svmsg/` — System V Message Queues
+Crate: `nix`
+
+- [ ] `svmsg_create` → `svmsg_create.rs` — `msgget(2)` create or open queue
+- [ ] `svmsg_send` → `svmsg_send.rs` — `msgsnd(2)` send typed message
+- [ ] `svmsg_receive` → `svmsg_receive.rs` — `msgrcv(2)` receive by type
+- [ ] `svmsg_info` → `svmsg_info.rs` — `msgctl(IPC_STAT)` display queue metadata
+- [ ] `svmsg_ls` → `svmsg_ls.rs` — list all queues from `/proc/sysvipc/msg`
+- [ ] `svmsg_chqbytes` → `svmsg_chqbytes.rs` — `msgctl(IPC_SET)` change queue capacity
+- [ ] `svmsg_rm` → `svmsg_rm.rs` — `msgctl(IPC_RMID)` destroy queue `[A]`
+- [ ] `svmsg_file_server` → `svmsg_file_server.rs` — file-serving server over message queue
+- [ ] `svmsg_file_client` → `svmsg_file_client.rs` — client for the file server
+
+---
+
+### `svsem/` — System V Semaphores
+Crate: `nix`
+
+- [ ] `svsem_create` → `svsem_create.rs` — `semget(2)` create semaphore set
+- [ ] `svsem_op` → `svsem_op.rs` — `semop(2)` operations (wait/signal/zero)
+- [ ] `svsem_setall` → `svsem_setall.rs` — `semctl(SETALL)` bulk initialize
+- [ ] `svsem_mon` → `svsem_mon.rs` — `semctl(IPC_STAT)` monitor semaphore state
+- [ ] `svsem_info` → `svsem_info.rs` — `semctl(SEM_INFO)` system-wide info
+- [ ] `svsem_rm` → `svsem_rm.rs` — `semctl(IPC_RMID)` destroy set `[A]`
+- [ ] `svsem_demo` → `svsem_demo.rs` — demonstrate semaphore mutual exclusion
+- [ ] `svsem_good_init` → `svsem_good_init.rs` — race-free semaphore initialization
+- [ ] `svsem_bad_init` → `svsem_bad_init.rs` — race-prone initialization (for comparison)
+- [ ] `binary_sems` → `binary_sems.rs` — binary semaphore abstraction layer
+- [ ] `event_flags` → `event_flags.rs` — event-flag abstraction using semaphores
+
+---
+
+### `svshm/` — System V Shared Memory
+Crate: `nix`
+
+- [ ] `svshm_create` → `svshm_create.rs` — `shmget(2)` create segment
+- [ ] `svshm_attach` → `svshm_attach.rs` — `shmat(2)` / `shmdt(2)` attach/detach
+- [ ] `svshm_mon` → `svshm_mon.rs` — `shmctl(IPC_STAT)` monitor segment
+- [ ] `svshm_info` → `svshm_info.rs` — `shmctl(SHM_INFO)` system-wide info
+- [ ] `svshm_lock` → `svshm_lock.rs` — `shmctl(SHM_LOCK)` pin segment in RAM `[C]`
+- [ ] `svshm_unlock` → `svshm_unlock.rs` — `shmctl(SHM_UNLOCK)` unpin
+- [ ] `svshm_rm` → `svshm_rm.rs` — `shmctl(IPC_RMID)` destroy segment `[A]`
+- [ ] `svshm_xfr_writer` → `svshm_xfr_writer.rs` — write data through shared memory (uses svsem for sync)
+- [ ] `svshm_xfr_reader` → `svshm_xfr_reader.rs` — read data through shared memory
+
+---
+
+### `pmsg/` — POSIX Message Queues
+Crate: `nix`
+
+- [ ] `pmsg_create` → `pmsg_create.rs` — `mq_open(3)` create/open queue
+- [ ] `pmsg_send` → `pmsg_send.rs` — `mq_send(3)` send with priority
+- [ ] `pmsg_receive` → `pmsg_receive.rs` — `mq_receive(3)` receive highest-priority
+- [ ] `pmsg_getattr` → `pmsg_getattr.rs` — `mq_getattr(3)` display queue attributes
+- [ ] `pmsg_unlink` → `pmsg_unlink.rs` — `mq_unlink(3)` remove named queue `[D]`
+- [ ] `mq_notify_sig` → `mq_notify_sig.rs` — `mq_notify(3)` with `SIGEV_SIGNAL`
+- [ ] `mq_notify_siginfo` → `mq_notify_siginfo.rs` — `SA_SIGINFO` handler with `si_value`
+- [ ] `mq_notify_sigwaitinfo` → `mq_notify_sigwaitinfo.rs` — `sigwaitinfo(2)` for mq notification
+- [ ] `mq_notify_thread` → `mq_notify_thread.rs` — `SIGEV_THREAD` notification
+- [ ] `mq_notify_via_signal` → `mq_notify_via_signal.rs` — persistent re-registration for signal notification
+- [ ] `mq_notify_via_thread` → `mq_notify_via_thread.rs` — persistent re-registration for thread notification
+
+---
+
+### `psem/` — POSIX Semaphores
+Crate: `nix`
+
+- [ ] `psem_create` → `psem_create.rs` — `sem_open(3)` named semaphore `[D]`
+- [ ] `psem_wait` → `psem_wait.rs` — `sem_wait(3)` blocking decrement
+- [ ] `psem_trywait` → `psem_trywait.rs` — `sem_trywait(3)` non-blocking
+- [ ] `psem_timedwait` → `psem_timedwait.rs` — `sem_timedwait(3)` with deadline
+- [ ] `psem_post` → `psem_post.rs` — `sem_post(3)` increment
+- [ ] `psem_getvalue` → `psem_getvalue.rs` — `sem_getvalue(3)` read count
+- [ ] `psem_unlink` → `psem_unlink.rs` — `sem_unlink(3)` remove named semaphore `[D]`
+- [ ] `thread_incr_psem` → `thread_incr_psem.rs` — thread counter using POSIX semaphore
+
+---
+
+### `pshm/` — POSIX Shared Memory
+Crate: `rustix::shm`
+
+- [ ] `pshm_create` → `pshm_create.rs` — `shm_open(3)` + `ftruncate` create segment `[D]` `[B]`
+- [ ] `pshm_write` → `pshm_write.rs` — `mmap` segment and write data `[D]`
+- [ ] `pshm_read` → `pshm_read.rs` — `mmap` segment and read data `[D]`
+- [ ] `pshm_unlink` → `pshm_unlink.rs` — `shm_unlink(3)` remove segment `[D]`
+
+---
+
+### `threads/` — POSIX Threads
+Crate: `std::thread`, `std::sync`
+
+- [ ] `simple_thread` → `simple_thread.rs` — `thread::spawn`, `thread::join`
+- [ ] `thread_incr` → `thread_incr.rs` — unsynchronized shared counter (show data race with unsafe)
+- [ ] `thread_incr_mutex` → `thread_incr_mutex.rs` — `Mutex<u64>` counter
+- [ ] `thread_incr_rwlock` → `thread_incr_rwlock.rs` — `RwLock<u64>` counter
+- [ ] `thread_incr_spinlock` → `thread_incr_spinlock.rs` — `AtomicU64` + spin via `std::sync::atomic`
+- [ ] `thread_incr_psem` → `thread_incr_psem.rs` — counter using `nix` POSIX semaphore
+- [ ] `thread_multijoin` → `thread_multijoin.rs` — join multiple threads with `JoinHandle`
+- [ ] `thread_cancel` → `thread_cancel.rs` — cancellation analogue via `Arc<AtomicBool>` stop flag
+- [ ] `thread_cleanup` → `thread_cleanup.rs` — cleanup-on-cancel analogue via `Drop`
+- [ ] `prod_condvar` → `prod_condvar.rs` — producer/consumer with `Condvar`
+- [ ] `prod_no_condvar` → `prod_no_condvar.rs` — busy-wait producer/consumer (for comparison)
+- [ ] `one_time_init` → `one_time_init.rs` — `pthread_once` analogue via `std::sync::Once`
+- [ ] `pthread_barrier_demo` → `pthread_barrier_demo.rs` — `Barrier` from `std::sync`
+- [ ] `detached_attrib` → `detached_attrib.rs` — detached thread via `thread::Builder`
+- [ ] `strerror` → `strerror.rs` — thread-safe `strerror_r` analogue
+- [ ] `strerror_tsd` → `strerror_tsd.rs` — thread-specific data via `thread_local!`
+- [ ] `strerror_tls` → `strerror_tls.rs` — `__thread` / TLS via `thread_local!`
+- [ ] `strerror_test` → `strerror_test.rs` — test concurrent strerror calls
+- [ ] `thread_lock_speed` → `thread_lock_speed.rs` — benchmark `Mutex` vs `AtomicU64` vs `RwLock`
+- [ ] `futex_waitv` → `futex_waitv.rs` — `futex_waitv(2)` wait on multiple futexes (5.16, new)
+
+---
+
+### `tty/` — Terminals
+Crate: `rustix::termios`
+
+- [ ] `tty_functions` → `tty_functions.rs` — `tcgetattr`/`tcsetattr` helper wrappers
+- [ ] `test_tty_functions` → `test_tty_functions.rs` — raw mode / cooked mode toggle
+- [ ] `no_echo` → `no_echo.rs` — disable `ECHO` flag for password input
+- [ ] `new_intr` → `new_intr.rs` — change interrupt character (`VINTR`)
+- [ ] `ttyname` → `ttyname.rs` — `ttyname(3)` via `/proc/self/fd/<n>` symlink
+- [ ] `demo_SIGWINCH` → `demo_SIGWINCH.rs` — `SIGWINCH` + `TIOCGWINSZ` terminal resize `[C]`
+
+---
+
+### `pty/` — Pseudoterminals
+Crate: `rustix::pty`, `rustix::termios`
+
+- [ ] `pty_master_open` → `pty_master_open.rs` — `posix_openpt`/`grantpt`/`unlockpt`/`ptsname`
+- [ ] `pty_master_open_bsd` → `pty_master_open_bsd.rs` — BSD-style `openpty(3)` via `rustix::pty`
+- [ ] `pty_fork` → `pty_fork.rs` — `ptyFork` helper: fork with slave as child's controlling terminal
+- [ ] `script` → `script.rs` — record terminal session to file (like `script(1)`) `[B]`
+- [ ] `unbuffer` → `unbuffer.rs` — force stdout unbuffered through pty
+
+---
+
+### `cap/` — Linux Capabilities
+Crate: `caps`
+
+- [ ] `cap_functions` → `cap_functions.rs` — `cap_get_proc`, `cap_set_proc` helpers
+- [ ] `cap_text` → `cap_text.rs` — `cap_to_text`, `cap_from_text` round-trip
+- [ ] `t_cap_get_pid` → `t_cap_get_pid.rs` — display capabilities of target PID
+- [ ] `t_cap_get_file` → `t_cap_get_file.rs` — `cap_get_file(3)` file capabilities
+- [ ] `t_cap_set_file` → `t_cap_set_file.rs` — `cap_set_file(3)` set file capabilities `[A]`
+- [ ] `view_cap_xattr` → `view_cap_xattr.rs` — read `security.capability` xattr directly
+- [ ] `demo_file_caps` → `demo_file_caps.rs` — demonstrate file capability inheritance `[A]`
+- [ ] `cap_launcher` → `cap_launcher.rs` — raise ambient capabilities and exec `[A]`
+- [ ] `check_password_caps` → `check_password_caps.rs` — authenticate using `CAP_DAC_READ_SEARCH` `[A]`
+
+---
+
+### `seccomp/` — Seccomp and sandboxing
+Crate: `libseccomp`, `libc` (raw BPF), `landlock`
+
+- [ ] `seccomp_deny_open` → `seccomp_deny_open.rs` — deny `open(2)` with `SECCOMP_RET_ERRNO`
+- [ ] `seccomp_control_open` → `seccomp_control_open.rs` — conditionally allow `open` by flags
+- [ ] `seccomp_arg64` → `seccomp_arg64.rs` — filter on 64-bit argument (high/low word check)
+- [ ] `seccomp_logging` → `seccomp_logging.rs` — `SECCOMP_RET_LOG` action
+- [ ] `seccomp_trap_sigsys` → `seccomp_trap_sigsys.rs` — `SECCOMP_RET_TRAP` + `SIGSYS` handler
+- [ ] `seccomp_launch` → `seccomp_launch.rs` — apply filter then exec child
+- [ ] `seccomp_perf` → `seccomp_perf.rs` — measure filter overhead per syscall
+- [ ] `seccomp_multiarch` → `seccomp_multiarch.rs` — architecture-aware filter (`AUDIT_ARCH_*`)
+- [ ] `libseccomp_demo` → `libseccomp_demo.rs` — `libseccomp` crate high-level API `[A]`
+- [ ] `dump_seccomp_filter` → `dump_seccomp_filter.rs` — read and disassemble BPF filter from `/proc/<pid>/fd` `[B]`
+- [ ] `seccomp_user_notification` → `seccomp_user_notification.rs` — `SECCOMP_RET_USER_NOTIF` supervisor/supervisee `[A]`
+- [ ] `landlock_fs` → `landlock_fs.rs` — Landlock v1 filesystem restrictions (new)
+- [ ] `landlock_refer` → `landlock_refer.rs` — Landlock v2 `LANDLOCK_ACCESS_FS_REFER` (new)
+- [ ] `landlock_net` → `landlock_net.rs` — Landlock v4 network bind/connect rules (new)
+
+---
+
+### `namespaces/` — Linux Namespaces
+Crate: `rustix::process`, `libc`; all `[A]`
+
+- [ ] `demo_uts_namespaces` → `demo_uts_namespaces.rs` — `CLONE_NEWUTS` hostname isolation
+- [ ] `demo_userns` → `demo_userns.rs` — `CLONE_NEWUSER` UID/GID mapping
+- [ ] `hostname` → `hostname.rs` — `sethostname(2)` inside UTS namespace
+- [ ] `show_creds` → `show_creds.rs` — display UID/GID/caps inside namespace
+- [ ] `orphan` → `orphan.rs` — orphaned process inside PID namespace
+- [ ] `simple_init` → `simple_init.rs` — minimal init process for PID namespace (reap zombies)
+- [ ] `pidns_init_sleep` → `pidns_init_sleep.rs` — long-running init placeholder `[A]`
+- [ ] `multi_pidns` → `multi_pidns.rs` — nested PID namespaces `[A]`
+- [ ] `ns_child_exec` → `ns_child_exec.rs` — clone into multiple namespaces then exec `[A]`
+- [ ] `ns_exec` → `ns_exec.rs` — exec into existing namespace via `setns` `[A]`
+- [ ] `ns_run` → `ns_run.rs` — run command in namespace (like `nsenter(1)`) `[A]`
+- [ ] `ns_capable` → `ns_capable.rs` — check capabilities inside namespace
+- [ ] `unshare` → `unshare.rs` — `unshare(2)` (like `unshare(1)`) `[A]`
+- [ ] `t_setns_userns` → `t_setns_userns.rs` — `setns(2)` into user namespace `[A]`
+- [ ] `userns_child_exec` → `userns_child_exec.rs` — create user namespace + uid/gid map + exec `[A]`
+- [ ] `cred_launcher` → `cred_launcher.rs` — credential switching within namespace `[A]`
+- [ ] `userns_setns_test` → `userns_setns_test.rs` — verify setns restrictions `[A]`
+- [ ] `time_namespace` → `time_namespace.rs` — `CLONE_NEWTIME` + timens_offsets (5.6, new) `[A]`
+
+---
+
+### `cgroups/` — Control Groups v2
+Crate: `std::fs` (direct writes), `cgroups-rs` for multi-subsystem; all `[A]`
+
+- [ ] `view_v2_cgroups` → `view_v2_cgroups.rs` — walk and display cgroup v2 hierarchy
+- [ ] `alloc_mem` → `alloc_mem.rs` — allocate memory to test `memory.max` limit `[A]`
+- [ ] `fork_bomb` → `fork_bomb.rs` — fork until `pids.max` stops it `[A]`
+- [ ] `psi_monitor` → `psi_monitor.rs` — read `memory.pressure`/`cpu.pressure`/`io.pressure` (new)
+- [ ] `cgroup_kill` → `cgroup_kill.rs` — write to `cgroup.kill` (5.14, new) `[A]`
+- [ ] `cgroup_freeze` → `cgroup_freeze.rs` — write to `cgroup.freeze` (5.2, new) `[A]`
+- [ ] `oom_group` → `oom_group.rs` — set `memory.oom.group` (5.4, new) `[A]`
+
+---
+
+### `shlibs/` — Shared Libraries
+Crate: `libloading`, `elf`, `metagoblin`
+
+- [ ] `dynload` → `dynload.rs` — `libloading::Library::new` + `Library::get` + drop (dlopen/dlsym/dlclose)
+- [ ] `prog` + `mod1/mod2/mod3` → `prog.rs` + `mod1/` `mod2/` `mod3/` as `cdylib` crates — demonstrate loading versioned shared libraries
+- [ ] ELF inspection demo → `elf_inspect.rs` — parse `.dynamic`, `.dynsym`, `VERDEF`/`VERNEED` from a `.so` using `elf` crate (new)
+- [ ] Symbol version demo → `sym_versions.rs` — iterate `SHT_GNU_VERSYM` with `metagoblin` (new)
+
+---
+
+### `vdso/` — Virtual Dynamic Shared Object
+Crate: `libc`
+
+- [ ] `gettimeofday` → `gettimeofday.rs` — call `gettimeofday(2)` and measure vDSO vs syscall latency
+
+---
+
+### `memalloc/` — Memory Allocation
+Crate: `libc` (for `sbrk`), `std` (Rust allocator)
+
+- [ ] `free_and_sbrk` → `free_and_sbrk.rs` — demonstrate program break via `libc::sbrk`; contrast with Rust `Box`/`Vec` heap
+
+---
+
+### `pidfd/` — pidfd family (new chapter)
+Crate: `rustix::process`, `libc`; all `[C]`
+
+- [ ] `pidfd_open` → `pidfd_open.rs` — `pidfd_open(2)` + `PIDFD_NONBLOCK` (5.3/5.10)
+- [ ] `pidfd_send_signal` → `pidfd_send_signal.rs` — `pidfd_send_signal(2)` (5.1)
+- [ ] `pidfd_getfd` → `pidfd_getfd.rs` — `pidfd_getfd(2)` duplicate fd from another process (5.6)
+- [ ] `process_madvise` → `process_madvise.rs` — `process_madvise(2)` via pidfd (5.10)
+- [ ] `clone3_pidfd` → `clone3_pidfd.rs` — `clone3(2)` with `CLONE_PIDFD` (5.3)
+```
