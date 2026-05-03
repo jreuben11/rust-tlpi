@@ -60,6 +60,22 @@ path = "src/bin/is_seqnum_sv.rs"
 name = "is_seqnum_cl"
 path = "src/bin/is_seqnum_cl.rs"
 
+[[bin]]
+name = "id_echo_sv"
+path = "src/bin/id_echo_sv.rs"
+
+[[bin]]
+name = "id_echo_cl"
+path = "src/bin/id_echo_cl.rs"
+
+[[bin]]
+name = "i6d_ucase_sv"
+path = "src/bin/i6d_ucase_sv.rs"
+
+[[bin]]
+name = "i6d_ucase_cl"
+path = "src/bin/i6d_ucase_cl.rs"
+
 [dependencies]
 rustix    = { workspace = true }
 anyhow    = { workspace = true }

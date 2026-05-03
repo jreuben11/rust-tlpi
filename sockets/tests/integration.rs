@@ -241,3 +241,81 @@ fn test_is_seqnum_server_returns_sequence() {
     assert_eq!(seq1, 0, "first seq should be 0");
     assert_eq!(seq2, 3, "second seq should be 3 (first advanced by 3)");
 }
+
+#[test]
+fn test_id_echo_server_echoes_udp_datagram() {
+    let mut server = Command::new(exe("id_echo_sv"))
+        .arg("0")
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("id_echo_sv");
+
+    let port = {
+        use std::io::BufRead as _;
+        let stdout = server.stdout.as_mut().unwrap();
+        let mut reader = std::io::BufReader::new(stdout);
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        line.split_whitespace()
+            .last()
+            .unwrap_or("0")
+            .trim()
+            .to_string()
+    };
+
+    let out = Command::new(exe("id_echo_cl"))
+        .args(["127.0.0.1", &port, "udp_echo_test"])
+        .output()
+        .expect("id_echo_cl");
+
+    server.kill().ok();
+    server.wait().ok();
+
+    assert!(
+        out.status.success(),
+        "{:?}\nstderr: {}",
+        out.status,
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("udp_echo_test"), "got: {stdout:?}");
+}
+
+#[test]
+fn test_i6d_ucase_server_uppercases_ipv6() {
+    let mut server = Command::new(exe("i6d_ucase_sv"))
+        .arg("0")
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("i6d_ucase_sv");
+
+    let port = {
+        use std::io::BufRead as _;
+        let stdout = server.stdout.as_mut().unwrap();
+        let mut reader = std::io::BufReader::new(stdout);
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        line.split_whitespace()
+            .last()
+            .unwrap_or("0")
+            .trim()
+            .to_string()
+    };
+
+    let out = Command::new(exe("i6d_ucase_cl"))
+        .args(["::1", &port, "hello ipv6"])
+        .output()
+        .expect("i6d_ucase_cl");
+
+    server.kill().ok();
+    server.wait().ok();
+
+    assert!(
+        out.status.success(),
+        "{:?}\nstderr: {}",
+        out.status,
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("HELLO IPV6"), "got: {stdout:?}");
+}

@@ -787,10 +787,10 @@ Crate: `rustix::net`
 - [x] `is_seqnum_cl` → `is_seqnum_cl.rs` — TCP sequence number client
 - [ ] `is_seqnum_v2_sv` → `is_seqnum_v2_sv.rs` — sequence server with `SO_REUSEADDR`
 - [ ] `is_seqnum_v2_cl` → `is_seqnum_v2_cl.rs` — sequence client v2
-- [ ] `id_echo_sv` → `id_echo_sv.rs` — UDP echo server
-- [ ] `id_echo_cl` → `id_echo_cl.rs` — UDP echo client
-- [ ] `i6d_ucase_sv` → `i6d_ucase_sv.rs` — IPv6 UDP uppercase server
-- [ ] `i6d_ucase_cl` → `i6d_ucase_cl.rs` — IPv6 UDP uppercase client
+- [x] `id_echo_sv` → `id_echo_sv.rs` — UDP echo server
+- [x] `id_echo_cl` → `id_echo_cl.rs` — UDP echo client
+- [x] `i6d_ucase_sv` → `i6d_ucase_sv.rs` — IPv6 UDP uppercase server
+- [x] `i6d_ucase_cl` → `i6d_ucase_cl.rs` — IPv6 UDP uppercase client
 - [ ] `scm_functions` → `scm_functions.rs` — `sendmsg`/`recvmsg` + `SCM_RIGHTS` helpers
 - [ ] `scm_rights_send` → `scm_rights_send.rs` — pass file descriptor over Unix socket
 - [ ] `scm_rights_recv` → `scm_rights_recv.rs` — receive passed file descriptor `[D]`
