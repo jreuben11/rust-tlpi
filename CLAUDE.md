@@ -1,253 +1,283 @@
-# rust-tlpi
+# rust-tlpi — Claude Code Instructions
 
 Rust ports of all example programs from "The Linux Programming Interface" (Kerrisk, 2010),
 updated to cover Linux APIs through 6.x. Primary syscall layer is `rustix`; see `plan.md`
 for full crate selection rationale and the per-directory implementation checklist.
 
-## Build
+---
+
+## Common commands
 
 ```bash
-cargo build --workspace          # build all members
-cargo build -p fileio            # build one workspace member
-cargo run -p fileio --bin copy -- src dst   # run a specific binary
+cargo check --workspace                                          # fast compile check
+cargo nextest run --workspace                                    # parallelised unit tests (preferred over cargo test)
+cargo nextest run -p fileio                                      # single workspace member
+cargo run -p fileio --bin copy -- src dst                       # run a specific binary
+cargo clippy --workspace --all-targets --all-features -- -D warnings   # lints — all warnings are errors
+cargo fmt --check                                                # formatting gate
+cargo llvm-cov nextest --workspace --html                        # coverage report (HTML)
+cargo llvm-cov nextest --workspace --fail-under-lines 80         # coverage gate (CI)
 ```
 
-## Mandatory checks before every commit
+Install tools if not present:
+```bash
+cargo install cargo-nextest cargo-llvm-cov cargo-deny cargo-machete
+```
 
-Run all four in order — each must pass cleanly:
+## Security and quality tooling
 
 ```bash
-cargo fmt --all -- --check       # formatting (fail on any diff)
-cargo clippy --workspace --all-targets --all-features -- -D warnings   # lint (zero warnings)
-cargo test --workspace           # all tests
-cargo build --workspace          # ensure nothing is broken after the above
+cargo deny check        # license compliance + CVE advisories (deny.toml config)
+cargo machete           # unused dependency detection
 ```
 
-A single convenience alias (add to `.cargo/config.toml`):
+## Quality gate — run before every commit
 
-```toml
-[alias]
-check-all = "fmt --all -- --check && clippy --workspace --all-targets --all-features -- -D warnings && test --workspace"
+Always run in order. Never skip a step.
+
+```bash
+cargo fmt --check                                                # 1. formatting
+cargo clippy --workspace --all-targets --all-features -- -D warnings   # 2. lints
+cargo check --workspace                                          # 3. compile
+cargo nextest run --workspace                                    # 4. all unit tests
+cargo llvm-cov nextest --workspace --fail-under-lines 80        # 5. coverage threshold
 ```
 
-## Formatting
-
-- Use `cargo fmt` (rustfmt with default settings). No custom `rustfmt.toml` unless the whole
-  team agrees.
-- Max line length: 100 characters (set in `rustfmt.toml` if needed: `max_width = 100`).
-- Imports: `use` groups in order — std, external crates, crate-local — separated by blank lines.
-  `rustfmt` enforces this automatically with `imports_granularity = "Module"`.
-
-## Clippy
-
-All clippy warnings are errors (`-D warnings`). Do not use `#[allow(...)]` to silence a
-warning unless:
-1. There is a concrete reason the lint is a false positive for this specific case.
-2. The allow attribute has an inline comment explaining why.
-
-Preferred clippy lints to enable in `Cargo.toml` (workspace level):
-
-```toml
-[workspace.lints.clippy]
-pedantic = "warn"
-nursery   = "warn"
+Convenience alias (`.cargo/config.toml`):
+```bash
+cargo check-all
 ```
 
-## Testing conventions
+Never commit with failing tests or clippy warnings. If a test must be skipped temporarily,
+add `#[ignore = "<reason> — tracked in plan.md"]`.
 
-### Unit tests
+## Post-merge / post-rebase gate — MANDATORY
 
-Place unit tests in a `#[cfg(test)]` module at the bottom of the file they test.
+After every `git merge`, `git rebase`, or conflict resolution, run the full quality gate
+before committing or pushing. A clean rebase that breaks tests must be fixed first.
+
+---
+
+## Agent workflow
+
+### Parallel development with git worktrees
+
+Each chapter directory is implemented by a dedicated background agent in its own worktree:
+
+```bash
+git worktree add ../rust-tlpi-worktrees/<chapter> -b <chapter>
+export CARGO_TARGET_DIR=/tmp/rust-tlpi-target-<chapter>
+```
+
+Batch sizing rules:
+- **3–5 agents in parallel** is the comfortable ceiling
+- Never exceed 6 — risks context thrash and merge conflicts on `plan.md` / `Cargo.toml`
+- Any chapter that adds to `tlpi_common` must land and merge to `main` before dependent
+  chapters start — sequence these, don't parallelize them
+- `[A]`-tagged chapters (namespaces, cgroups, cap, seccomp) should run one at a time to
+  avoid isolation environment conflicts
+
+### Iterative TDD with /loop
+
+Use `/loop` for chapters with non-trivial logic: `signals`, `threads`, `namespaces`,
+`seccomp`, `procexec`, `sockets`. Each iteration:
+1. Write or extend one binary
+2. Run `cargo nextest run -p <member>`
+3. Fix all failures before moving to the next binary
+
+Simple chapters (`fileio`, `files`, `dirs_links`, `time`, `sysinfo`) don't need `/loop` —
+a single-shot agent is fine.
+
+### Status updates
+
+At each meaningful step, report in one sentence:
+- Which binary was just written
+- Whether `cargo check` / `cargo nextest` passed
+- Which `plan.md` checklist item was just ticked off
+
+### Commit and checklist discipline
+
+On **every commit** and **before context compaction**:
+1. Check off completed `[ ]` items as `[x]` in the **Implementation Checklist** in `plan.md`
+2. Commit `plan.md` together with the implementation files — never in a separate commit
+3. Never mark `[x]` for a file that is not present on disk
+
+### Resuming after compaction
+
+After a context compaction event, before doing any work:
+1. Read `plan.md` — the checklist is the source of truth for where work stopped
+2. Run `cargo check --workspace` to confirm build state
+3. Continue from the first unchecked `[ ]` item in the relevant chapter section
+
+---
+
+## Rust best practices
+
+### Error handling
+
+- **Library crates** (`tlpi_common`, per-chapter crates): use `thiserror` with typed error
+  enums. Never use `anyhow` in library crates.
+- **Binary crates** (individual `src/bin/*.rs` programs): use `anyhow` for top-level
+  propagation in `main()`.
+- Never use `.unwrap()` or `.expect()` in non-test code. Use `?` propagation.
+- In `main()`, prefer:
 
 ```rust
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_something() { ... }
+fn main() -> anyhow::Result<()> {
+    run()?;
+    Ok(())
 }
 ```
 
-### Integration tests
-
-Place in `tests/` within each workspace member. Name the file after the binary it tests.
-
-### Destructive tests
-
-Any test that touches the real filesystem, processes, mounts, or IPC must be `#[ignore]`
-by default and gated behind the `TLPI_ALLOW_DESTRUCTIVE` environment variable:
-
-```rust
-#[test]
-#[ignore = "requires isolated container; set TLPI_ALLOW_DESTRUCTIVE=1"]
-fn test_fork_bomb_cgroup_limit() {
-    assert!(std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok(),
-        "set TLPI_ALLOW_DESTRUCTIVE=1 and run inside a container");
-    // ...
-}
-```
-
-Run destructive tests explicitly:
-
-```bash
-TLPI_ALLOW_DESTRUCTIVE=1 cargo test --workspace -- --include-ignored
-```
-
-### Temp files
-
-Every test that creates files must use the `tempfile` crate. Never hardcode paths under
-`/tmp` or accept bare user-supplied paths without validation.
-
-```rust
-let dir = tempfile::tempdir()?;
-let path = dir.path().join("testfile");
-```
-
-## Error handling
-
-- Use `?` propagation everywhere. No `.unwrap()` or `.expect()` in library or binary code
-  outside of tests and `main()` setup.
-- In `main()`, return `Result<(), Box<dyn std::error::Error>>` and let errors bubble.
-- For programs that need custom exit codes on error (matching the C originals), use:
+Or for programs that need a specific exit code:
 
 ```rust
 fn main() {
     if let Err(e) = run() {
-        eprintln!("error: {e}");
+        eprintln!("{}: {e}", std::env::args().next().unwrap_or_default());
         std::process::exit(1);
     }
 }
 ```
 
 - Map `rustix` errors with `?`; they implement `std::error::Error` directly.
-- Map `nix` errors similarly; they are `nix::Error` which implements `std::error::Error`.
 
-## Safety and `unsafe`
+### Safety and `unsafe`
 
-- `unsafe` blocks must have a comment on the line immediately above explaining the invariant
-  that makes the block safe.
-- Never use `unsafe` to silence a compiler error — investigate the root cause first.
-- Examples that inherently require `unsafe` (vfork, raw BPF, vDSO) are the exception;
-  keep the `unsafe` surface as small as possible.
+- `unsafe` blocks must have a comment on the immediately preceding line explaining the
+  invariant that makes the block safe.
+- Never use `unsafe` to silence a compiler error — investigate first.
+- Keep `unsafe` surface as small as possible; extract to a named function with a safety doc.
+- Edition 2024 makes `unsafe_op_in_unsafe_fn` a hard error — every operation inside an `unsafe fn` that is itself unsafe must be in an explicit `unsafe {}` block.
 
-## Comments
+### Comments
 
-Write comments only when the *why* is non-obvious. Do not narrate what the code does —
-the code does that. One short line maximum.
+Write comments only when the *why* is non-obvious. Do not describe what the code does.
+One short line maximum. Do not use multi-line comment blocks.
 
 Good:
-
 ```rust
 // O_CLOEXEC avoids a race between open() and execve() in multi-threaded code.
 let fd = rustix::fs::open(path, OFlags::RDONLY | OFlags::CLOEXEC, Mode::empty())?;
 ```
 
-Bad:
+### Formatting
 
-```rust
-// Open the file in read-only mode with close-on-exec flag set.
-let fd = rustix::fs::open(path, OFlags::RDONLY | OFlags::CLOEXEC, Mode::empty())?;
-```
+- `cargo fmt` with default settings. Max line length 100 (`rustfmt.toml`: `max_width = 100`).
+- Import groups in order: std → external crates → crate-local, separated by blank lines.
 
-## Binary naming
+### Clippy
 
-Each binary name matches the C source basename exactly (snake_case where the C file uses
-underscores, preserved as-is otherwise). Defined in `Cargo.toml`:
+All warnings are errors (`-D warnings`). Do not `#[allow(...)]` without an inline comment
+explaining why the lint is a false positive in this specific case.
 
+Workspace-level lints (already in root `Cargo.toml`):
 ```toml
-[[bin]]
-name = "seek_io"
-path = "src/bin/seek_io.rs"
-```
-
-## Workspace structure
-
-```
-rust-tlpi/
-  Cargo.toml              # workspace root — lists all members
-  Cargo.lock              # committed (this is an application workspace)
-  .cargo/config.toml      # alias definitions
-  tlpi_common/            # shared utility crate (error helpers, arg parsers, etc.)
-    Cargo.toml
-    src/lib.rs
-  fileio/
-    Cargo.toml
-    src/bin/
-      copy.rs
-      seek_io.rs
-      ...
-  signals/
-    Cargo.toml
-    src/bin/
-      t_kill.rs
-      ...
-  ...
-```
-
-Each workspace member is a Cargo package with `edition = "2021"` and inherits
-dependencies from the workspace root:
-
-```toml
-# rust-tlpi/Cargo.toml (workspace root)
-[workspace]
-members  = ["tlpi_common", "fileio", "signals", ...]
-resolver = "2"
-
-[workspace.dependencies]
-rustix      = { version = "1", features = ["all-apis"] }
-nix         = "0.29"
-libc        = "0.2"
-tempfile    = "3"
-# ... (see plan.md for full list)
-
-[workspace.lints.rust]
-unsafe_op_in_unsafe_fn = "warn"
-
 [workspace.lints.clippy]
 pedantic = "warn"
 nursery  = "warn"
 ```
 
-Each member inherits:
+Edition 2024 notes:
+- `unsafe_op_in_unsafe_fn` is a **hard error** by default — no `#[allow]` needed, no workspace lint needed; just write correct `unsafe fn` bodies.
+- `gen` is a reserved keyword — do not use it as an identifier.
+- Temporary lifetimes are shorter in 2024; patterns like `let x = &temp().field` that compiled in 2021 may not compile now.
 
-```toml
-# fileio/Cargo.toml
-[package]
-name    = "fileio"
-version = "0.1.0"
-edition = "2021"
+---
 
-[dependencies]
-rustix       = { workspace = true }
-tlpi_common  = { path = "../tlpi_common" }
+## Testing conventions
 
-[dev-dependencies]
-tempfile = { workspace = true }
+### Test organisation
 
-[lints]
-workspace = true
+```
+<member>/
+  src/
+    bin/
+      seek_io.rs
+      seek_io/
+        tests.rs      # unit tests for seek_io (same crate, submodule)
+  tests/
+    seek_io.rs        # integration tests (separate binary)
 ```
 
-## rust-analyzer
+### Unit tests
 
-No special configuration needed beyond a standard workspace. If `rust-analyzer` does not
-pick up all members, ensure `Cargo.toml` at the workspace root is in the project root and
-that the IDE is opened at `rust-tlpi/`, not at the parent `tlpi-dist/`.
+- Place in `#[cfg(test)]` module at the bottom of each file, or in a `tests.rs` submodule.
+- Use `#[rstest]` for parameterised cases — avoid copy-pasting test bodies.
+- Test function names: `test_<unit>_<scenario>_<expected_outcome>`.
+- Mock I/O boundaries with `mockall` `#[automock]` traits (gated behind `#[cfg(test)]`).
 
-Recommended VS Code settings (`.vscode/settings.json` inside `rust-tlpi/`):
+```rust
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rstest::rstest;
 
-```json
-{
-  "rust-analyzer.cargo.features": "all",
-  "rust-analyzer.check.command": "clippy",
-  "rust-analyzer.check.extraArgs": ["--", "-D", "warnings"],
-  "editor.formatOnSave": true,
-  "[rust]": {
-    "editor.defaultFormatter": "rust-lang.rust-analyzer"
-  }
+    #[rstest]
+    #[case(0, "expected")]
+    fn test_seek_io_offset_zero_reads_from_start(#[case] offset: i64, #[case] expected: &str) {
+        // ...
+    }
 }
 ```
+
+### Integration tests
+
+- Place in `tests/` within each workspace member.
+- Name the file after the binary being tested.
+- Use `tempfile` crate for any filesystem interaction.
+
+### Destructive tests
+
+Tests that touch the real filesystem, processes, mounts, or IPC must be `#[ignore]` by
+default and check `TLPI_ALLOW_DESTRUCTIVE` at runtime:
+
+```rust
+#[test]
+#[ignore = "requires isolated container; set TLPI_ALLOW_DESTRUCTIVE=1"]
+fn test_mount_bind() {
+    assert!(
+        std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok(),
+        "set TLPI_ALLOW_DESTRUCTIVE=1 and run inside a container"
+    );
+}
+```
+
+Run destructive tests explicitly:
+```bash
+TLPI_ALLOW_DESTRUCTIVE=1 cargo nextest run --workspace --include-ignored
+```
+
+### Temp files
+
+Every test that creates files must use the `tempfile` crate. Never hardcode `/tmp` paths.
+
+```rust
+let dir = tempfile::tempdir()?;
+let path = dir.path().join("testfile");
+```
+
+### Property-based tests
+
+For parsing code or syscall argument validation, add `proptest` targets:
+
+- Property tests live in a separate `mod prop_tests` inside the existing `#[cfg(test)]`
+  section — do not create a new file.
+- Add `proptest` to `[dev-dependencies]` only, never `[dependencies]`.
+- Do not use `#[tokio::test]` with proptest (proptest runs sync).
+- Use `prop_assert_eq!` with explicit positional format args (not Rust 2021 captured vars):
+  `prop_assert_eq!(a, b, "msg {} {}", var1, var2)`.
+
+### Coverage target
+
+Minimum **80% line coverage** per crate, measured with `cargo-llvm-cov`.
+
+```bash
+cargo llvm-cov nextest --workspace --html          # view report
+cargo llvm-cov nextest --workspace --fail-under-lines 80   # gate
+```
+
+---
 
 ## Guardrail categories (from plan.md)
 
@@ -255,6 +285,42 @@ Recommended VS Code settings (`.vscode/settings.json` inside `rust-tlpi/`):
 - `[B]` — must use `tempfile` crate; never accept bare paths from the user
 - `[C]` — signal/process operations; require explicit PID/signal as CLI arg
 - `[D]` — POSIX IPC objects; prefix names with `/tlpi-test-{pid}-` to avoid collisions
+
+---
+
+## Binary naming
+
+Each binary name matches the C source basename exactly. Defined in `Cargo.toml`:
+
+```toml
+[[bin]]
+name = "seek_io"
+path = "src/bin/seek_io.rs"
+```
+
+---
+
+## Workspace structure
+
+```
+rust-tlpi/
+  Cargo.toml              # workspace root — lists all members
+  Cargo.lock              # committed (application workspace)
+  .cargo/config.toml      # alias: cargo check-all
+  tlpi_common/            # shared utility crate
+    Cargo.toml
+    src/lib.rs
+  fileio/
+    Cargo.toml
+    src/bin/
+      copy.rs
+      seek_io.rs
+  ...
+```
+
+Each member uses `edition.workspace = true` (resolves to `"2024"`) and inherits deps + lints from the workspace root.
+
+---
 
 ## Crate selection quick reference
 
@@ -271,5 +337,94 @@ Recommended VS Code settings (`.vscode/settings.json` inside `rust-tlpi/`):
 | ELF parsing (symbols, .dynamic, versioning) | `elf` |
 | GNU symbol version tables | `metagoblin` |
 | cgroups v1+v2 | `cgroups-rs` or `std::fs` |
-| Temp files/dirs in tests | `tempfile` |
+| Typed errors in lib crates | `thiserror` (workspace dep) |
+| Error propagation in binaries | `anyhow` (workspace dep) |
+| Parameterised tests | `rstest` (workspace dev-dep) |
+| Property-based tests | `proptest` (workspace dev-dep) |
+| Temp files/dirs in tests | `tempfile` (workspace dev-dep) |
 | Anything else | `libc` (escape hatch) |
+
+---
+
+## rust-analyzer
+
+No special configuration needed beyond a standard workspace. Open the IDE at `rust-tlpi/`
+(not the parent `tlpi-dist/`) so rust-analyzer roots at the workspace `Cargo.toml`.
+
+Recommended VS Code settings (`.vscode/settings.json`):
+```json
+{
+  "rust-analyzer.cargo.features": "all",
+  "rust-analyzer.check.command": "clippy",
+  "rust-analyzer.check.extraArgs": ["--", "-D", "warnings"],
+  "editor.formatOnSave": true,
+  "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" }
+}
+```
+
+---
+
+## PR checklist
+
+```
+[ ] cargo fmt --check passes
+[ ] cargo clippy --workspace --all-targets --all-features -- -D warnings passes
+[ ] cargo nextest run --workspace passes (zero failures)
+[ ] cargo llvm-cov nextest --workspace --fail-under-lines 80 passes
+[ ] No todo!() or unimplemented!() left in non-stub code
+[ ] No #[ignore] without a reason comment and plan.md tracking item
+[ ] plan.md checklist items checked off for work done in this PR
+[ ] CLAUDE.md updated if a new safety invariant or pitfall was discovered
+[ ] Destructive examples tagged [A]/[B]/[C]/[D] and guarded appropriately
+```
+
+---
+
+## Self-optimisation instructions
+
+**Before starting work**, check memory and project context for accumulated pitfalls.
+Apply them immediately — do not rediscover known issues.
+
+**After completing each chapter directory**, before opening a PR:
+
+1. **Update `plan.md`**: check off completed items `[x]`. Add any sub-tasks discovered.
+
+2. **Update `CLAUDE.md`** when you discover:
+   - A new safety invariant for a category of examples
+   - A Rust anti-pattern that caused test failures or clippy errors
+   - A crate API gotcha found from compiler errors
+   Do not add anything derivable from reading the code.
+
+3. **Commit both files together** with the implementation commit.
+
+**Recording design decisions**: when picking one crate over another or modelling something
+non-obviously, record it in `plan.md` under the relevant directory section as a short note:
+*decision*, *alternatives considered*, *reason*.
+
+---
+
+## End-of-chapter introspective review
+
+Run this after completing each chapter directory before moving to the next.
+
+### Code improvement signals
+- **Gratuitous clones**: search for `.clone()` on large types in example binaries.
+- **`// TODO` / `// FIXME`**: `grep -rn 'TODO\|FIXME' .` — fix easy ones, track the rest.
+- **Stub methods**: `grep -rn 'todo!\|unimplemented!' .` — none should remain outside `[A]` gated examples.
+- **Unused error variants**: every `thiserror` enum variant must have at least one call site.
+
+### Test quality audit
+- Are tests asserting outcomes or implementation details?
+- Every `#[ignore]` must have a reason and a plan.md tracking item.
+- Run `cargo llvm-cov nextest -p <member> --html` and check error-path coverage.
+
+### Codebase hygiene
+```bash
+cargo machete            # remove unused deps
+cargo deny check         # CVE + license check
+cargo clippy --workspace --all-targets --all-features -- -W clippy::perf -D warnings
+```
+
+### Plan sync
+- Does the `plan.md` checklist accurately reflect what is on disk?
+- Are any `[ ]` items actually complete? Check off `[x]` and commit.
