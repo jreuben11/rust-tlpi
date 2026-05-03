@@ -24,6 +24,26 @@ path = "src/bin/t_getservbyname.rs"
 name = "list_host_addresses"
 path = "src/bin/list_host_addresses.rs"
 
+[[bin]]
+name = "us_xfr_sv"
+path = "src/bin/us_xfr_sv.rs"
+
+[[bin]]
+name = "us_xfr_cl"
+path = "src/bin/us_xfr_cl.rs"
+
+[[bin]]
+name = "us_abstract_bind"
+path = "src/bin/us_abstract_bind.rs"
+
+[[bin]]
+name = "ud_ucase_sv"
+path = "src/bin/ud_ucase_sv.rs"
+
+[[bin]]
+name = "ud_ucase_cl"
+path = "src/bin/ud_ucase_cl.rs"
+
 [dependencies]
 rustix    = { workspace = true }
 anyhow    = { workspace = true }

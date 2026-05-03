@@ -772,13 +772,13 @@ Crate: `rustix::net`
 
 - [x] `inet_sockets` → `lib.rs` — helpers: `inet_connect`, `inet_listen` (via libc getaddrinfo)
 - [x] `unix_sockets` → `lib.rs` — `unix_connect`, `unix_bind` wrappers using rustix
-- [ ] `us_xfr_sv` → `us_xfr_sv.rs` — Unix stream server (sequential) `[D]`
-- [ ] `us_xfr_cl` → `us_xfr_cl.rs` — Unix stream client `[D]`
+- [x] `us_xfr_sv` → `us_xfr_sv.rs` — Unix stream server (sequential) `[D]`
+- [x] `us_xfr_cl` → `us_xfr_cl.rs` — Unix stream client `[D]`
 - [ ] `us_xfr_v2_sv` → `us_xfr_v2_sv.rs` — Unix stream server (with `SO_PASSCRED`) `[D]`
 - [ ] `us_xfr_v2_cl` → `us_xfr_v2_cl.rs` — client for v2 server `[D]`
-- [ ] `us_abstract_bind` → `us_abstract_bind.rs` — Linux abstract namespace sockets `[D]`
-- [ ] `ud_ucase_sv` → `ud_ucase_sv.rs` — Unix datagram uppercase server `[D]`
-- [ ] `ud_ucase_cl` → `ud_ucase_cl.rs` — Unix datagram uppercase client `[D]`
+- [x] `us_abstract_bind` → `us_abstract_bind.rs` — Linux abstract namespace sockets `[D]`
+- [x] `ud_ucase_sv` → `ud_ucase_sv.rs` — Unix datagram uppercase server `[D]`
+- [x] `ud_ucase_cl` → `ud_ucase_cl.rs` — Unix datagram uppercase client `[D]`
 - [ ] `is_echo_sv` → `is_echo_sv.rs` — TCP echo server (iterative)
 - [ ] `is_echo_cl` → `is_echo_cl.rs` — TCP echo client
 - [ ] `is_echo_v2_sv` → `is_echo_v2_sv.rs` — TCP echo server (concurrent, fork-per-client)
