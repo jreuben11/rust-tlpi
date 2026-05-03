@@ -2,13 +2,21 @@ use std::process::Command;
 
 #[test]
 fn ouch_runs() {
-    let out = Command::new(env!("CARGO_BIN_EXE_ouch")).output().expect("ouch failed");
-    assert!(out.status.success(), "ouch exited non-zero: {:?}", out.status);
+    let out = Command::new(env!("CARGO_BIN_EXE_ouch"))
+        .output()
+        .expect("ouch failed");
+    assert!(
+        out.status.success(),
+        "ouch exited non-zero: {:?}",
+        out.status
+    );
 }
 
 #[test]
 fn intquit_runs() {
-    let out = Command::new(env!("CARGO_BIN_EXE_intquit")).output().expect("intquit failed");
+    let out = Command::new(env!("CARGO_BIN_EXE_intquit"))
+        .output()
+        .expect("intquit failed");
     assert!(out.status.success());
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("INT=1"), "expected INT=1 in: {stdout}");
@@ -17,11 +25,15 @@ fn intquit_runs() {
 
 #[test]
 fn catch_rtsigs_runs() {
-    let out =
-        Command::new(env!("CARGO_BIN_EXE_catch_rtsigs")).output().expect("catch_rtsigs failed");
+    let out = Command::new(env!("CARGO_BIN_EXE_catch_rtsigs"))
+        .output()
+        .expect("catch_rtsigs failed");
     assert!(out.status.success());
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains("SIGRTMIN=3"), "expected SIGRTMIN=3 in: {stdout}");
+    assert!(
+        stdout.contains("SIGRTMIN=3"),
+        "expected SIGRTMIN=3 in: {stdout}"
+    );
 }
 
 #[test]
@@ -31,7 +43,10 @@ fn t_sigwaitinfo_runs() {
         .expect("t_sigwaitinfo failed");
     assert!(out.status.success());
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains("sigwaitinfo returned signal"), "stdout: {stdout}");
+    assert!(
+        stdout.contains("sigwaitinfo returned signal"),
+        "stdout: {stdout}"
+    );
 }
 
 #[test]
@@ -56,7 +71,9 @@ fn signalfd_sigval_runs() {
 
 #[test]
 fn t_kill_usage() {
-    let out = Command::new(env!("CARGO_BIN_EXE_t_kill")).output().expect("t_kill failed");
+    let out = Command::new(env!("CARGO_BIN_EXE_t_kill"))
+        .output()
+        .expect("t_kill failed");
     // Expects 3 args; exits non-zero when called with no args.
     assert!(!out.status.success());
 }
@@ -71,4 +88,3 @@ fn sig_receiver_sleeps_and_exits() {
     let status = child.wait().expect("wait failed");
     assert!(status.success());
 }
-

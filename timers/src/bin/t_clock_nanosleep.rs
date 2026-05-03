@@ -3,8 +3,8 @@
 //! Usage: `t_clock_nanosleep` secs [nsecs] [abs]
 //!   abs = use `TIMER_ABSTIME` (absolute time from epoch), otherwise relative
 use anyhow::{Context, Result};
-use nix::time::{ClockId, ClockNanosleepFlags, clock_nanosleep};
 use nix::sys::time::TimeSpec;
+use nix::time::{ClockId, ClockNanosleepFlags, clock_nanosleep};
 use rustix::time::{ClockId as RustixClock, clock_gettime};
 
 fn main() -> Result<()> {

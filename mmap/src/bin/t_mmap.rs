@@ -13,11 +13,17 @@ fn run() -> Result<()> {
     anyhow::ensure!(args.len() >= 3, "Usage: {} file length [r|w]", args[0]);
 
     let path = &args[1];
-    let length: usize = args[2].parse().context("length must be a positive integer")?;
+    let length: usize = args[2]
+        .parse()
+        .context("length must be a positive integer")?;
     let op = args.get(3).map(String::as_str);
 
-    let fd = open(path, OFlags::RDWR | OFlags::CREATE, Mode::from_bits_retain(0o644))
-        .with_context(|| format!("opening {path}"))?;
+    let fd = open(
+        path,
+        OFlags::RDWR | OFlags::CREATE,
+        Mode::from_bits_retain(0o644),
+    )
+    .with_context(|| format!("opening {path}"))?;
 
     // Ensure file is at least `length` bytes.
     rustix::fs::ftruncate(fd.as_fd(), length as u64).context("ftruncate")?;

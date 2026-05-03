@@ -6,7 +6,11 @@ fn test_t_nanosleep_zero_duration() {
         .args(["0", "0"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("Slept"));
 }
@@ -19,7 +23,11 @@ fn test_t_clock_nanosleep_relative() {
         .args(["0", "0"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("elapsed"));
 }
@@ -31,7 +39,11 @@ fn test_demo_timerfd_fires() {
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_demo_timerfd"))
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("Timer fired"));
     assert!(s.contains("Periodic expiration 3"));
@@ -44,7 +56,11 @@ fn test_real_timer_receives_signals() {
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_real_timer"))
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("SIGALRM"));
 }

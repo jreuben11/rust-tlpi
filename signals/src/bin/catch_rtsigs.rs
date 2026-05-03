@@ -5,8 +5,9 @@
 //!
 //! `nix::Signal` does not cover dynamic RT signal numbers so we use
 //! `libc::sigaction` directly for these two handlers.
-use anyhow::Result;
 use std::sync::atomic::{AtomicU32, Ordering};
+
+use anyhow::Result;
 
 static RTMIN_COUNT: AtomicU32 = AtomicU32::new(0);
 static RTMIN1_COUNT: AtomicU32 = AtomicU32::new(0);
@@ -35,7 +36,12 @@ fn install_rt_handler(signo: libc::c_int) -> Result<()> {
         libc::sigemptyset(&raw mut sa.sa_mask);
         libc::sigaction(signo, &raw const sa, std::ptr::null_mut())
     };
-    anyhow::ensure!(rc == 0, "sigaction({}): {}", signo, std::io::Error::last_os_error());
+    anyhow::ensure!(
+        rc == 0,
+        "sigaction({}): {}",
+        signo,
+        std::io::Error::last_os_error()
+    );
     Ok(())
 }
 

@@ -23,8 +23,12 @@ fn run() -> Result<()> {
     let length: i64 = args[4].parse().context("length must be an integer")?;
     let wait = args.get(5).is_some_and(|s| s == "wait");
 
-    let fd = open(path, OFlags::RDWR | OFlags::CREATE, Mode::from_bits_retain(0o644))
-        .with_context(|| format!("opening {path}"))?;
+    let fd = open(
+        path,
+        OFlags::RDWR | OFlags::CREATE,
+        Mode::from_bits_retain(0o644),
+    )
+    .with_context(|| format!("opening {path}"))?;
 
     let l_type = match lock_type {
         "r" => libc::F_RDLCK,
@@ -42,7 +46,11 @@ fn run() -> Result<()> {
         l_pid: 0,
     };
 
-    let cmd = if wait { FcntlArg::F_SETLKW(&flock) } else { FcntlArg::F_SETLK(&flock) };
+    let cmd = if wait {
+        FcntlArg::F_SETLKW(&flock)
+    } else {
+        FcntlArg::F_SETLK(&flock)
+    };
     fcntl(fd.as_raw_fd(), cmd).context("fcntl F_SETLK")?;
 
     let label = match lock_type {

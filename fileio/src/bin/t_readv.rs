@@ -17,10 +17,7 @@ fn run() -> Result<()> {
             Mode::from_bits_retain(0o644),
         )
         .context("open for write")?;
-        let iov = [
-            IoSlice::new(b"the quick "),
-            IoSlice::new(b"brown fox\n"),
-        ];
+        let iov = [IoSlice::new(b"the quick "), IoSlice::new(b"brown fox\n")];
         let n = writev(fd.as_fd(), &iov).context("writev")?;
         println!("writev wrote {n} bytes");
     }
@@ -50,4 +47,3 @@ fn main() {
         std::process::exit(1);
     }
 }
-

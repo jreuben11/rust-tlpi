@@ -30,7 +30,9 @@ fn run() -> Result<()> {
         let (op, arg) = cmd.split_at(1);
         match op {
             "r" | "R" => {
-                let len: usize = arg.parse().with_context(|| format!("bad length in {cmd}"))?;
+                let len: usize = arg
+                    .parse()
+                    .with_context(|| format!("bad length in {cmd}"))?;
                 let mut buf = vec![0u8; len];
                 let n = read(fd.as_fd(), &mut buf).context("read")?;
                 buf.truncate(n);
@@ -44,7 +46,14 @@ fn run() -> Result<()> {
                 } else {
                     print!("Read {n} bytes: ");
                     for b in &buf {
-                        print!("{}", if b.is_ascii_graphic() { *b as char } else { '.' });
+                        print!(
+                            "{}",
+                            if b.is_ascii_graphic() {
+                                *b as char
+                            } else {
+                                '.'
+                            }
+                        );
                     }
                     println!();
                 }
@@ -53,15 +62,15 @@ fn run() -> Result<()> {
                 let data = arg.as_bytes();
                 let mut written = 0;
                 while written < data.len() {
-                    let w =
-                        write(fd.as_fd(), &data[written..]).context("write")?;
+                    let w = write(fd.as_fd(), &data[written..]).context("write")?;
                     written += w;
                 }
                 println!("Wrote {written} bytes");
             }
             "s" => {
-                let offset: i64 =
-                    arg.parse().with_context(|| format!("bad offset in {cmd}"))?;
+                let offset: i64 = arg
+                    .parse()
+                    .with_context(|| format!("bad offset in {cmd}"))?;
                 let (whence, off) = if offset >= 0 {
                     (rustix::fs::SeekFrom::Start(offset.cast_unsigned()), offset)
                 } else {
@@ -83,4 +92,3 @@ fn main() {
         std::process::exit(1);
     }
 }
-

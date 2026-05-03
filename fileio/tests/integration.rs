@@ -26,7 +26,11 @@ fn test_seek_io_write_read() {
         .args([f.to_str().unwrap(), "whello", "s10", "wworld", "s0", "r15"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("Wrote 5 bytes"));
     assert!(s.contains("Read 15 bytes"));
@@ -77,7 +81,11 @@ fn test_multi_descriptors_shared_offset() {
         .arg(f.to_str().unwrap())
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("fd1 and fd3 share the same offset: true"));
 }
@@ -92,7 +100,11 @@ fn test_readv_writev_scatter_gather() {
         .arg(f.to_str().unwrap())
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("writev wrote 20 bytes"));
     assert!(s.contains("readv read 20 bytes"));
@@ -107,18 +119,22 @@ fn test_truncate_extends_and_shrinks() {
     std::fs::write(&f, b"hello world").unwrap();
     let bin = env!("CARGO_BIN_EXE_t_truncate");
     // Extend to 20 bytes.
-    assert!(std::process::Command::new(bin)
-        .args([f.to_str().unwrap(), "20"])
-        .status()
-        .unwrap()
-        .success());
+    assert!(
+        std::process::Command::new(bin)
+            .args([f.to_str().unwrap(), "20"])
+            .status()
+            .unwrap()
+            .success()
+    );
     assert_eq!(std::fs::metadata(&f).unwrap().len(), 20);
     // Shrink to 3 bytes.
-    assert!(std::process::Command::new(bin)
-        .args([f.to_str().unwrap(), "3"])
-        .status()
-        .unwrap()
-        .success());
+    assert!(
+        std::process::Command::new(bin)
+            .args([f.to_str().unwrap(), "3"])
+            .status()
+            .unwrap()
+            .success()
+    );
     assert_eq!(std::fs::read(&f).unwrap(), b"hel");
 }
 
@@ -133,7 +149,11 @@ fn test_large_file_creates_sparse_file() {
         .args([f.to_str().unwrap(), &offset.to_string()])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(std::fs::metadata(&f).unwrap().len(), offset + 1);
 }
 
@@ -145,6 +165,10 @@ fn test_close_range_high_fds() {
         .args(["100", "200"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(String::from_utf8_lossy(&out.stdout).contains("close_range(100, 200) succeeded"));
 }

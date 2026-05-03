@@ -13,7 +13,10 @@ fn main() -> Result<()> {
     let block_size: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(4096);
     let free_step: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(1);
     let start_free: usize = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(0);
-    let end_free: usize = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(num_allocs);
+    let end_free: usize = args
+        .get(5)
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(num_allocs);
 
     // SAFETY: sbrk(0) reads the current program break without modifying it.
     let initial_brk = unsafe { libc::sbrk(0) };
@@ -41,9 +44,7 @@ fn main() -> Result<()> {
 
     // SAFETY: sbrk(0) read-only.
     let after_free = unsafe { libc::sbrk(0) };
-    println!(
-        "After freeing [{start_free}..{end_free}) every {free_step}: break = {after_free:p}"
-    );
+    println!("After freeing [{start_free}..{end_free}) every {free_step}: break = {after_free:p}");
     println!("Note: libc may or may not release pages back to OS via brk(2)");
 
     // Prevent double-free: clear freed pointers.

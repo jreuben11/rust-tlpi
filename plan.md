@@ -683,30 +683,30 @@ Crate: `rustix::process`, `std::process`
 ### `procpri/` — Process priorities and scheduling
 Crate: `rustix::process`, `rustix::thread`
 
-- [ ] `t_setpriority` → `t_setpriority.rs` — `setpriority(2)` nice values
-- [ ] `sched_set` → `sched_set.rs` — `sched_setscheduler(2)` RT policies `[C]`
-- [ ] `sched_view` → `sched_view.rs` — `sched_getscheduler(2)` display current policy
-- [ ] `demo_sched_fifo` → `demo_sched_fifo.rs` — `SCHED_FIFO` preemption demo `[C]`
-- [ ] `t_sched_setaffinity` → `t_sched_setaffinity.rs` — `sched_setaffinity(2)` CPU pinning `[C]`
-- [ ] `t_sched_getaffinity` → `t_sched_getaffinity.rs` — `sched_getaffinity(2)` display affinity mask
+- [x] `t_setpriority` → `t_setpriority.rs` — `setpriority(2)` nice values
+- [x] `sched_set` → `sched_set.rs` — `sched_setscheduler(2)` RT policies `[C]`
+- [x] `sched_view` → `sched_view.rs` — `sched_getscheduler(2)` display current policy
+- [x] `demo_sched_fifo` → `demo_sched_fifo.rs` — `SCHED_FIFO` preemption demo `[C]`
+- [x] `t_sched_setaffinity` → `t_sched_setaffinity.rs` — `sched_setaffinity(2)` CPU pinning `[C]`
+- [x] `t_sched_getaffinity` → `t_sched_getaffinity.rs` — `sched_getaffinity(2)` display affinity mask
 
 ---
 
 ### `procres/` — Process resources
 Crate: `rustix::process`
 
-- [ ] `print_rlimit` → `print_rlimit.rs` — `getrlimit(2)` display all limits
-- [ ] `print_rusage` → `print_rusage.rs` — `getrusage(2)` display resource usage
-- [ ] `rusage` → `rusage.rs` — measure child CPU/memory usage via `wait4(2)`
-- [ ] `rusage_wait` → `rusage_wait.rs` — `RUSAGE_CHILDREN` after `waitpid`
-- [ ] `rlimit_nproc` → `rlimit_nproc.rs` — `RLIMIT_NPROC` fork limit
+- [x] `print_rlimit` → `print_rlimit.rs` — `getrlimit(2)` display all limits
+- [x] `print_rusage` → `print_rusage.rs` — `getrusage(2)` display resource usage
+- [x] `rusage` → `rusage.rs` — measure child CPU/memory usage via `wait4(2)`
+- [x] `rusage_wait` → `rusage_wait.rs` — `RUSAGE_CHILDREN` after `waitpid`
+- [x] `rlimit_nproc` → `rlimit_nproc.rs` — `RLIMIT_NPROC` fork limit
 
 ---
 
 ### `progconc/` — Program concurrency primitives
 Crate: `rustix::process`
 
-- [ ] `syscall_speed` → `syscall_speed.rs` — measure syscall round-trip latency (`getpid` loop)
+- [x] `syscall_speed` → `syscall_speed.rs` — measure syscall round-trip latency (`getpid` loop)
 
 ---
 

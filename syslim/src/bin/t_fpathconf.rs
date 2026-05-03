@@ -1,10 +1,11 @@
 //! TLPI §11.1 — `fpathconf(3)` per-filesystem limits via `nix`.
 //!
 //! Usage: `t_fpathconf` file
+use std::os::fd::AsFd as _;
+
 use anyhow::{Context, Result};
 use nix::unistd::{PathconfVar, fpathconf};
 use rustix::fs::{Mode, OFlags, open};
-use std::os::fd::AsFd as _;
 
 fn query(fd: std::os::fd::BorrowedFd<'_>, var: PathconfVar, label: &str) {
     match fpathconf(fd, var) {
@@ -18,14 +19,18 @@ fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     let path = args.get(1).map_or(".", String::as_str);
 
-    let fd = open(path, OFlags::RDONLY, Mode::empty())
-        .with_context(|| format!("opening {path}"))?;
+    let fd =
+        open(path, OFlags::RDONLY, Mode::empty()).with_context(|| format!("opening {path}"))?;
 
     println!("{path}:");
     query(fd.as_fd(), PathconfVar::NAME_MAX, "NAME_MAX");
     query(fd.as_fd(), PathconfVar::PATH_MAX, "PATH_MAX");
     query(fd.as_fd(), PathconfVar::LINK_MAX, "LINK_MAX");
-    query(fd.as_fd(), PathconfVar::_POSIX_CHOWN_RESTRICTED, "CHOWN_RESTRICTED");
+    query(
+        fd.as_fd(),
+        PathconfVar::_POSIX_CHOWN_RESTRICTED,
+        "CHOWN_RESTRICTED",
+    );
     query(fd.as_fd(), PathconfVar::_POSIX_NO_TRUNC, "NO_TRUNC");
 
     Ok(())
@@ -33,9 +38,10 @@ fn main() -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use std::os::fd::AsFd as _;
+
     use nix::unistd::{PathconfVar, fpathconf};
     use rustix::fs::{Mode, OFlags, open};
-    use std::os::fd::AsFd as _;
 
     #[test]
     fn test_fpathconf_name_max_positive() {

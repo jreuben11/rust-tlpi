@@ -11,8 +11,10 @@ fn describe(status: WaitStatus) {
     match status {
         WaitStatus::Exited(pid, code) => println!("child {pid} exited with status {code}"),
         WaitStatus::Signaled(pid, sig, core) => {
-            println!("child {pid} killed by signal {sig:?}{}",
-                if core { " (core dumped)" } else { "" });
+            println!(
+                "child {pid} killed by signal {sig:?}{}",
+                if core { " (core dumped)" } else { "" }
+            );
         }
         WaitStatus::Stopped(pid, sig) => println!("child {pid} stopped by signal {sig:?}"),
         WaitStatus::Continued(pid) => println!("child {pid} continued"),
@@ -33,8 +35,7 @@ fn main() -> Result<()> {
     // Child 2: killed by SIGABRT.
     match unsafe { fork() }.map_err(|e| anyhow::anyhow!("fork: {e}"))? {
         ForkResult::Child => {
-            nix::sys::signal::raise(Signal::SIGABRT)
-                .map_err(|e| anyhow::anyhow!("raise: {e}"))?;
+            nix::sys::signal::raise(Signal::SIGABRT).map_err(|e| anyhow::anyhow!("raise: {e}"))?;
             std::process::exit(0);
         }
         ForkResult::Parent { child } => {

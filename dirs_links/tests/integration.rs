@@ -11,7 +11,11 @@ fn test_list_files_shows_entries() {
         .arg(dir.path().to_str().unwrap())
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("alpha.txt"));
     assert!(s.contains("beta.txt"));
@@ -30,7 +34,11 @@ fn test_view_symlink_shows_target() {
         .arg(link.to_str().unwrap())
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("->"));
 }
@@ -45,7 +53,11 @@ fn test_bad_symlink_dangling() {
         .args([link.to_str().unwrap(), "/nonexistent/path/xyz"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("dangling"));
     assert!(s.contains("lstat") && s.contains("succeeded"));
@@ -63,7 +75,11 @@ fn test_t_unlink_hard_links() {
         .args([src.to_str().unwrap(), lnk.to_str().unwrap()])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("nlink=2"));
     assert!(s.contains("nlink=1"));
@@ -77,7 +93,11 @@ fn test_t_dirbasename_standard_paths() {
         .args(["/usr/bin/grep", "/etc/passwd"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("\"grep\""));
     assert!(s.contains("\"passwd\""));
@@ -94,7 +114,11 @@ fn test_nftw_dir_tree_walks_recursively() {
         .arg(dir.path().to_str().unwrap())
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("sub"));
     assert!(s.contains("file.txt"));
@@ -112,7 +136,11 @@ fn test_file_type_stats_counts() {
         .arg(dir.path().to_str().unwrap())
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("Regular:      2"));
     assert!(s.contains("Directories:  2")); // root + sub

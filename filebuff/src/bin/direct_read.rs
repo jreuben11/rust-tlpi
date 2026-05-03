@@ -17,7 +17,9 @@ fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     anyhow::ensure!(args.len() == 3, "Usage: {} file num-bytes", args[0]);
 
-    let num: usize = args[2].parse().context("num-bytes must be a positive integer")?;
+    let num: usize = args[2]
+        .parse()
+        .context("num-bytes must be a positive integer")?;
     // Round up to alignment boundary.
     let size = num.next_multiple_of(ALIGN);
 
@@ -34,13 +36,11 @@ fn run() -> Result<()> {
 
     println!("Read {n} bytes via O_DIRECT");
     if n > 0 {
-        let hex: String = buf[..n.min(32)]
-            .iter()
-            .fold(String::new(), |mut s, b| {
-                use std::fmt::Write as _;
-                let _ = write!(s, "{b:02x} ");
-                s
-            });
+        let hex: String = buf[..n.min(32)].iter().fold(String::new(), |mut s, b| {
+            use std::fmt::Write as _;
+            let _ = write!(s, "{b:02x} ");
+            s
+        });
         println!("First bytes: {hex}");
     }
 

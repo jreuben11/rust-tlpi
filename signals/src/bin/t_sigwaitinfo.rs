@@ -18,8 +18,13 @@ fn main() -> Result<()> {
     let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
     let signo = unsafe { libc::sigwaitinfo(&raw const mask, &raw mut info) };
     if signo == -1 {
-        return Err(anyhow::anyhow!("sigwaitinfo: {}", std::io::Error::last_os_error()));
+        return Err(anyhow::anyhow!(
+            "sigwaitinfo: {}",
+            std::io::Error::last_os_error()
+        ));
     }
-    println!("sigwaitinfo returned signal {signo} (si_pid={})", unsafe { info.si_pid() });
+    println!("sigwaitinfo returned signal {signo} (si_pid={})", unsafe {
+        info.si_pid()
+    });
     Ok(())
 }

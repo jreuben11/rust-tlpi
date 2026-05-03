@@ -7,8 +7,7 @@ fn run() -> Result<()> {
     anyhow::ensure!(args.len() >= 2, "Usage: {} symlink...", args[0]);
 
     for path in &args[1..] {
-        let target = std::fs::read_link(path)
-            .with_context(|| format!("readlink({path})"))?;
+        let target = std::fs::read_link(path).with_context(|| format!("readlink({path})"))?;
         let st = lstat(path).with_context(|| format!("lstat({path})"))?;
         println!("{path} -> {} (inode {})", target.display(), st.st_ino);
     }

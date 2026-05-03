@@ -602,6 +602,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "procpri"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "nix",
+ "rustix",
+]
+
+[[package]]
+name = "procres"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "nix",
+ "rustix",
+]
+
+[[package]]
+name = "progconc"
+version = "0.1.0"
+dependencies = [
+ "rustix",
+]
+
+[[package]]
 name = "proptest"
 version = "1.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

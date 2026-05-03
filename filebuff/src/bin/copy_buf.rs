@@ -30,8 +30,7 @@ fn copy_buffered(src: &str, dst: &str) -> Result<u64> {
 }
 
 fn copy_raw(src: &str, dst: &str) -> Result<u64> {
-    let src_fd = open(src, OFlags::RDONLY, Mode::empty())
-        .with_context(|| format!("open {src}"))?;
+    let src_fd = open(src, OFlags::RDONLY, Mode::empty()).with_context(|| format!("open {src}"))?;
     let dst_fd = open(
         dst,
         OFlags::WRONLY | OFlags::CREATE | OFlags::TRUNC,

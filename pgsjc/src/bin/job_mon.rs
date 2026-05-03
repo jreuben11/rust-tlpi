@@ -5,12 +5,13 @@
 //! Each instance reads a sequence number from its stdin (if not a tty),
 //! increments it, prints process info, then writes it to stdout (if not a tty).
 //! Demonstrates SIGINT, SIGTSTP, and SIGCONT delivery across a pipeline.
+use std::io::{Read as _, Write as _};
+use std::sync::atomic::{AtomicI32, Ordering};
+
 use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, sigaction};
 use nix::unistd::{getpgrp, getpid, getppid, getsid};
 use rustix::stdio::{stderr, stdin, stdout};
 use rustix::termios::tcgetpgrp;
-use std::io::{Read as _, Write as _};
-use std::sync::atomic::{AtomicI32, Ordering};
 
 static CMD_NUM: AtomicI32 = AtomicI32::new(0);
 
@@ -21,7 +22,9 @@ extern "C" fn handler(sig: libc::c_int) {
     let pgrp = unsafe { libc::getpgrp() };
     let cmd_num = CMD_NUM.load(Ordering::Relaxed);
 
-    if pid == pgrp && let Ok(fg) = tcgetpgrp(stderr()) {
+    if pid == pgrp
+        && let Ok(fg) = tcgetpgrp(stderr())
+    {
         eprintln!("Terminal FG process group: {}", fg.as_raw_nonzero());
     }
     eprintln!("Process {pid} ({cmd_num}) received signal {sig}");
@@ -33,7 +36,11 @@ extern "C" fn handler(sig: libc::c_int) {
 }
 
 fn main() {
-    let sa = SigAction::new(SigHandler::Handler(handler), SaFlags::SA_RESTART, SigSet::empty());
+    let sa = SigAction::new(
+        SigHandler::Handler(handler),
+        SaFlags::SA_RESTART,
+        SigSet::empty(),
+    );
     // SAFETY: handler is a valid C-callable function.
     unsafe { sigaction(Signal::SIGINT, &sa) }.expect("sigaction SIGINT");
     // SAFETY: handler is a valid C-callable function.

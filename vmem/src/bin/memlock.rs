@@ -7,8 +7,8 @@
 /// Usage: `memlock` [num-bytes]
 use anyhow::{Context, Result};
 use rustix::mm::{
-    MapFlags, MlockAllFlags, MlockFlags, ProtFlags, mlockall, mlock, mmap_anonymous,
-    munlockall, munlock, munmap,
+    MapFlags, MlockAllFlags, MlockFlags, ProtFlags, mlock, mlockall, mmap_anonymous, munlock,
+    munlockall, munmap,
 };
 
 fn main() -> Result<()> {
@@ -21,8 +21,13 @@ fn main() -> Result<()> {
 
     // SAFETY: anonymous MAP_PRIVATE; length > 0.
     let addr = unsafe {
-        mmap_anonymous(std::ptr::null_mut(), num_bytes, ProtFlags::READ | ProtFlags::WRITE, MapFlags::PRIVATE)
-            .context("mmap_anonymous")?
+        mmap_anonymous(
+            std::ptr::null_mut(),
+            num_bytes,
+            ProtFlags::READ | ProtFlags::WRITE,
+            MapFlags::PRIVATE,
+        )
+        .context("mmap_anonymous")?
     };
 
     println!("Mapped {num_bytes} bytes at {addr:p}");
@@ -45,7 +50,9 @@ fn main() -> Result<()> {
             println!("mlockall(MCL_CURRENT) succeeded");
             munlockall().ok();
         }
-        Err(e) => println!("mlockall(MCL_CURRENT) failed ({e}) — EPERM expected without CAP_IPC_LOCK"),
+        Err(e) => {
+            println!("mlockall(MCL_CURRENT) failed ({e}) — EPERM expected without CAP_IPC_LOCK");
+        }
     }
 
     // SAFETY: addr from mmap; length unchanged.

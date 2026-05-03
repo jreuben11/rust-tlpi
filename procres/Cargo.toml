@@ -1,0 +1,33 @@
+[package]
+name    = "procres"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow  = { workspace = true }
+nix     = { workspace = true }
+rustix  = { workspace = true }
+libc    = { workspace = true }
+
+[[bin]]
+name = "print_rlimit"
+path = "src/bin/print_rlimit.rs"
+
+[[bin]]
+name = "print_rusage"
+path = "src/bin/print_rusage.rs"
+
+[[bin]]
+name = "rusage"
+path = "src/bin/rusage.rs"
+
+[[bin]]
+name = "rusage_wait"
+path = "src/bin/rusage_wait.rs"
+
+[[bin]]
+name = "rlimit_nproc"
+path = "src/bin/rlimit_nproc.rs"

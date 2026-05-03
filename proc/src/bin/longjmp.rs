@@ -20,7 +20,10 @@ fn main() {
     match result {
         Ok(()) => println!("inner returned normally"),
         Err(e) => {
-            let msg = e.downcast_ref::<&str>().copied().unwrap_or("(non-string panic)");
+            let msg = e
+                .downcast_ref::<&str>()
+                .copied()
+                .unwrap_or("(non-string panic)");
             println!("Caught panic (longjmp analogue): {msg}");
         }
     }

@@ -33,15 +33,24 @@ fn run() -> Result<()> {
 
     // Read 3 bytes via fd1 — advances fd1's offset (and fd3's).
     let n = read(fd1.as_fd(), &mut buf[..3]).context("read fd1")?;
-    println!("fd1 read  {n} bytes: {:?}", std::str::from_utf8(&buf[..n]).unwrap_or("?"));
+    println!(
+        "fd1 read  {n} bytes: {:?}",
+        std::str::from_utf8(&buf[..n]).unwrap_or("?")
+    );
 
     // Read 3 bytes via fd2 — independent offset, still at 0.
     let n = read(fd2.as_fd(), &mut buf[..3]).context("read fd2")?;
-    println!("fd2 read  {n} bytes: {:?}", std::str::from_utf8(&buf[..n]).unwrap_or("?"));
+    println!(
+        "fd2 read  {n} bytes: {:?}",
+        std::str::from_utf8(&buf[..n]).unwrap_or("?")
+    );
 
     // Read 3 bytes via fd3 — shares offset with fd1 (now at 3).
     let n = read(fd3.as_fd(), &mut buf[..3]).context("read fd3")?;
-    println!("fd3 read  {n} bytes: {:?}", std::str::from_utf8(&buf[..n]).unwrap_or("?"));
+    println!(
+        "fd3 read  {n} bytes: {:?}",
+        std::str::from_utf8(&buf[..n]).unwrap_or("?")
+    );
 
     // Show current offsets.
     let off1 = seek(fd1.as_fd(), rustix::fs::SeekFrom::Current(0)).context("tell fd1")?;
@@ -59,4 +68,3 @@ fn main() {
         std::process::exit(1);
     }
 }
-

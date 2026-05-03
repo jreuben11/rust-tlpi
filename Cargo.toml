@@ -21,6 +21,9 @@ members  = [
     "time",
     "timers",
     "pgsjc",
+    "procpri",
+    "procres",
+    "progconc",
 ]
 resolver = "2"
 

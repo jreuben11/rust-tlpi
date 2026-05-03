@@ -4,11 +4,7 @@ use rustix::fs::{Mode, chmod, stat};
 
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    anyhow::ensure!(
-        args.len() == 3,
-        "Usage: {} file octal-mode",
-        args[0]
-    );
+    anyhow::ensure!(args.len() == 3, "Usage: {} file octal-mode", args[0]);
     let path = &args[1];
     let mode_val = u32::from_str_radix(&args[2], 8)
         .with_context(|| format!("invalid octal mode {:?}", args[2]))?;

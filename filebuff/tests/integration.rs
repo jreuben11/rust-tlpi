@@ -10,7 +10,11 @@ fn test_copy_buffered_roundtrip() {
         .args([src.to_str().unwrap(), dst.to_str().unwrap(), "buf"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(std::fs::read(&dst).unwrap(), b"hello buffered world\n");
 }
 
@@ -24,7 +28,11 @@ fn test_copy_raw_roundtrip() {
         .args([src.to_str().unwrap(), dst.to_str().unwrap(), "raw"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(std::fs::read(&dst).unwrap(), b"hello raw world\n");
 }
 
@@ -36,6 +44,10 @@ fn test_write_bytes_produces_correct_size() {
         .args([f.to_str().unwrap(), "4096", "512"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(std::fs::metadata(&f).unwrap().len(), 4096);
 }

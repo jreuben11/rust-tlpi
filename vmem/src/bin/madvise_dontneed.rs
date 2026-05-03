@@ -29,7 +29,10 @@ fn main() -> Result<()> {
     unsafe { madvise(addr, page_size, Advice::LinuxDontNeed).context("madvise")? };
 
     // After DONTNEED, Linux returns zero-filled pages on next access.
-    println!("After  MADV_DONTNEED: slice[0] = {:#04x} (kernel zeroed the page)", slice[0]);
+    println!(
+        "After  MADV_DONTNEED: slice[0] = {:#04x} (kernel zeroed the page)",
+        slice[0]
+    );
 
     // SAFETY: addr from mmap with matching length.
     unsafe { munmap(addr, page_size).context("munmap")? };

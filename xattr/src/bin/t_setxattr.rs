@@ -3,7 +3,7 @@
 /// Usage: `t_setxattr` file name value
 ///   Sets the user extended attribute `name` to `value`, then reads it back.
 use anyhow::{Context, Result};
-use rustix::fs::{getxattr, setxattr, XattrFlags};
+use rustix::fs::{XattrFlags, getxattr, setxattr};
 
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
@@ -19,7 +19,10 @@ fn run() -> Result<()> {
 
     let mut buf = vec![0u8; 256];
     let n = getxattr(path, name, &mut buf).with_context(|| format!("getxattr({path}, {name})"))?;
-    println!("Got {name}={:?}", std::str::from_utf8(&buf[..n]).unwrap_or("(invalid utf8)"));
+    println!(
+        "Got {name}={:?}",
+        std::str::from_utf8(&buf[..n]).unwrap_or("(invalid utf8)")
+    );
 
     Ok(())
 }

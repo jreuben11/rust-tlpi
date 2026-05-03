@@ -6,7 +6,11 @@
 fn sysconf_str(name: &str, var: i32) -> String {
     // SAFETY: var is a valid _SC_* constant from libc.
     let val = unsafe { libc::sysconf(var) };
-    if val == -1 { format!("{name}: (indeterminate)") } else { format!("{name}: {val}") }
+    if val == -1 {
+        format!("{name}: (indeterminate)")
+    } else {
+        format!("{name}: {val}")
+    }
 }
 
 fn main() {

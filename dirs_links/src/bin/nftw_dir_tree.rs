@@ -17,7 +17,12 @@ fn run() -> Result<()> {
         } else {
             "f"
         };
-        println!("{}{} {}", "  ".repeat(depth), indicator, entry.path().display());
+        println!(
+            "{}{} {}",
+            "  ".repeat(depth),
+            indicator,
+            entry.path().display()
+        );
     }
 
     Ok(())

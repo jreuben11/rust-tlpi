@@ -2,11 +2,12 @@
 //!
 //! Opens a file with and without `O_CLOEXEC`, then execs `/bin/ls /proc/self/fd`
 //! to show which fds survived the exec.
+use std::ffi::CString;
+use std::os::fd::AsRawFd as _;
+
 use anyhow::{Context, Result};
 use nix::unistd::execve;
 use rustix::fs::{Mode, OFlags, open};
-use std::ffi::CString;
-use std::os::fd::AsRawFd as _;
 
 fn main() -> Result<()> {
     let inherited =
@@ -15,7 +16,11 @@ fn main() -> Result<()> {
     let cloexec_fd = open("/dev/null", OFlags::RDONLY | OFlags::CLOEXEC, Mode::empty())
         .context("open with O_CLOEXEC")?;
 
-    println!("inherited={} cloexec={}", inherited.as_raw_fd(), cloexec_fd.as_raw_fd());
+    println!(
+        "inherited={} cloexec={}",
+        inherited.as_raw_fd(),
+        cloexec_fd.as_raw_fd()
+    );
     println!("(O_CLOEXEC fd will be closed after exec; fd_keep will survive)");
 
     let path = CString::new("/bin/ls").unwrap();

@@ -10,8 +10,7 @@ fn run() -> Result<()> {
     };
 
     let link = format!("/proc/{pid}/exe");
-    let target = std::fs::read_link(&link)
-        .with_context(|| format!("readlink {link}"))?;
+    let target = std::fs::read_link(&link).with_context(|| format!("readlink {link}"))?;
     println!("PID {pid}: exe -> {}", target.display());
     Ok(())
 }
@@ -26,6 +25,9 @@ mod tests {
     fn test_self_exe_is_absolute() {
         let link = format!("/proc/{}/exe", std::process::id());
         let target = std::fs::read_link(&link).unwrap();
-        assert!(target.is_absolute(), "exe link should be absolute: {target:?}");
+        assert!(
+            target.is_absolute(),
+            "exe link should be absolute: {target:?}"
+        );
     }
 }

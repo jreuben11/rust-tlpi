@@ -12,7 +12,9 @@ where
     if s == "skip" {
         Ok(None)
     } else {
-        let v: u32 = s.parse().with_context(|| format!("{label} must be a uint or 'skip'"))?;
+        let v: u32 = s
+            .parse()
+            .with_context(|| format!("{label} must be a uint or 'skip'"))?;
         Ok(Some(wrap(v)))
     }
 }

@@ -1,0 +1,40 @@
+[package]
+name = "procexec"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow   = { workspace = true }
+rustix   = { workspace = true }
+nix      = { workspace = true }
+libc     = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[bin]]
+name = "t_fork"
+path = "src/bin/t_fork.rs"
+
+[[bin]]
+name = "child_status"
+path = "src/bin/child_status.rs"
+
+[[bin]]
+name = "t_execve"
+path = "src/bin/t_execve.rs"
+
+[[bin]]
+name = "closeonexec"
+path = "src/bin/closeonexec.rs"
+
+[[bin]]
+name = "fork_file_sharing"
+path = "src/bin/fork_file_sharing.rs"
+
+[[bin]]
+name = "envargs"
+path = "src/bin/envargs.rs"
+
+[lints]
+workspace = true

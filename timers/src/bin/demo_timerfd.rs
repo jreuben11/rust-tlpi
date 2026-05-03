@@ -12,8 +12,14 @@ fn main() -> Result<()> {
         .context("timerfd_create")?;
 
     let spec = Itimerspec {
-        it_interval: Timespec { tv_sec: 0, tv_nsec: 0 }, // one-shot
-        it_value: Timespec { tv_sec: 0, tv_nsec: 100_000_000 }, // 100 ms
+        it_interval: Timespec {
+            tv_sec: 0,
+            tv_nsec: 0,
+        }, // one-shot
+        it_value: Timespec {
+            tv_sec: 0,
+            tv_nsec: 100_000_000,
+        }, // 100 ms
     };
     timerfd_settime(&fd, TimerfdTimerFlags::empty(), &spec).context("timerfd_settime")?;
 
@@ -27,10 +33,17 @@ fn main() -> Result<()> {
 
     // Re-arm as periodic (every 50ms), read 3 expirations.
     let periodic = Itimerspec {
-        it_interval: Timespec { tv_sec: 0, tv_nsec: 50_000_000 }, // 50ms
-        it_value: Timespec { tv_sec: 0, tv_nsec: 50_000_000 },
+        it_interval: Timespec {
+            tv_sec: 0,
+            tv_nsec: 50_000_000,
+        }, // 50ms
+        it_value: Timespec {
+            tv_sec: 0,
+            tv_nsec: 50_000_000,
+        },
     };
-    timerfd_settime(&fd, TimerfdTimerFlags::empty(), &periodic).context("timerfd_settime periodic")?;
+    timerfd_settime(&fd, TimerfdTimerFlags::empty(), &periodic)
+        .context("timerfd_settime periodic")?;
 
     for i in 1..=3 {
         rustix::io::read(&fd, &mut buf).context("read timerfd")?;

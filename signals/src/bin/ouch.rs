@@ -12,8 +12,11 @@ extern "C" fn sigint_handler(_: libc::c_int) {
 }
 
 fn main() -> Result<()> {
-    let handler_sa =
-        SigAction::new(SigHandler::Handler(sigint_handler), SaFlags::empty(), SigSet::empty());
+    let handler_sa = SigAction::new(
+        SigHandler::Handler(sigint_handler),
+        SaFlags::empty(),
+        SigSet::empty(),
+    );
     // SAFETY: sigint_handler only calls async-signal-safe write(2).
     unsafe { sigaction(Signal::SIGINT, &handler_sa) }
         .map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;

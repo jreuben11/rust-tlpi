@@ -9,8 +9,7 @@ fn run() -> Result<()> {
     for path in &args[1..] {
         println!("{path}:");
         let mut list_buf = vec![0u8; 4096];
-        let n = listxattr(path, &mut list_buf)
-            .with_context(|| format!("listxattr({path})"))?;
+        let n = listxattr(path, &mut list_buf).with_context(|| format!("listxattr({path})"))?;
 
         if n == 0 {
             println!("  (no extended attributes)");

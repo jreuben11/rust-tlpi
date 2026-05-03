@@ -7,7 +7,11 @@ use rustix::fs::{lstat, stat, symlink};
 
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    anyhow::ensure!(args.len() == 3, "Usage: {} symlink-path target-path", args[0]);
+    anyhow::ensure!(
+        args.len() == 3,
+        "Usage: {} symlink-path target-path",
+        args[0]
+    );
 
     let link = &args[1];
     let target = &args[2];

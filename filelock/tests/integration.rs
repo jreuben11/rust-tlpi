@@ -9,7 +9,11 @@ fn test_region_locking_no_conflict() {
         .args([f.to_str().unwrap(), "r", "0", "4"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("No conflicting lock"));
 }

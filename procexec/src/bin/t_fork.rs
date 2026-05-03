@@ -10,8 +10,7 @@ fn main() -> Result<()> {
         }
         ForkResult::Parent { child } => {
             println!("[parent] PID={} child={child}", std::process::id());
-            nix::sys::wait::waitpid(child, None)
-                .map_err(|e| anyhow::anyhow!("waitpid: {e}"))?;
+            nix::sys::wait::waitpid(child, None).map_err(|e| anyhow::anyhow!("waitpid: {e}"))?;
             println!("[parent] child exited");
         }
     }

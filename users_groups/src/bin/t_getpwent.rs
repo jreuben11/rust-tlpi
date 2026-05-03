@@ -11,7 +11,12 @@ fn main() {
             }
             let name = std::ffi::CStr::from_ptr((*pw).pw_name).to_string_lossy();
             let dir = std::ffi::CStr::from_ptr((*pw).pw_dir).to_string_lossy();
-            println!("{:<20} {:>6} {:>6}  {dir}", name, (*pw).pw_uid, (*pw).pw_gid);
+            println!(
+                "{:<20} {:>6} {:>6}  {dir}",
+                name,
+                (*pw).pw_uid,
+                (*pw).pw_gid
+            );
         }
         libc::endpwent();
     }

@@ -4,9 +4,10 @@
 //! SIGTERM sets a flag so `main` can exit cleanly.  Prints final count on exit.
 //!
 //! Usage: `sig_receiver [sleep-secs]`
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+
 use anyhow::Result;
 use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, sigaction};
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 static USR1_COUNT: AtomicU32 = AtomicU32::new(0);
 static GOT_TERM: AtomicBool = AtomicBool::new(false);
@@ -22,22 +23,33 @@ extern "C" fn term_handler(_: libc::c_int) {
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     let sleep_secs: u64 = if args.len() > 1 {
-        args[1].parse().map_err(|_| anyhow::anyhow!("sleep-secs must be a non-negative integer"))?
+        args[1]
+            .parse()
+            .map_err(|_| anyhow::anyhow!("sleep-secs must be a non-negative integer"))?
     } else {
         0
     };
 
-    let sa_usr1 =
-        SigAction::new(SigHandler::Handler(usr1_handler), SaFlags::empty(), SigSet::empty());
-    let sa_term =
-        SigAction::new(SigHandler::Handler(term_handler), SaFlags::empty(), SigSet::empty());
+    let sa_usr1 = SigAction::new(
+        SigHandler::Handler(usr1_handler),
+        SaFlags::empty(),
+        SigSet::empty(),
+    );
+    let sa_term = SigAction::new(
+        SigHandler::Handler(term_handler),
+        SaFlags::empty(),
+        SigSet::empty(),
+    );
     // SAFETY: handlers only do atomic stores — no allocation, no I/O.
     unsafe { sigaction(Signal::SIGUSR1, &sa_usr1) }
         .map_err(|e| anyhow::anyhow!("sigaction SIGUSR1: {e}"))?;
     unsafe { sigaction(Signal::SIGTERM, &sa_term) }
         .map_err(|e| anyhow::anyhow!("sigaction SIGTERM: {e}"))?;
 
-    println!("PID {} awaiting signals (sleep={sleep_secs}s)…", std::process::id());
+    println!(
+        "PID {} awaiting signals (sleep={sleep_secs}s)…",
+        std::process::id()
+    );
 
     if sleep_secs > 0 {
         std::thread::sleep(std::time::Duration::from_secs(sleep_secs));
@@ -49,6 +61,9 @@ fn main() -> Result<()> {
         }
     }
 
-    println!("Received {} SIGUSR1 signal(s)", USR1_COUNT.load(Ordering::Relaxed));
+    println!(
+        "Received {} SIGUSR1 signal(s)",
+        USR1_COUNT.load(Ordering::Relaxed)
+    );
     Ok(())
 }

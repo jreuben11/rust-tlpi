@@ -22,8 +22,11 @@ fn run() -> Result<()> {
     .with_context(|| format!("opening {}", args[1]))?;
 
     anyhow::ensure!(offset >= 0, "offset must be non-negative");
-    let pos = seek(fd.as_fd(), rustix::fs::SeekFrom::Start(offset.cast_unsigned()))
-        .context("lseek")?;
+    let pos = seek(
+        fd.as_fd(),
+        rustix::fs::SeekFrom::Start(offset.cast_unsigned()),
+    )
+    .context("lseek")?;
     println!("Seeked to offset {pos}");
 
     write(fd.as_fd(), b"x").context("write")?;
@@ -41,4 +44,3 @@ fn main() {
         std::process::exit(1);
     }
 }
-

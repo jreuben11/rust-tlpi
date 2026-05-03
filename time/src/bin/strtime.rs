@@ -18,7 +18,10 @@ fn main() -> Result<()> {
     let (tm, remaining) = unsafe {
         let mut tm: libc::tm = std::mem::zeroed();
         let end = libc::strptime(ts_c.as_ptr(), fmt_c.as_ptr(), &raw mut tm);
-        anyhow::ensure!(!end.is_null(), "strptime failed to parse {time_str:?} with {fmt:?}");
+        anyhow::ensure!(
+            !end.is_null(),
+            "strptime failed to parse {time_str:?} with {fmt:?}"
+        );
         let remaining = std::ffi::CStr::from_ptr(end).to_string_lossy().into_owned();
         (tm, remaining)
     };

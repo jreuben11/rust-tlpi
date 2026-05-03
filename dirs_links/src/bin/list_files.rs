@@ -1,6 +1,6 @@
 /// TLPI §18.8 — opendir/readdir: list directory contents.
 use anyhow::{Context, Result};
-use rustix::fs::{Dir, OFlags, open, Mode};
+use rustix::fs::{Dir, Mode, OFlags, open};
 
 fn list_dir(path: &str) -> Result<()> {
     let fd = open(path, OFlags::RDONLY | OFlags::DIRECTORY, Mode::empty())

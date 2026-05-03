@@ -24,7 +24,14 @@ fn main() -> Result<()> {
 
     let mut buf = vec![0u8; 512];
     // SAFETY: buf.len() > 0; fmt_c and tm are valid.
-    let n = unsafe { libc::strftime(buf.as_mut_ptr().cast(), buf.len(), fmt_c.as_ptr(), &raw const tm) };
+    let n = unsafe {
+        libc::strftime(
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+            fmt_c.as_ptr(),
+            &raw const tm,
+        )
+    };
     let s = String::from_utf8_lossy(&buf[..n]);
     println!("{s}");
 

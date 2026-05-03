@@ -24,8 +24,9 @@ fn ugid_functions_unknown_user() {
 
 #[test]
 fn ugid_functions_usage() {
-    let out =
-        Command::new(env!("CARGO_BIN_EXE_ugid_functions")).output().expect("ugid_functions");
+    let out = Command::new(env!("CARGO_BIN_EXE_ugid_functions"))
+        .output()
+        .expect("ugid_functions");
     assert!(!out.status.success());
 }
 
@@ -42,7 +43,9 @@ fn t_getpwnam_r_root() {
 
 #[test]
 fn t_getpwent_lists_root() {
-    let out = Command::new(env!("CARGO_BIN_EXE_t_getpwent")).output().expect("t_getpwent failed");
+    let out = Command::new(env!("CARGO_BIN_EXE_t_getpwent"))
+        .output()
+        .expect("t_getpwent failed");
     assert!(out.status.success(), "t_getpwent: {:?}", out.status);
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("root"), "stdout: {stdout}");

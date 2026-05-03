@@ -15,7 +15,8 @@ fn run() -> Result<()> {
 
     let path = &args[1];
     let parse_int = |s: &str, name: &str| -> Result<i64> {
-        s.parse().with_context(|| format!("{name} must be an integer"))
+        s.parse()
+            .with_context(|| format!("{name} must be an integer"))
     };
 
     let times = Timestamps {
@@ -29,8 +30,7 @@ fn run() -> Result<()> {
         },
     };
 
-    utimensat(CWD, path, &times, AtFlags::empty())
-        .with_context(|| format!("utimensat({path})"))?;
+    utimensat(CWD, path, &times, AtFlags::empty()).with_context(|| format!("utimensat({path})"))?;
 
     println!("Set timestamps on {path:?}");
     println!(

@@ -25,6 +25,9 @@ fn main() -> Result<()> {
         .map_err(|e| anyhow::anyhow!("read_signal: {e}"))?
         .ok_or_else(|| anyhow::anyhow!("signalfd returned no data"))?;
 
-    println!("Read signal {} from signalfd (ssi_pid={})", info.ssi_signo, info.ssi_pid);
+    println!(
+        "Read signal {} from signalfd (ssi_pid={})",
+        info.ssi_signo, info.ssi_pid
+    );
     Ok(())
 }

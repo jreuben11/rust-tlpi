@@ -42,7 +42,11 @@ fn run() -> Result<()> {
     anyhow::ensure!(args.len() == 2, "Usage: {} pidfile", args[0]);
 
     let _fd = lock_pid_file(&args[1])?;
-    println!("PID {} holds lock on {:?} — press Enter to exit", std::process::id(), args[1]);
+    println!(
+        "PID {} holds lock on {:?} — press Enter to exit",
+        std::process::id(),
+        args[1]
+    );
     let mut line = String::new();
     std::io::stdin().read_line(&mut line).ok();
     Ok(())

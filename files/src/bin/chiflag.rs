@@ -19,8 +19,8 @@ fn run() -> Result<()> {
         other => anyhow::bail!("unknown flag {other:?}; use +i or -i"),
     };
 
-    let fd = open(path, OFlags::RDONLY, Mode::empty())
-        .with_context(|| format!("opening {path}"))?;
+    let fd =
+        open(path, OFlags::RDONLY, Mode::empty()).with_context(|| format!("opening {path}"))?;
 
     let mut flags = ioctl_getflags(fd.as_fd()).context("FS_IOC_GETFLAGS")?;
     println!("Current flags: {flags:?}");
@@ -32,7 +32,10 @@ fn run() -> Result<()> {
     }
 
     ioctl_setflags(fd.as_fd(), flags).context("FS_IOC_SETFLAGS")?;
-    println!("New flags:     {flags:?}  (immutable={})", flags.contains(IFlags::IMMUTABLE));
+    println!(
+        "New flags:     {flags:?}  (immutable={})",
+        flags.contains(IFlags::IMMUTABLE)
+    );
 
     Ok(())
 }

@@ -11,15 +11,23 @@ use rustix::fs::{Mode, OFlags, open};
 
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    anyhow::ensure!(args.len() == 5, "Usage: {} file {{r|w}} start length", args[0]);
+    anyhow::ensure!(
+        args.len() == 5,
+        "Usage: {} file {{r|w}} start length",
+        args[0]
+    );
 
     let path = &args[1];
     let lock_type = args[2].as_str();
     let start: i64 = args[3].parse().context("start")?;
     let length: i64 = args[4].parse().context("length")?;
 
-    let fd = open(path, OFlags::RDWR | OFlags::CREATE, Mode::from_bits_retain(0o644))
-        .with_context(|| format!("opening {path}"))?;
+    let fd = open(
+        path,
+        OFlags::RDWR | OFlags::CREATE,
+        Mode::from_bits_retain(0o644),
+    )
+    .with_context(|| format!("opening {path}"))?;
 
     let l_type = match lock_type {
         "r" => libc::F_RDLCK,
@@ -42,7 +50,11 @@ fn run() -> Result<()> {
         println!("No conflicting lock on {path:?} [{start}, {length}]");
     } else {
         #[allow(clippy::cast_possible_truncation)]
-        let kind = if flock.l_type == libc::F_RDLCK as i16 { "read" } else { "write" };
+        let kind = if flock.l_type == libc::F_RDLCK as i16 {
+            "read"
+        } else {
+            "write"
+        };
         println!(
             "Conflicting {kind} lock held by PID {}: start={} len={}",
             flock.l_pid, flock.l_start, flock.l_len

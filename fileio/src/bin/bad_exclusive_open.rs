@@ -13,10 +13,17 @@ fn exclusive_open_bad(path: &str) -> Result<()> {
     if stat(path).is_ok() {
         anyhow::bail!("{path}: file already exists (non-atomic check)");
     }
-    let fd = open(path, OFlags::WRONLY | OFlags::CREATE, Mode::from_bits_retain(0o644))
-        .with_context(|| format!("opening {path}"))?;
-    write(fd.as_fd(), format!("pid={}\n", std::process::id()).as_bytes())
-        .context("write")?;
+    let fd = open(
+        path,
+        OFlags::WRONLY | OFlags::CREATE,
+        Mode::from_bits_retain(0o644),
+    )
+    .with_context(|| format!("opening {path}"))?;
+    write(
+        fd.as_fd(),
+        format!("pid={}\n", std::process::id()).as_bytes(),
+    )
+    .context("write")?;
     Ok(())
 }
 
@@ -28,18 +35,17 @@ fn exclusive_open_good(path: &str) -> Result<()> {
         Mode::from_bits_retain(0o644),
     )
     .with_context(|| format!("{path}: O_EXCL open failed"))?;
-    write(fd.as_fd(), format!("pid={}\n", std::process::id()).as_bytes())
-        .context("write")?;
+    write(
+        fd.as_fd(),
+        format!("pid={}\n", std::process::id()).as_bytes(),
+    )
+    .context("write")?;
     Ok(())
 }
 
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    anyhow::ensure!(
-        args.len() == 3,
-        "Usage: {} {{bad|good}} filename",
-        args[0]
-    );
+    anyhow::ensure!(args.len() == 3, "Usage: {} {{bad|good}} filename", args[0]);
 
     match args[1].as_str() {
         "bad" => exclusive_open_bad(&args[2]),
@@ -54,4 +60,3 @@ fn main() {
         std::process::exit(1);
     }
 }
-

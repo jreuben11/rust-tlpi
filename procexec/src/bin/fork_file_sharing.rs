@@ -3,16 +3,21 @@
 //!
 //! Creates an anonymous temp file via `O_TMPFILE`, writes from both parent
 //! and child via the shared fd, then verifies both strings appear.
+use std::io::{Read, Seek, SeekFrom, Write};
+
 use anyhow::{Context, Result};
 use nix::unistd::{ForkResult, fork};
 use rustix::fs::{Mode, OFlags, open};
-use std::io::{Read, Seek, SeekFrom, Write};
 
 fn main() -> Result<()> {
     // O_TMPFILE creates an anonymous file not visible in the filesystem.
     let mut file = std::fs::File::from(
-        open("/tmp", OFlags::RDWR | OFlags::TMPFILE, Mode::from_raw_mode(0o600))
-            .context("O_TMPFILE open")?,
+        open(
+            "/tmp",
+            OFlags::RDWR | OFlags::TMPFILE,
+            Mode::from_raw_mode(0o600),
+        )
+        .context("O_TMPFILE open")?,
     );
 
     // SAFETY: fork is safe in a single-threaded process.
@@ -23,8 +28,7 @@ fn main() -> Result<()> {
             unsafe { libc::_exit(0) };
         }
         ForkResult::Parent { child } => {
-            nix::sys::wait::waitpid(child, None)
-                .map_err(|e| anyhow::anyhow!("waitpid: {e}"))?;
+            nix::sys::wait::waitpid(child, None).map_err(|e| anyhow::anyhow!("waitpid: {e}"))?;
             writeln!(file, "parent").context("parent write")?;
 
             file.seek(SeekFrom::Start(0)).context("seek")?;

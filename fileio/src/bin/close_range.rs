@@ -7,19 +7,23 @@ use anyhow::{Context, Result};
 
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    anyhow::ensure!(
-        args.len() == 3,
-        "Usage: {} first-fd last-fd",
-        args[0]
-    );
+    anyhow::ensure!(args.len() == 3, "Usage: {} first-fd last-fd", args[0]);
 
-    let first: u32 = args[1].parse().context("first-fd must be an unsigned integer")?;
-    let last: u32 = args[2].parse().context("last-fd must be an unsigned integer")?;
+    let first: u32 = args[1]
+        .parse()
+        .context("first-fd must be an unsigned integer")?;
+    let last: u32 = args[2]
+        .parse()
+        .context("last-fd must be an unsigned integer")?;
     anyhow::ensure!(first <= last, "need first <= last");
 
     // SAFETY: first and last are valid fd range; flags=0 is the non-CLOEXEC variant.
     let rc = unsafe { libc::syscall(libc::SYS_close_range, first, last, 0u32) };
-    anyhow::ensure!(rc == 0, "close_range({first}, {last}): {}", std::io::Error::last_os_error());
+    anyhow::ensure!(
+        rc == 0,
+        "close_range({first}, {last}): {}",
+        std::io::Error::last_os_error()
+    );
 
     println!("close_range({first}, {last}) succeeded");
     Ok(())
@@ -31,4 +35,3 @@ fn main() {
         std::process::exit(1);
     }
 }
-

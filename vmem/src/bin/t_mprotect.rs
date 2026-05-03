@@ -19,7 +19,10 @@ fn main() -> Result<()> {
     };
 
     let slice = unsafe { std::slice::from_raw_parts(addr.cast::<u8>(), page_size) };
-    println!("Mapped {page_size} bytes read-only; first byte = {}", slice[0]);
+    println!(
+        "Mapped {page_size} bytes read-only; first byte = {}",
+        slice[0]
+    );
 
     // Upgrade to read+write.
     // SAFETY: addr is a valid page-aligned mapping; length unchanged.
@@ -30,7 +33,10 @@ fn main() -> Result<()> {
 
     let slice_mut = unsafe { std::slice::from_raw_parts_mut(addr.cast::<u8>(), page_size) };
     slice_mut[0] = 42;
-    println!("After mprotect(READ|WRITE), wrote 42; read back = {}", slice_mut[0]);
+    println!(
+        "After mprotect(READ|WRITE), wrote 42; read back = {}",
+        slice_mut[0]
+    );
 
     // SAFETY: addr from mmap with matching length.
     unsafe { munmap(addr, page_size).context("munmap")? };

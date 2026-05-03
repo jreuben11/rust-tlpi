@@ -1,0 +1,37 @@
+[package]
+name    = "procpri"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow  = { workspace = true }
+nix     = { workspace = true }
+rustix  = { workspace = true }
+libc    = { workspace = true }
+
+[[bin]]
+name = "t_setpriority"
+path = "src/bin/t_setpriority.rs"
+
+[[bin]]
+name = "sched_view"
+path = "src/bin/sched_view.rs"
+
+[[bin]]
+name = "sched_set"
+path = "src/bin/sched_set.rs"
+
+[[bin]]
+name = "demo_sched_fifo"
+path = "src/bin/demo_sched_fifo.rs"
+
+[[bin]]
+name = "t_sched_setaffinity"
+path = "src/bin/t_sched_setaffinity.rs"
+
+[[bin]]
+name = "t_sched_getaffinity"
+path = "src/bin/t_sched_getaffinity.rs"

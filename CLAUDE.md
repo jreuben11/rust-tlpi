@@ -16,7 +16,7 @@ cargo run -p fileio --bin copy -- src dst                       # run a specific
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # lints — all warnings are errors
 cargo fmt --check                                                # formatting gate
 cargo llvm-cov nextest --workspace --html                        # coverage report (HTML)
-cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs'   # coverage gate (CI)
+cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs|demo_sched_fifo\.rs|rlimit_nproc\.rs|rusage_wait\.rs'   # coverage gate (CI)
 ```
 
 Install tools if not present:
@@ -354,6 +354,9 @@ Coverage exclusions and why:
 - `error.rs` — calls `process::exit(1)`; unreachable-after-call paths cannot be covered
 - `ename.rs` — thin wrapper around `nix::errno::Errno::from_raw`; nix's internal errno match table is inlined by the compiler and its unvisited arms are attributed to our file, making the coverage number meaningless
 - `time.rs` — same issue: `rustix::time::clock_gettime` inlines into our file, plus the `localtime_r` failure path is impossible to trigger in a unit test
+- `demo_sched_fifo.rs` — requires `CAP_SYS_NICE`/`RLIMIT_RTPRIO` + fork + CPU burn; untestable in standard CI
+- `rlimit_nproc.rs` — modifies `RLIMIT_NPROC` and forks in a loop until EAGAIN; destructive to process table
+- `rusage_wait.rs` — forks + burns 3 s of CPU + sigsuspend; child/parent split and 3 s wall time make it unsuitable for unit CI
 
 ---
 

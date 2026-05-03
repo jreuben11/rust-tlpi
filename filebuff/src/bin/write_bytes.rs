@@ -12,7 +12,11 @@ use rustix::io::write;
 
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    anyhow::ensure!(args.len() == 4, "Usage: {} file num-bytes buf-size", args[0]);
+    anyhow::ensure!(
+        args.len() == 4,
+        "Usage: {} file num-bytes buf-size",
+        args[0]
+    );
 
     let total: usize = args[2].parse().context("num-bytes must be positive")?;
     let buf_size: usize = args[3].parse().context("buf-size must be positive")?;

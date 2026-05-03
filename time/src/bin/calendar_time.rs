@@ -5,7 +5,14 @@ fn strftime_buf(fmt: &str, tm: &libc::tm) -> String {
     let mut buf = vec![0u8; 256];
     let fmt_c = std::ffi::CString::new(fmt).unwrap_or_default();
     // SAFETY: buf is large enough; fmt_c and tm are valid.
-    let n = unsafe { libc::strftime(buf.as_mut_ptr().cast(), buf.len(), fmt_c.as_ptr(), &raw const *tm) };
+    let n = unsafe {
+        libc::strftime(
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+            fmt_c.as_ptr(),
+            &raw const *tm,
+        )
+    };
     String::from_utf8_lossy(&buf[..n]).into_owned()
 }
 
@@ -34,5 +41,8 @@ fn main() {
         let mut tm = local;
         libc::mktime(&raw mut tm)
     };
-    println!("mktime(localtime) = {roundtrip} (original = {t}, delta = {})", roundtrip - t);
+    println!(
+        "mktime(localtime) = {roundtrip} (original = {t}, delta = {})",
+        roundtrip - t
+    );
 }

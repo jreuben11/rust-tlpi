@@ -1,3 +1,5 @@
+use std::sync::atomic::{AtomicU32, Ordering};
+
 /// TLPI §20.3 — `SIGINT` and `SIGQUIT` handlers.
 ///
 /// `SIGINT` (Ctrl-C): normally terminates; we catch and count it.
@@ -6,7 +8,6 @@
 /// Self-sends both signals to demonstrate, then exits cleanly.
 use anyhow::Result;
 use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, sigaction};
-use std::sync::atomic::{AtomicU32, Ordering};
 
 static INT_COUNT: AtomicU32 = AtomicU32::new(0);
 static QUIT_COUNT: AtomicU32 = AtomicU32::new(0);
@@ -28,7 +29,11 @@ extern "C" fn quit_handler(_: libc::c_int) {
 
 fn main() -> Result<()> {
     let install = |sig, handler: extern "C" fn(libc::c_int)| {
-        let sa = SigAction::new(SigHandler::Handler(handler), SaFlags::empty(), SigSet::empty());
+        let sa = SigAction::new(
+            SigHandler::Handler(handler),
+            SaFlags::empty(),
+            SigSet::empty(),
+        );
         // SAFETY: handlers only call async-signal-safe write(2) and atomics.
         unsafe { sigaction(sig, &sa) }.map_err(|e| anyhow::anyhow!("sigaction: {e}"))
     };

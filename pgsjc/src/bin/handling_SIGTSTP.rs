@@ -26,7 +26,12 @@ extern "C" fn tstp_handler(_sig: libc::c_int) {
     let mut tstp_mask = SigSet::empty();
     tstp_mask.add(Signal::SIGTSTP);
     let mut prev_mask = SigSet::empty();
-    sigprocmask(SigmaskHow::SIG_UNBLOCK, Some(&tstp_mask), Some(&mut prev_mask)).ok();
+    sigprocmask(
+        SigmaskHow::SIG_UNBLOCK,
+        Some(&tstp_mask),
+        Some(&mut prev_mask),
+    )
+    .ok();
 
     // ── Execution resumes here after SIGCONT ─────────────────────────────────
 

@@ -13,7 +13,11 @@ fn test_t_stat_on_regular_file() {
         .arg(f.to_str().unwrap())
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("regular file"));
     assert!(s.contains("Size:"));
@@ -30,8 +34,15 @@ fn test_file_perms_chmod() {
         .args([f.to_str().unwrap(), "600"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    assert_eq!(std::fs::metadata(&f).unwrap().permissions().mode() & 0o777, 0o600);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(
+        std::fs::metadata(&f).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
 }
 
 // ── t_umask ───────────────────────────────────────────────────────────────────
@@ -44,9 +55,16 @@ fn test_t_umask_masks_permissions() {
         .args([f.to_str().unwrap(), "022"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     // 0666 & ~022 = 0644
-    assert_eq!(std::fs::metadata(&f).unwrap().permissions().mode() & 0o777, 0o644);
+    assert_eq!(
+        std::fs::metadata(&f).unwrap().permissions().mode() & 0o777,
+        0o644
+    );
 }
 
 // ── t_utime ───────────────────────────────────────────────────────────────────
@@ -60,7 +78,11 @@ fn test_t_utime_sets_timestamps() {
         .args([f.to_str().unwrap(), "1000000000", "1000000001"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(std::fs::metadata(&f).unwrap().mtime(), 1_000_000_001);
 }
 
@@ -72,9 +94,19 @@ fn test_t_utimes_nanosecond_precision() {
     let f = dir.path().join("ns.txt");
     std::fs::write(&f, b"x").unwrap();
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_t_utimes"))
-        .args([f.to_str().unwrap(), "1000000000", "123456789", "1000000001", "987654321"])
+        .args([
+            f.to_str().unwrap(),
+            "1000000000",
+            "123456789",
+            "1000000001",
+            "987654321",
+        ])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(std::fs::metadata(&f).unwrap().mtime(), 1_000_000_001);
 }

@@ -22,7 +22,11 @@ fn main() {
         std::process::exit(1);
     }
 
-    let sa = SigAction::new(SigHandler::Handler(handler), SaFlags::empty(), SigSet::empty());
+    let sa = SigAction::new(
+        SigHandler::Handler(handler),
+        SaFlags::empty(),
+        SigSet::empty(),
+    );
     // SAFETY: handler is a valid C-callable function.
     unsafe { sigaction(Signal::SIGHUP, &sa) }.expect("sigaction SIGHUP");
     // SAFETY: handler is a valid C-callable function.

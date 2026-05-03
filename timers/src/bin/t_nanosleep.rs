@@ -13,22 +13,34 @@ fn main() -> Result<()> {
     let secs: i64 = args[1].parse().context("secs")?;
     let nsecs: i64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
 
-    let mut req = libc::timespec { tv_sec: secs, tv_nsec: nsecs };
-    let mut rem = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+    let mut req = libc::timespec {
+        tv_sec: secs,
+        tv_nsec: nsecs,
+    };
+    let mut rem = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
 
     let start = std::time::Instant::now();
     loop {
         // SAFETY: req and rem are valid timespec structs.
         let ret = unsafe { libc::nanosleep(&raw const req, &raw mut rem) };
         if ret == 0 {
-            println!("Slept {secs}.{nsecs:09}s — elapsed: {:.3}s", start.elapsed().as_secs_f64());
+            println!(
+                "Slept {secs}.{nsecs:09}s — elapsed: {:.3}s",
+                start.elapsed().as_secs_f64()
+            );
             break;
         }
         let err = std::io::Error::last_os_error();
         if err.raw_os_error() == Some(libc::EINTR) {
             println!("Interrupted — remaining {}.{:09}s", rem.tv_sec, rem.tv_nsec);
             req = rem;
-            rem = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+            rem = libc::timespec {
+                tv_sec: 0,
+                tv_nsec: 0,
+            };
         } else {
             return Err(anyhow::anyhow!("nanosleep: {err}"));
         }

@@ -35,8 +35,15 @@ fn run() -> Result<()> {
 
     // SAFETY: both fds are valid; lengths match; offsets are 0.
     let src_addr = unsafe {
-        mmap(std::ptr::null_mut(), len, ProtFlags::READ, MapFlags::PRIVATE, src_fd.as_fd(), 0)
-            .context("mmap src")?
+        mmap(
+            std::ptr::null_mut(),
+            len,
+            ProtFlags::READ,
+            MapFlags::PRIVATE,
+            src_fd.as_fd(),
+            0,
+        )
+        .context("mmap src")?
     };
     let dst_addr = unsafe {
         mmap(

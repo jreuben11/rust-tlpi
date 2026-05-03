@@ -11,7 +11,11 @@ fn test_mmcopy_roundtrip() {
         .args([src.to_str().unwrap(), dst.to_str().unwrap()])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(std::fs::read(&dst).unwrap(), data);
 }
 
@@ -24,7 +28,11 @@ fn test_mmcat_outputs_file_contents() {
         .arg(f.to_str().unwrap())
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(out.stdout, b"hello mmap\n");
 }
 
@@ -37,7 +45,11 @@ fn test_t_mmap_write_and_read_back() {
         .args([f.to_str().unwrap(), "64", "w"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let content = std::fs::read(&f).unwrap();
     assert_eq!(content.len(), 64);
     assert!(content.iter().all(|&b| b == b'Z'));
@@ -48,7 +60,11 @@ fn test_anon_mmap_fork_shares_memory() {
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_anon_mmap"))
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("Child wrote 99"));
     assert!(s.contains("Parent reads: 99"));

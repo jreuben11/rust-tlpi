@@ -11,8 +11,8 @@ fn run() -> Result<()> {
     anyhow::ensure!(args.len() >= 2, "Usage: {} file...", args[0]);
 
     for path in &args[1..] {
-        let fd = open(path, OFlags::RDONLY, Mode::empty())
-            .with_context(|| format!("opening {path}"))?;
+        let fd =
+            open(path, OFlags::RDONLY, Mode::empty()).with_context(|| format!("opening {path}"))?;
         let st = stat(path).with_context(|| format!("stat({path})"))?;
         let len = usize::try_from(st.st_size).with_context(|| format!("file too large: {path}"))?;
         if len == 0 {

@@ -4,8 +4,8 @@
 /// references to static/global variables, the stack, and Box (heap).
 use std::ptr::addr_of;
 
-static GLOBAL_INIT: i32 = 42;   // initialised data segment
-static GLOBAL_UNINIT: i32 = 0;  // BSS (zero-initialised)
+static GLOBAL_INIT: i32 = 42; // initialised data segment
+static GLOBAL_UNINIT: i32 = 0; // BSS (zero-initialised)
 
 fn main() {
     let stack_var: i32 = 0;
