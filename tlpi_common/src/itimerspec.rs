@@ -1,3 +1,14 @@
+//! TLPI timer-spec string parser — mirrors `itimerspecFromStr` from TLPI's `lib/`.
+//!
+//! POSIX interval timers (`timer_settime(2)`, `timerfd_settime(2)`) use an
+//! `itimerspec` struct with two `timespec` fields:
+//! - `it_value`: time until first expiry (0 = disarmed).
+//! - `it_interval`: repeat interval after first expiry (0 = one-shot).
+//!
+//! This module parses the compact textual format used in TLPI CLI programs:
+//! `"value_sec[/value_nsec][:interval_sec[/interval_nsec]]"`
+//!
+//! Examples: `"5"` = one-shot 5s, `"2/500000000:1"` = 2.5s first, repeat 1s.
 use rustix::time::{Itimerspec, Timespec};
 use thiserror::Error;
 

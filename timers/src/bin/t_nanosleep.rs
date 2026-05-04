@@ -1,9 +1,18 @@
-/// TLPI §23.4 — `nanosleep(2)`: sleep with nanosecond precision.
-///
-/// Sleeps for the requested duration; if interrupted by a signal, reports
-/// the remaining time and optionally restarts.
-///
-/// Usage: `t_nanosleep` secs [nsecs]
+//! TLPI §23.4 — `nanosleep(2)`: sleep with nanosecond precision.
+//!
+//! `nanosleep(2)` is the POSIX replacement for `sleep(3)` / `usleep(3)`:
+//! it accepts a `timespec` (sec + nsec) and is interruptible by signals.
+//!
+//! When interrupted by a signal (`EINTR`), `nanosleep` fills the `rem` (remaining
+//! time) argument so the caller can restart the sleep for the remainder —
+//! demonstrating the standard "retry on EINTR" pattern for sleeps.
+//!
+//! Note: `nanosleep` measures relative real time.  Use `clock_nanosleep` with
+//! `TIMER_ABSTIME` for drift-free periodic wakeups.
+//!
+//! Key syscall: `nanosleep(2)`.
+//!
+//! Usage: `t_nanosleep` secs [nsecs]
 use anyhow::{Context, Result};
 
 fn main() -> Result<()> {
@@ -27,6 +36,7 @@ fn main() -> Result<()> {
         // SAFETY: req and rem are valid timespec structs.
         let ret = unsafe { libc::nanosleep(&raw const req, &raw mut rem) };
         if ret == 0 {
+            // Sleep completed without interruption.
             println!(
                 "Slept {secs}.{nsecs:09}s — elapsed: {:.3}s",
                 start.elapsed().as_secs_f64()
@@ -35,6 +45,8 @@ fn main() -> Result<()> {
         }
         let err = std::io::Error::last_os_error();
         if err.raw_os_error() == Some(libc::EINTR) {
+            // Signal interrupted the sleep; `rem` holds how much time was left.
+            // Copy `rem` into `req` and restart to complete the requested duration.
             println!("Interrupted — remaining {}.{:09}s", rem.tv_sec, rem.tv_nsec);
             req = rem;
             rem = libc::timespec {

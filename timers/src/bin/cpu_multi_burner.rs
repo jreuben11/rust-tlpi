@@ -1,7 +1,16 @@
 //! TLPI §23 — multi-process CPU burner (`cpu_multi_burner`).
 //!
-//! Forks N child processes (default 4), each burning CPU for M seconds.
-//! Waits for all children.
+//! Demonstrates using `fork(2)` to create N processes each burning CPU, useful
+//! for testing interval timers and process CPU accounting under load.
+//!
+//! Each child process: installs SIGALRM handler, arms `alarm(secs)`, burns CPU.
+//! The parent waits for all children with `waitpid(-1, ...)`.
+//!
+//! `_exit(0)` is used in child processes instead of `exit()` to avoid flushing
+//! the parent's stdio buffers that were copied into the child by `fork(2)`.
+//! This is a critical correctness rule for any code that forks.
+//!
+//! Key syscalls: `fork(2)`, `alarm(2)`, `waitpid(2)`.
 //!
 //! Usage: `cpu_multi_burner [num-procs [seconds]]`
 use std::sync::atomic::{AtomicBool, Ordering};

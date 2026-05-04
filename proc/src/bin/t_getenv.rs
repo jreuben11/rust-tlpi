@@ -1,8 +1,15 @@
-/// TLPI §6.3 — `getenv(3)` thread-safety caveat.
-///
-/// In Rust, `std::env::var` returns an owned `String` so it does not suffer
-/// from the C `getenv` race (returned pointer becomes invalid after next call).
-/// This binary illustrates the safe pattern.
+//! TLPI §6.3 — `getenv(3)` and its thread-safety caveat.
+//!
+//! C's `getenv(3)` returns a pointer into the `environ` array. That pointer
+//! becomes invalid if any thread subsequently calls `setenv(3)`, `unsetenv(3)`,
+//! or `putenv(3)`, because those functions may reallocate `environ`. This is a
+//! classic TOCTOU race in multi-threaded programs. Rust's `std::env::var`
+//! returns an owned `String` (a heap copy), so callers can safely hold the
+//! value without holding any reference to `environ` itself.
+//!
+//! Key concept: `getenv(3)` thread-safety, `environ` pointer stability.
+//!
+//! Usage: `t_getenv VAR...`
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     for name in args.iter().skip(1) {

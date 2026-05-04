@@ -1,6 +1,17 @@
 //! TLPI §23 — multi-thread CPU burner (`cpu_multithread_burner`).
 //!
-//! Spawns N threads (default 4), each burning CPU for M seconds.
+//! Thread-based alternative to `cpu_multi_burner`.  Each thread burns CPU for
+//! the specified duration; all threads run concurrently on available cores.
+//!
+//! Key differences from the multi-process version:
+//! - Threads share an address space; no `fork`/`waitpid` overhead.
+//! - Each thread uses a `Deadline = Instant::now() + duration` approach rather
+//!   than `SIGALRM` (signals sent to a process go to one arbitrary thread, making
+//!   per-thread timer control unreliable with `alarm(2)`).
+//! - The shared `stop` flag allows external cancellation of all threads.
+//!
+//! Observing these N threads with `top -H` will show N CPU-bound threads summing
+//! to near N×100% CPU usage on a machine with ≥N cores.
 //!
 //! Usage: `cpu_multithread_burner [num-threads [seconds]]`
 use std::sync::Arc;

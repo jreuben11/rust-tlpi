@@ -1,4 +1,14 @@
-/// TLPI §18.7 — `dirname(3)`/`basename(3)` via `std::path::Path`.
+//! TLPI §18.7 — `dirname(3)`/`basename(3)` via `std::path::Path` (`t_dirbasename`).
+//!
+//! The C functions `dirname(3)` and `basename(3)` decompose a pathname into its
+//! directory component and final filename component respectively. They follow POSIX
+//! edge-case rules: "/" has no basename (returns "/"), a trailing "/" is ignored,
+//! and an empty string returns ".". Rust's `std::path::Path` provides equivalent
+//! functionality via `parent()` (→ dirname) and `file_name()` (→ basename), with
+//! the same POSIX semantics baked into the implementation. This avoids the C pitfall
+//! that `dirname`/`basename` may modify their input string in place (non-reentrant).
+//!
+//! Usage: `t_dirbasename path...`
 use anyhow::Result;
 
 fn run() -> Result<()> {
@@ -7,9 +17,11 @@ fn run() -> Result<()> {
 
     for path_str in &args[1..] {
         let path = std::path::Path::new(path_str);
+        // parent() returns None only for a bare "/" or ""; map to "." to match POSIX dirname.
         let dirname = path
             .parent()
             .map_or_else(|| ".".into(), |p| p.to_string_lossy());
+        // file_name() returns None for "/" (no final component); map to "." like basename.
         let basename = path
             .file_name()
             .map_or_else(|| ".".into(), |n| n.to_string_lossy());

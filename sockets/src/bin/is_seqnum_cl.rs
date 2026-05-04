@@ -1,7 +1,14 @@
 //! Sockets — TCP sequence-number client (`is_seqnum_cl`, TLPI §60.1).
 //!
-//! Connects to the sequence-number server, requests a count, and prints the
-//! returned sequence number.
+//! Demonstrates a simple request/response protocol over TCP.  The client sends
+//! a text line containing a count ("n\n"), and the server responds with a text
+//! line containing the allocated sequence number.
+//!
+//! Text-based line protocols (like HTTP/1.0 and SMTP) are easy to debug with
+//! `telnet` or `nc`; `read_line` handles the TCP stream framing by scanning
+//! for the newline delimiter.
+//!
+//! Key syscalls: `connect(2)`, `write(2)`, `read(2)`.
 //!
 //! Usage: `is_seqnum_cl host port [count]`
 //! Default count: 1.

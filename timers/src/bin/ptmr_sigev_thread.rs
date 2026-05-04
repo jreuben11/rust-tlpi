@@ -1,9 +1,21 @@
 //! TLPI §23.6 — POSIX timer with thread notification (`ptmr_sigev_thread`, TLPI §23.6.2).
 //!
-//! nix does not implement `SIGEV_THREAD`; this binary uses `SIGEV_SIGNAL` (→ `SIGUSR1`)
-//! plus a dedicated thread calling `sigwait` — equivalent behaviour without the C-only API.
+//! POSIX `SIGEV_THREAD` invokes a user function in a new thread on each timer
+//! expiry.  The nix crate does not expose `SIGEV_THREAD`, so we emulate it:
+//! 1. Block `SIGUSR1` in the main thread so it doesn't reach any default handler.
+//! 2. Spawn a dedicated "notification thread" that calls `sigwait` in a loop.
+//! 3. Create a `SIGEV_SIGNAL` POSIX timer targeting `SIGUSR1`.
+//! 4. Each timer expiry wakes the notification thread via `sigwait`.
 //!
-//! Counts 5 timer expirations (500ms interval) then exits.
+//! This pattern — "signal thread" — is the idiomatic POSIX way to handle signals
+//! in multi-threaded programs: one thread catches signals synchronously while all
+//! others have the signal blocked, avoiding async-signal-safety issues.
+//!
+//! `pthread_sigmask` (used here via `nix::sys::signal::pthread_sigmask`) blocks
+//! signals for the *calling thread only*, unlike `sigprocmask` which affects the
+//! whole process in single-threaded code.
+//!
+//! Key syscalls: `timer_create(2)`, `pthread_sigmask(3)`, `sigwait(3)`.
 //!
 //! Usage: `ptmr_sigev_thread`
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};

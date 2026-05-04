@@ -1,6 +1,16 @@
 //! Sockets — TCP sequence-number server v2 with explicit `SO_REUSEADDR` (`is_seqnum_v2_sv`, TLPI §59.12).
 //!
-//! Identical in behaviour to `is_seqnum_sv`; demonstrates explicit `SO_REUSEADDR`.
+//! Identical in behaviour to `is_seqnum_sv`, but explicitly demonstrates
+//! `SO_REUSEADDR`.  Without this option, restarting a server that was recently
+//! killed may fail with `EADDRINUSE` for up to 2×MSL (≈ 60 seconds) while the
+//! previous connection lingers in TCP's `TIME_WAIT` state.
+//!
+//! `SO_REUSEADDR` tells the kernel to allow re-binding to a port still held by
+//! a `TIME_WAIT` connection, enabling fast server restart during development.
+//! Note: it does NOT allow two servers to bind to the same port simultaneously
+//! (that requires `SO_REUSEPORT`).
+//!
+//! Key syscalls: `setsockopt(SO_REUSEADDR)`, `bind(2)`, `listen(2)`, `accept(2)`.
 //!
 //! Usage: `is_seqnum_v2_sv <port>`
 use std::os::fd::AsFd as _;

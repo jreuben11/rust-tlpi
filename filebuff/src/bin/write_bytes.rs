@@ -1,8 +1,13 @@
-/// TLPI §13.7 — Benchmark different write sizes.
-///
-/// Writes `num-bytes` total to `file` using the given `buf-size` per call.
-///
-/// Usage: `write_bytes` file num-bytes buf-size
+//! TLPI §13.7 — Effect of write buffer size on I/O throughput.
+//!
+//! Each `write(2)` syscall carries non-trivial overhead (kernel trap, scheduler
+//! interaction, buffer management). Writing many small chunks is therefore far
+//! slower than writing fewer large chunks even when the total byte count is the
+//! same. This program benchmarks the effect by writing `num-bytes` to `file`
+//! in chunks of `buf-size` bytes, timing the entire sequence.
+//!
+//! Key syscalls: `open(2)`, `write(2)`.
+//! Usage: `write_bytes file num-bytes buf-size`
 use std::os::fd::AsFd as _;
 use std::time::Instant;
 
@@ -22,6 +27,8 @@ fn run() -> Result<()> {
     let buf_size: usize = args[3].parse().context("buf-size must be positive")?;
     anyhow::ensure!(buf_size > 0, "buf-size must be > 0");
 
+    // `O_TRUNC` zeroes any existing file contents; combined with `O_CREATE` this
+    // always gives us a fresh, empty file to write into.
     let fd = open(
         &args[1],
         OFlags::WRONLY | OFlags::CREATE | OFlags::TRUNC,
@@ -36,6 +43,8 @@ fn run() -> Result<()> {
     while written < total {
         let chunk = (total - written).min(buf_size);
         let mut offset = 0;
+        // Inner loop handles short writes: `write(2)` is permitted to write fewer
+        // bytes than requested (e.g. when the kernel buffer is momentarily full).
         while offset < chunk {
             let n = write(fd.as_fd(), &buf[offset..chunk]).context("write")?;
             offset += n;

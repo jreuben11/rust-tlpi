@@ -1,7 +1,12 @@
-//! TLPI — open a pidfd for the current process and verify with `pidfd_send_signal` (`pidfd_open`, Linux 5.3).
+//! TLPI — `pidfd_open(2)`: obtain a stable file-descriptor handle for a process (Linux 5.3).
 //!
-//! Opens a pidfd for the current process (or a PID from the command line),
-//! sends SIGCONT to self via the pidfd, and confirms the fd is valid.
+//! Before `pidfd_open`, the only way to refer to a process was its PID — a 32-bit number
+//! that can be recycled after the process exits. A *pidfd* is an `O_CLOEXEC` file descriptor
+//! that refers to a specific process instance; it remains valid until closed, even if the
+//! PID has been reused. The fd can be monitored with `poll`/`epoll`/`select` (becomes
+//! readable when the process exits), used with `pidfd_send_signal(2)` for race-free signalling,
+//! and passed via `SCM_RIGHTS` to other processes.
+//! This program opens a pidfd and sends `SIGCONT` to self via the pidfd to confirm it works.
 //!
 //! Usage: `pidfd_open [pid]`
 use anyhow::{Context, Result};
@@ -16,10 +21,14 @@ fn run() -> Result<()> {
         rustix::process::getpid()
     };
 
+    // pidfd_open(2) opens a new file descriptor in O_CLOEXEC mode referring to `pid`.
+    // PidfdFlags is currently empty (no flags defined in the stable UAPI as of Linux 6.x).
     let pidfd = pidfd_open(pid, PidfdFlags::empty()).context("pidfd_open")?;
     println!("Opened pidfd for pid {}", pid.as_raw_nonzero());
 
-    // Send SIGCONT to self (safe; we're already running).
+    // SIGCONT sent to a running process has no visible effect — it's already running.
+    // We use it here because it is safe to send to ourselves for testing purposes.
+    // pidfd_send_signal is race-free: the fd guarantees the signal goes to *this* process instance.
     pidfd_send_signal(&pidfd, Signal::CONT).context("pidfd_send_signal")?;
     println!("Sent SIGCONT via pidfd — success");
     Ok(())

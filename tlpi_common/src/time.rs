@@ -1,3 +1,13 @@
+//! Current-time helper — mirrors TLPI's `curr_time()` from `lib/curr_time.c`.
+//!
+//! Provides a single function `curr_time()` that returns the current local time
+//! as a `"HH:MM:SS"` string.  Used in many TLPI examples that prefix log
+//! messages with a timestamp for correlation across concurrent processes.
+//!
+//! The implementation uses `clock_gettime(CLOCK_REALTIME)` for the high-resolution
+//! clock and `localtime_r(3)` for timezone-aware broken-down time conversion.
+//! There is no pure-Rust API for timezone conversion in `std` or `rustix`,
+//! so the libc bridge is necessary here.
 use rustix::time::{ClockId, clock_gettime};
 
 /// Return the current local time as `"HH:MM:SS"`.

@@ -46,3 +46,47 @@ path = "src/bin/sig_receiver.rs"
 
 [lints]
 workspace = true
+
+[[bin]]
+name = "signal"
+path = "src/bin/signal.rs"
+
+[[bin]]
+name = "signal_functions"
+path = "src/bin/signal_functions.rs"
+
+[[bin]]
+name = "sig_sender"
+path = "src/bin/sig_sender.rs"
+
+[[bin]]
+name = "t_sigqueue"
+path = "src/bin/t_sigqueue.rs"
+
+[[bin]]
+name = "t_sigaltstack"
+path = "src/bin/t_sigaltstack.rs"
+
+[[bin]]
+name = "siginterrupt"
+path = "src/bin/siginterrupt.rs"
+
+[[bin]]
+name = "sigmask_longjmp"
+path = "src/bin/sigmask_longjmp.rs"
+
+[[bin]]
+name = "ignore_pending_sig"
+path = "src/bin/ignore_pending_sig.rs"
+
+[[bin]]
+name = "nonreentrant"
+path = "src/bin/nonreentrant.rs"
+
+[[bin]]
+name = "demo_SIGFPE"
+path = "src/bin/demo_SIGFPE.rs"
+
+[[bin]]
+name = "sig_speed_sigsuspend"
+path = "src/bin/sig_speed_sigsuspend.rs"

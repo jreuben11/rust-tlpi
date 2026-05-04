@@ -1,9 +1,14 @@
-/// TLPI §6.8 — Stack-frame invalidation analogue.
-///
-/// In C, `longjmp` into a returned function is undefined behaviour.
-/// Rust prevents this at compile time via lifetimes. This binary
-/// demonstrates the safe Rust equivalent using `catch_unwind` and shows
-/// that stack frames are always valid at the `catch_unwind` boundary.
+//! TLPI §6.8 — Stack-frame invalidation: why C `longjmp` to a dead frame is UB.
+//!
+//! In C, `longjmp` can jump back into a function whose stack frame has already
+//! been unwound (e.g., a function that already returned). This is undefined
+//! behaviour because the stack memory may have been reused. Rust prevents this
+//! class of bug at compile time: `catch_unwind` can only capture closures that
+//! borrow live data, so the analogous pattern is simply impossible to express.
+//! This binary demonstrates that Rust's ownership model provides the guarantee
+//! that C requires the programmer to enforce manually with `volatile` and care.
+//!
+//! Key concept: `std::panic::catch_unwind` as the safe `setjmp`/`longjmp` analogue.
 const fn make_value() -> i32 {
     42
 }

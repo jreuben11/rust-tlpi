@@ -1,3 +1,15 @@
+//! TLPI CLI argument parsing — mirrors `getLong`/`getInt` from TLPI's `lib/get_num.c`.
+//!
+//! Many TLPI example programs accept numeric CLI arguments with optional
+//! constraints (must be positive, non-negative, hexadecimal, etc.).  Rather
+//! than duplicating this logic in every binary, it lives here.
+//!
+//! Flags mirror the `GN_*` constants from TLPI's `get_num.h`:
+//! - `GN_NONNEG`: value must be ≥ 0.
+//! - `GN_GT_0`: value must be > 0.
+//! - `GN_ANY_BASE`: auto-detect base from prefix (`0x`→hex, `0`→octal).
+//! - `GN_BASE_8`: always interpret as octal.
+//! - `GN_BASE_16`: always interpret as hexadecimal.
 use thiserror::Error;
 
 pub const GN_NONNEG: u32 = 0x01;

@@ -1,15 +1,18 @@
-//! TLPI §34.5 — monitor job-control signals in a pipeline.
+//! TLPI §34.5 — monitor job-control signal delivery in a pipeline.
 //!
-//! Usage: `job_mon | job_mon | job_mon`
+//! All processes in a pipeline share the same process group (the shell puts them there
+//! before exec). When the user presses Ctrl-C or Ctrl-Z, the terminal driver sends
+//! `SIGINT`/`SIGTSTP` to every process in that foreground process group simultaneously.
+//! This program chains a sequence number through the pipeline via binary `i32` on stdin/stdout
+//! to show which pipeline stage (`cmd_num`) received the signal. `SIGCONT` is also caught to
+//! show when the shell resumes the whole job with `fg` or `bg`.
 //!
-//! Each instance reads a sequence number from its stdin (if not a tty),
-//! increments it, prints process info, then writes it to stdout (if not a tty).
-//! Demonstrates SIGINT, SIGTSTP, and SIGCONT delivery across a pipeline.
+//! Usage: `job_mon | job_mon | job_mon`  (run as a 3-stage pipeline)
 use std::io::{Read as _, Write as _};
 use std::sync::atomic::{AtomicI32, Ordering};
 
-use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, sigaction};
-use nix::unistd::{getpgrp, getpid, getppid, getsid};
+use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, raise, sigaction};
+use nix::unistd::{getpgrp, getpid, getppid, getsid, pause};
 use rustix::stdio::{stderr, stdin, stdout};
 use rustix::termios::tcgetpgrp;
 
@@ -17,9 +20,8 @@ static CMD_NUM: AtomicI32 = AtomicI32::new(0);
 
 extern "C" fn handler(sig: libc::c_int) {
     // Non-async-signal-safe output; same caveat as C version (§21.1.2). Demo only.
-    // SAFETY: getpid/getpgrp are async-signal-safe.
-    let pid = unsafe { libc::getpid() };
-    let pgrp = unsafe { libc::getpgrp() };
+    let pid = getpid();
+    let pgrp = getpgrp();
     let cmd_num = CMD_NUM.load(Ordering::Relaxed);
 
     if pid == pgrp
@@ -29,9 +31,10 @@ extern "C" fn handler(sig: libc::c_int) {
     }
     eprintln!("Process {pid} ({cmd_num}) received signal {sig}");
 
-    if sig == libc::SIGTSTP {
-        // SAFETY: raise is async-signal-safe.
-        unsafe { libc::raise(libc::SIGSTOP) };
+    if sig == Signal::SIGTSTP as libc::c_int {
+        // Re-raise SIGSTOP (not SIGTSTP) so the process actually stops; SIGTSTP
+        // can be caught but SIGSTOP cannot, guaranteeing the suspension.
+        raise(Signal::SIGSTOP).ok();
     }
 }
 
@@ -49,12 +52,17 @@ fn main() {
     unsafe { sigaction(Signal::SIGCONT, &sa) }.expect("sigaction SIGCONT");
 
     if rustix::termios::isatty(stdin()) {
+        // First stage of the pipeline: stdin is the terminal.
+        // Print the header and seed the command counter at 0.
         if let Ok(fg) = tcgetpgrp(stdin()) {
             eprintln!("Terminal FG process group: {}", fg.as_raw_nonzero());
         }
         eprintln!("Command   PID  PPID  PGRP   SID");
         CMD_NUM.store(0, Ordering::Relaxed);
     } else {
+        // Intermediate/last stage: read the predecessor's counter from the pipe.
+        // The 4-byte native-endian encoding is a simple binary protocol to avoid
+        // the complexity of line-buffered text parsing across forked pipe stages.
         let mut buf = [0u8; 4];
         std::io::stdin()
             .read_exact(&mut buf)
@@ -73,13 +81,14 @@ fn main() {
     );
 
     if !rustix::termios::isatty(stdout()) {
+        // Pass the incremented counter to the next pipeline stage.
         std::io::stdout()
             .write_all(&cmd_num.to_ne_bytes())
             .expect("write cmdNum to pipe");
     }
 
     loop {
-        // SAFETY: libc::pause() has no nix/rustix wrapper.
-        unsafe { libc::pause() };
+        // pause(2) suspends until any signal arrives; always returns with EINTR.
+        pause();
     }
 }

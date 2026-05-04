@@ -592,23 +592,23 @@ Crate: `rustix::process`, `rustix::io` (signalfd)
 
 - [x] `ouch` → `ouch.rs` — basic `SIGINT` handler with `sigaction(2)`
 - [x] `intquit` → `intquit.rs` — `SIGINT` and `SIGQUIT` handlers
-- [ ] `signal` → `signal.rs` — `signal(2)` vs `sigaction(2)` portability
-- [ ] `signal_functions` → `signal_functions.rs` — helper wrappers for `sigaction`
+- [x] `signal` → `signal.rs` — `signal(2)` vs `sigaction(2)` portability
+- [x] `signal_functions` → `signal_functions.rs` — helper wrappers for `sigaction`
 - [x] `t_kill` → `t_kill.rs` — `kill(2)` send signal to process `[C]`
-- [ ] `sig_sender` → `sig_sender.rs` — signal sender loop for latency tests `[C]`
+- [x] `sig_sender` → `sig_sender.rs` — signal sender loop for latency tests `[C]`
 - [x] `sig_receiver` → `sig_receiver.rs` — count signals received; pair with `sig_sender`
 - [x] `catch_rtsigs` → `catch_rtsigs.rs` — realtime signals `SIGRTMIN`..`SIGRTMAX`
-- [ ] `t_sigqueue` → `t_sigqueue.rs` — `sigqueue(3)` send signal with value `[C]`
+- [x] `t_sigqueue` → `t_sigqueue.rs` — `sigqueue(3)` send signal with value `[C]`
 - [x] `t_sigwaitinfo` → `t_sigwaitinfo.rs` — `sigwaitinfo(2)` synchronous signal wait
 - [x] `t_sigsuspend` → `t_sigsuspend.rs` — `sigsuspend(2)` atomic unblock-and-wait
-- [ ] `t_sigaltstack` → `t_sigaltstack.rs` — `sigaltstack(2)` alternate signal stack
+- [x] `t_sigaltstack` → `t_sigaltstack.rs` — `sigaltstack(2)` alternate signal stack
 - [x] `signalfd_sigval` → `signalfd_sigval.rs` — `signalfd(2)` receive signals as fd events
-- [ ] `siginterrupt` → `siginterrupt.rs` — `SA_RESTART` vs interrupted system calls
-- [ ] `sigmask_longjmp` → `sigmask_longjmp.rs` — `sigsetjmp`/`siglongjmp` mask restoration
-- [ ] `ignore_pending_sig` → `ignore_pending_sig.rs` — effect of ignoring a pending signal
-- [ ] `nonreentrant` → `nonreentrant.rs` — reentrancy hazard in signal handlers
-- [ ] `demo_SIGFPE` → `demo_SIGFPE.rs` — `SIGFPE` from integer divide-by-zero (use `unsafe`)
-- [ ] `sig_speed_sigsuspend` → `sig_speed_sigsuspend.rs` — round-trip signal latency benchmark
+- [x] `siginterrupt` → `siginterrupt.rs` — `SA_RESTART` vs interrupted system calls
+- [x] `sigmask_longjmp` → `sigmask_longjmp.rs` — `sigsetjmp`/`siglongjmp` mask restoration
+- [x] `ignore_pending_sig` → `ignore_pending_sig.rs` — effect of ignoring a pending signal
+- [x] `nonreentrant` → `nonreentrant.rs` — reentrancy hazard in signal handlers
+- [x] `demo_SIGFPE` → `demo_SIGFPE.rs` — `SIGFPE` from integer divide-by-zero (use `unsafe`)
+- [x] `sig_speed_sigsuspend` → `sig_speed_sigsuspend.rs` — round-trip signal latency benchmark
 
 ---
 
@@ -713,10 +713,10 @@ Crate: `rustix::process`
 ### `daemons/` — Daemon processes
 Crate: `rustix::process`, `rustix::fs`, `rustix::io`
 
-- [ ] `become_daemon` → `become_daemon.rs` — double-fork, setsid, close fds, redirect stdio
-- [ ] `test_become_daemon` → `test_become_daemon.rs` — test harness for the above
-- [ ] `daemon_SIGHUP` → `daemon_SIGHUP.rs` — daemon that re-reads config on `SIGHUP` `[C]`
-- [ ] `t_syslog` → `t_syslog.rs` — `openlog`/`syslog`/`closelog` via `syslog` crate
+- [x] `become_daemon` → `become_daemon.rs` — double-fork, setsid, close fds, redirect stdio
+- [x] `test_become_daemon` → `test_become_daemon.rs` — test harness for the above
+- [x] `daemon_SIGHUP` → `daemon_SIGHUP.rs` — daemon that re-reads config on `SIGHUP` `[C]`
+- [x] `t_syslog` → `t_syslog.rs` — `openlog`/`syslog`/`closelog` via `libc`
 
 ---
 

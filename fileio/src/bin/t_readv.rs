@@ -1,4 +1,17 @@
-/// TLPI §5.7 — Scatter/gather I/O with readv(2)/writev(2).
+//! TLPI §5.7 — Scatter/gather I/O with `readv(2)` / `writev(2)`.
+//!
+//! `writev(2)` gathers data from multiple non-contiguous userspace buffers and writes
+//! them to a file descriptor in a single syscall. `readv(2)` does the reverse —
+//! scattering one kernel read into multiple buffers. The kernel performs the gather/
+//! scatter in one atomic operation: either all or none of the data is transferred
+//! (on a regular file), and intermediate writes from other processes cannot interleave.
+//!
+//! This avoids the alternative of `malloc`-ing a single contiguous buffer just to
+//! concatenate data that is already in separate struct fields or arrays — a common
+//! pattern in network protocol implementations.
+//!
+//! Key syscalls: `writev(2)`, `readv(2)`, `open(2)`.
+//! Usage: `t_readv file`
 use std::os::fd::AsFd as _;
 
 use anyhow::{Context, Result};
@@ -9,7 +22,8 @@ fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     anyhow::ensure!(args.len() == 2, "Usage: {} file", args[0]);
 
-    // Build content with writev: two separate buffers written atomically.
+    // `writev` gathers two separate byte slices and writes them as one contiguous
+    // sequence in the file — no temporary allocation needed to concatenate them.
     {
         let fd = open(
             &args[1],
@@ -22,7 +36,8 @@ fn run() -> Result<()> {
         println!("writev wrote {n} bytes");
     }
 
-    // Read back with readv: scatter into three buffers.
+    // `readv` reads in one syscall and scatters the result across three separate
+    // buffers, filling each in order before moving to the next.
     let fd = open(&args[1], OFlags::RDONLY, Mode::empty()).context("open for read")?;
     let mut buf1 = [0u8; 4];
     let mut buf2 = [0u8; 6];

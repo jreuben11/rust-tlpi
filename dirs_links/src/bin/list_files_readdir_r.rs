@@ -1,8 +1,13 @@
 //! TLPI §18.9 — thread-safe directory reading (`readdir_r` analogue).
 //!
-//! Spawns one thread per directory argument, each with its own `read_dir` handle
-//! (independent handles are inherently thread-safe). Results are collected and printed
-//! after all threads join.
+//! The POSIX `readdir(3)` function is not thread-safe because it stores its result in
+//! a static buffer shared by all callers of the same `DIR*`. The C solution is
+//! `readdir_r(3)` (deprecated in POSIX 2008) which writes into caller-supplied storage.
+//! In Rust, the idiomatic equivalent is simply opening a separate `std::fs::read_dir`
+//! handle per thread: each handle has its own kernel file description and internal
+//! buffer, so concurrent access to the same directory path is naturally safe. This
+//! program demonstrates that pattern by spawning one thread per directory argument,
+//! collecting names, sorting them, and printing results after all threads join.
 //!
 //! Usage: `list_files_readdir_r [dir...]`
 use std::path::PathBuf;
@@ -12,10 +17,15 @@ use anyhow::{Context, Result};
 
 fn list_dir(path: &PathBuf) -> Result<Vec<String>> {
     let mut names = Vec::new();
+    // read_dir opens a new DIR* (getdents64 fd) per call, giving each thread its own
+    // independent kernel directory position — no sharing, no synchronisation needed.
     for entry in std::fs::read_dir(path).with_context(|| format!("read_dir {}", path.display()))? {
         let entry = entry.with_context(|| format!("readdir {}", path.display()))?;
+        // file_name() returns an OsString; into_owned() copies it so we can move it
+        // out of the DirEntry which borrows from the read_dir iterator.
         names.push(entry.file_name().to_string_lossy().into_owned());
     }
+    // Sort for deterministic output; kernel returns entries in hash/creation order.
     names.sort();
     Ok(names)
 }

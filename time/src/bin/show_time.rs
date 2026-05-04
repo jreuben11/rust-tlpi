@@ -1,6 +1,18 @@
-/// TLPI §10.2 — `strftime(3)` formatted time output.
-///
-/// Usage: `show_time` [format]   (default: `%Y-%m-%d %H:%M:%S %Z`)
+//! TLPI §10.2 — `strftime(3)`: format a timestamp as a human-readable string.
+//!
+//! `strftime(3)` formats a `struct tm` (broken-down time) into a string using
+//! a `printf`-style format string.  Common format specifiers:
+//! - `%Y` 4-digit year, `%m` month 01-12, `%d` day 01-31.
+//! - `%H` hour 00-23, `%M` minute 00-59, `%S` second 00-60.
+//! - `%Z` timezone abbreviation (e.g. "UTC", "EST"), `%z` offset (+0000).
+//! - `%A` full weekday name, `%B` full month name.
+//!
+//! The function writes at most `size-1` characters to the buffer and NUL-terminates.
+//! It returns the number of characters written (not counting the NUL).
+//!
+//! Key functions: `clock_gettime(2)`, `localtime_r(3)`, `strftime(3)`.
+//!
+//! Usage: `show_time` [format]   (default: `%Y-%m-%d %H:%M:%S %Z`)
 use anyhow::Result;
 use rustix::time::{ClockId, clock_gettime};
 

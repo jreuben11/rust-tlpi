@@ -1,11 +1,22 @@
-/// TLPI §6.3 — Print addresses of BSS/data/text/stack/heap segments.
-///
-/// In Rust, the equivalents of C segment symbols are approximated via
-/// references to static/global variables, the stack, and Box (heap).
+//! TLPI §6.3 — Print virtual addresses of process memory segments.
+//!
+//! A Linux process's virtual address space is divided into regions (segments):
+//! text (executable code), initialized data, BSS (zero-initialized globals),
+//! heap (dynamic allocations), and stack (local variables). In C, linker
+//! symbols like `etext`, `edata`, and `end` mark segment boundaries. Rust
+//! approximates this by taking addresses of statics (data/BSS), a function
+//! pointer (text), a local variable (stack), and a `Box` allocation (heap).
+//! Compare the addresses printed here against `/proc/self/maps` to see the
+//! kernel's view of the same segments.
+//!
+//! Key concept: virtual address space layout, `/proc/self/maps`.
 use std::ptr::addr_of;
 
-static GLOBAL_INIT: i32 = 42; // initialised data segment
-static GLOBAL_UNINIT: i32 = 0; // BSS (zero-initialised)
+// Non-zero initializer → placed in the `.data` section (initialized data segment).
+static GLOBAL_INIT: i32 = 42;
+// Zero initializer → placed in `.bss` (Block Started by Symbol), which the
+// kernel zero-fills at load time and does not occupy space in the ELF file.
+static GLOBAL_UNINIT: i32 = 0;
 
 fn main() {
     let stack_var: i32 = 0;

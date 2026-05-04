@@ -1,7 +1,13 @@
 //! TLPI §63.5 — epoll event loop monitoring file descriptors for input.
 //!
-//! Opens each file on the command line, adds it to an epoll interest list,
-//! and loops calling `epoll_wait` until all files have been closed (HUP/ERR).
+//! `epoll` is the Linux-specific scalable I/O event notification mechanism, designed
+//! to replace `select(2)` and `poll(2)` for programs that monitor large numbers of fds.
+//! Unlike `poll`, the interest list is maintained in the kernel so `epoll_wait` only
+//! returns the ready fds rather than scanning the entire set. This program demonstrates
+//! the three fundamental epoll syscalls: `epoll_create1` (create an epoll instance),
+//! `epoll_ctl` (add/modify/delete from the interest list), and `epoll_wait` (block
+//! until at least one fd is ready). The fd number is stored in the `u64` user-data
+//! field of each event so the ready fd can be identified without a reverse lookup.
 //!
 //! Usage: `epoll_input file...`
 use std::collections::HashMap;
@@ -13,6 +19,7 @@ use anyhow::{Context, Result, bail};
 use nix::sys::epoll::{Epoll, EpollCreateFlags, EpollEvent, EpollFlags, EpollTimeout};
 
 const MAX_BUF: usize = 1000;
+// Maximum events to retrieve per epoll_wait call; controls batch size.
 const MAX_EVENTS: usize = 5;
 
 fn main() -> Result<()> {
@@ -21,6 +28,8 @@ fn main() -> Result<()> {
         bail!("Usage: {} file...", args[0]);
     }
 
+    // epoll_create1(0): creates the epoll fd. EPOLL_CLOEXEC can be passed here
+    // to set O_CLOEXEC atomically; using EpollCreateFlags::empty() for simplicity.
     let ep = Epoll::new(EpollCreateFlags::empty()).context("epoll_create1")?;
 
     // Map from raw fd → (File handle, path string) for later reads.
@@ -30,6 +39,9 @@ fn main() -> Result<()> {
         let file = File::open(path).with_context(|| format!("open {path}"))?;
         let fd = file.as_raw_fd();
         println!("Opened \"{path}\" on fd {fd}");
+        // epoll_ctl(EPOLL_CTL_ADD): registers the fd in the interest list.
+        // We store the fd as the user-data field so epoll_wait can tell us which
+        // fd fired without an extra hash lookup.
         ep.add(
             &file,
             EpollEvent::new(EpollFlags::EPOLLIN, u64::from(fd.unsigned_abs())),
@@ -40,10 +52,13 @@ fn main() -> Result<()> {
 
     let mut num_open = open_fds.len();
     // nix 0.29 Epoll::wait takes &mut [EpollEvent] and uses events.len() as maxevents.
+    // Must be a pre-sized array (not an empty Vec) to avoid EINVAL (maxevents=0).
     let mut events = [EpollEvent::empty(); MAX_EVENTS];
 
     while num_open > 0 {
         println!("About to epoll_wait()");
+        // EpollTimeout::NONE blocks indefinitely; the kernel wakes us exactly when
+        // at least one fd in the interest list becomes ready.
         let n = ep
             .wait(&mut events, EpollTimeout::NONE)
             .context("epoll_wait")?;
@@ -65,7 +80,10 @@ fn main() -> Result<()> {
                 if let Some((file, _)) = open_fds.get_mut(&fd) {
                     let n = file.read(&mut buf).context("read")?;
                     if n == 0 {
-                        // EOF — regular files don't send EPOLLHUP, so treat read(0) as close.
+                        // Regular files report EOF via read()==0 rather than EPOLLHUP because
+                        // EPOLLHUP is only set on socket/pipe close, not file EOF. The fd is
+                        // removed from epoll automatically once it is closed (EPOLL_CTL_DEL
+                        // not needed because closing the fd removes it from all epoll sets).
                         println!("    closing fd {fd}");
                         open_fds.remove(&fd);
                         num_open -= 1;
@@ -74,6 +92,9 @@ fn main() -> Result<()> {
                     }
                 }
             } else if flags.intersects(EpollFlags::EPOLLHUP | EpollFlags::EPOLLERR) {
+                // EPOLLHUP: the peer closed its end (pipe/socket); no more data will arrive.
+                // EPOLLERR: an error condition, e.g., the write end of a pipe was closed with
+                // unread data. Both mean the fd should be removed from monitoring.
                 println!("    closing fd {fd}");
                 open_fds.remove(&fd);
                 num_open -= 1;

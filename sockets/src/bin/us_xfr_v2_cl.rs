@@ -1,7 +1,14 @@
 //! Sockets — Unix stream client for v2 server (`us_xfr_v2_cl`, TLPI §57.5).
 //!
-//! Connects to the v2 server, sends its credentials as the first message, then
-//! forwards lines from stdin.
+//! Extends `us_xfr_cl` by sending `SCM_CREDENTIALS` as the first message after
+//! connecting, letting the server verify the client's identity before processing
+//! data.  This pattern is used by D-Bus and other IPC frameworks to authenticate
+//! clients without a separate authentication protocol.
+//!
+//! The credential message is sent via `sendmsg` with a `SCM_CREDENTIALS`
+//! control message; subsequent data is sent with the simpler `writen` helper.
+//!
+//! Key syscalls: `connect(2)`, `sendmsg(2)` (with credentials), `write(2)`.
 //!
 //! Usage: `us_xfr_v2_cl`
 use std::io::{BufRead as _, IoSlice};

@@ -1,7 +1,16 @@
 //! Sockets — buffered line reader demo (`read_line_buf`, TLPI §61.x).
 //!
-//! Creates a socket pair, writes lines to one end, reads them back
-//! with `std::io::BufReader` — demonstrating buffered I/O over sockets.
+//! Demonstrates that sockets are file descriptors and can be wrapped in
+//! `std::io::BufReader` for efficient line-at-a-time reading.  Without
+//! buffering, reading a line one byte at a time would require 1 `read(2)`
+//! syscall per character — very inefficient.  `BufReader` amortises this by
+//! reading chunks and buffering internally.
+//!
+//! `socketpair(2)` creates two connected anonymous sockets — often used for
+//! parent-child IPC after `fork(2)` (each side closes one end).  Here we use
+//! it without forking to demonstrate the buffered-read concept in-process.
+//!
+//! Key syscalls: `socketpair(2)`, `write(2)`, `read(2)`.
 //!
 //! Usage: `read_line_buf`
 use std::io::BufRead as _;
@@ -22,6 +31,7 @@ fn main() -> Result<()> {
     for line in lines {
         sockets::writen(w_fd.as_fd(), line.as_bytes())?;
     }
+    // Closing the write end sends EOF to the read end so BufReader stops.
     drop(w_fd);
 
     // SAFETY: r_fd.into_raw_fd() consumes the OwnedFd, transferring ownership

@@ -1,7 +1,15 @@
 //! Sockets — UDP echo client (`id_echo_cl`, TLPI §61.1).
 //!
-//! Sends a message to the UDP echo server and prints the echoed response.
-//! Uses `inet_connect` for UDP so that `send`/`recv` target the server.
+//! Demonstrates `AF_INET` datagram (UDP) client connecting to an echo server.
+//! UDP is connectionless at the kernel level, but `connect(2)` on a DGRAM
+//! socket sets the default peer address so that `send`/`recv` work without
+//! specifying an address each time.  This also filters incoming datagrams so
+//! that only those from the connected peer are received.
+//!
+//! Note: UDP provides no delivery guarantees — datagrams may be reordered,
+//! duplicated, or dropped.  For this simple test with loopback that is fine.
+//!
+//! Key syscalls: `socket(2)`, `connect(2)`, `send(2)`, `read(2)`.
 //!
 //! Usage: `id_echo_cl host port message...`
 use std::os::fd::AsFd as _;

@@ -1,7 +1,13 @@
-//! `io_uring` supplement — zero-copy read via `IORING_OP_READ_FIXED`.
+//! `io_uring` supplement — zero-copy read via `IORING_OP_READ_FIXED` (Linux 5.1+).
 //!
-//! Registers a buffer with `IORING_REGISTER_BUFFERS`, then reads a file using
-//! `ReadFixed` (`buf_index=0`) to avoid per-I/O buffer mapping overhead.
+//! Normally, for each I/O the kernel must pin and unpin the user-space buffer pages
+//! in order to prevent them from being swapped out during the operation. With fixed
+//! (registered) buffers, `IORING_REGISTER_BUFFERS` pins the pages once at registration
+//! time, so subsequent `ReadFixed`/`WriteFixed` ops skip the per-I/O pin/unpin cycle.
+//! This reduces latency and CPU overhead in high-throughput I/O loops.
+//!
+//! The buffer is identified in the SQE by its `buf_index` (slot in the registered table),
+//! not by a pointer — the kernel already has its physical mapping.
 //!
 //! Usage: `fixed_buffers <file>`
 use std::fs::File;
@@ -24,7 +30,8 @@ fn main() -> Result<()> {
     let mut buf = vec![0u8; BUF_SIZE];
     let len = u32::try_from(BUF_SIZE).context("BUF_SIZE")?;
 
-    // Register the buffer so the kernel pre-maps it (avoids per-I/O pin/unpin).
+    // `iovec` is the POSIX scatter-gather structure; `register_buffers` expects a slice of them.
+    // Each iov represents one contiguous buffer region to pre-pin with the kernel.
     let iov = libc::iovec {
         iov_base: buf.as_mut_ptr().cast(),
         iov_len: BUF_SIZE,
@@ -32,6 +39,9 @@ fn main() -> Result<()> {
     // SAFETY: iov points to a valid, aligned buffer live for the ring's lifetime.
     unsafe { ring.submitter().register_buffers(&[iov]) }.context("register_buffers")?;
 
+    // ReadFixed references the pre-registered buffer by its slot index (0), not by pointer.
+    // The pointer argument must still match the registered base address — the kernel uses it
+    // to compute the offset within the pinned region.
     let read_e = opcode::ReadFixed::new(
         types::Fd(file.as_raw_fd()),
         buf.as_mut_ptr(),
@@ -56,6 +66,8 @@ fn main() -> Result<()> {
     print!("{}", String::from_utf8_lossy(&buf[..n]));
     eprintln!("Read {n} bytes via IORING_OP_READ_FIXED (fixed buffer)");
 
+    // Explicit unregister unpins the pages and releases the kernel mapping table entry.
+    // Without this, pages stay pinned until the ring is torn down (ring fd close).
     ring.submitter()
         .unregister_buffers()
         .context("unregister_buffers")?;

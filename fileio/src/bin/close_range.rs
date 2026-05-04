@@ -1,8 +1,18 @@
-/// TLPI §5.11 — `close_range(2)` (Linux 5.9+).
-///
-/// Closes all open file descriptors from first to last (inclusive).
-/// A common use case is closing all fds after `fork()` before `exec()`.
-/// rustix 1.x does not expose `close_range`; we fall back to libc.
+//! TLPI §5.11 — `close_range(2)` (Linux 5.9+): bulk fd closure.
+//!
+//! Before `close_range`, the common pattern for closing all inherited file
+//! descriptors before `exec(2)` was to iterate from 3 to `sysconf(OPEN_MAX)` calling
+//! `close(2)` on each — extremely slow if `OPEN_MAX` is large (e.g. 1048576).
+//!
+//! `close_range(first, last, flags)` closes all open fds in [first, last] in a
+//! single syscall. With `CLOSE_RANGE_CLOEXEC` it instead sets the close-on-exec flag
+//! on each fd rather than closing immediately, which is useful just before `exec`.
+//!
+//! Note: `rustix` 1.x does not yet expose `close_range`; we invoke the syscall
+//! directly via `libc::syscall` as an escape hatch.
+//!
+//! Key syscalls: `close_range(2)`.
+//! Usage: `close_range first-fd last-fd`
 use anyhow::{Context, Result};
 
 fn run() -> Result<()> {
@@ -17,7 +27,10 @@ fn run() -> Result<()> {
         .context("last-fd must be an unsigned integer")?;
     anyhow::ensure!(first <= last, "need first <= last");
 
-    // SAFETY: first and last are valid fd range; flags=0 is the non-CLOEXEC variant.
+    // SAFETY: `SYS_close_range` takes (u32, u32, u32); the arguments are validated
+    // above and flags=0 selects the plain-close variant (no `CLOSE_RANGE_CLOEXEC`).
+    // The syscall closes every open fd in [first, last]; fds that are already closed
+    // are silently ignored — unlike `close(2)`, which returns `EBADF`.
     let rc = unsafe { libc::syscall(libc::SYS_close_range, first, last, 0u32) };
     anyhow::ensure!(
         rc == 0,

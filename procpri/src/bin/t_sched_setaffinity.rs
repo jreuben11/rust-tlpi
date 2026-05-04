@@ -1,9 +1,18 @@
-//! TLPI §35 supplementary — set CPU affinity mask for a process.
+//! TLPI §35 supplementary — Set CPU affinity mask for a process.
+//!
+//! `sched_setaffinity(2)` takes a `cpu_set_t` bitmask; the thread will only be
+//! scheduled on CPUs whose bit is set. The change takes effect at the next
+//! scheduler tick; if the thread is currently running on a CPU that is no
+//! longer in the new mask, it is migrated immediately. Setting affinity requires
+//! `CAP_SYS_NICE` when targeting another process; a thread can always restrict
+//! its own affinity. Bit N in `mask` corresponds to logical CPU N as enumerated
+//! by `/sys/devices/system/cpu/`.
+//!
+//! Key syscall: `sched_setaffinity(2)`.
 //!
 //! Usage: `t_sched_setaffinity pid mask`
-//!
-//! `mask` is an integer bitmask: bit N set means allow CPU N.
-//! Example: `t_sched_setaffinity <pid> 0xe` allows CPUs 1,2,3 on a 4-CPU system.
+//! `mask` is a hex bitmask: bit N set means allow CPU N.
+//! Example: `t_sched_setaffinity <pid> 0xe` allows CPUs 1,2,3.
 use nix::sched::{CpuSet, sched_setaffinity};
 use nix::unistd::Pid;
 

@@ -1,9 +1,17 @@
-//! TLPI §35.2 — set scheduling policy and priority for given PIDs.
+//! TLPI §35.2 — Set scheduling policy and priority for one or more processes.
+//!
+//! Linux supports several scheduling policies selectable per-thread via
+//! `sched_setscheduler(2)`. `SCHED_OTHER` (default) is the CFS fair-scheduler.
+//! `SCHED_FIFO` and `SCHED_RR` are real-time policies: they preempt `SCHED_OTHER`
+//! threads unconditionally. `SCHED_RR` adds time-slicing between equal-priority
+//! RT threads. `SCHED_BATCH` and `SCHED_IDLE` are low-priority batch policies.
+//! Changing to a real-time policy requires `CAP_SYS_NICE` or `RLIMIT_RTPRIO > 0`.
+//!
+//! Key syscall: `sched_setscheduler(2)`.
 //!
 //! Usage: `sched_set policy priority [pid...]`
-//!
-//! Policy: `r`=`SCHED_RR`, `f`=`SCHED_FIFO`, `b`=`SCHED_BATCH`, `i`=`SCHED_IDLE`, `o`=`SCHED_OTHER`.
-//! PID 0 means the calling process.
+//! Policy: `r`=`SCHED_RR`, `f`=`SCHED_FIFO`, `b`=`SCHED_BATCH`, `i`=`SCHED_IDLE`,
+//!         `o`=`SCHED_OTHER`. PID 0 means the calling process.
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -35,6 +43,9 @@ fn main() {
     };
 
     for pid in pids {
+        // `sched_setscheduler(2)` atomically sets both the policy and the
+        // priority; priority must be 0 for `SCHED_OTHER`/`BATCH`/`IDLE` and
+        // 1-99 for `SCHED_FIFO`/`RR`.
         // SAFETY: sp is fully initialised; sched_setscheduler is safe to call.
         let rc = unsafe { libc::sched_setscheduler(pid, pol, &raw const sp) };
         if rc == -1 {

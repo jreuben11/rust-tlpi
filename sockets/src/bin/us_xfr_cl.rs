@@ -1,7 +1,14 @@
 //! Sockets — Unix-domain stream client (`us_xfr_cl`, TLPI §57.3).
 //!
-//! Connects to the server socket at `/tmp/us_xfr` and sends all lines read
-//! from stdin.  Mirrors `us_xfr_cl.c`.
+//! Connects to the Unix-domain stream server and pipes stdin to it.  This is
+//! the simplest Unix-domain client: no bind (the kernel auto-assigns an
+//! unnamed address), just connect and write.
+//!
+//! Unix-domain `SOCK_STREAM` sockets behave like TCP but within a single host:
+//! reliable, ordered, full-duplex byte stream.  The path-based addressing
+//! replaces the IP:port tuple — the server's path acts as its "port number".
+//!
+//! Key syscalls: `connect(2)`, `write(2)`.
 //!
 //! Usage: `us_xfr_cl`
 use std::io::{BufRead as _, Write as _};

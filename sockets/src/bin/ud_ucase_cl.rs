@@ -1,7 +1,15 @@
 //! Sockets — Unix datagram uppercase client (`ud_ucase_cl`, TLPI §57.4).
 //!
-//! Binds its own datagram socket at a unique path, sends a message to the
-//! server at `/tmp/ud_ucase`, and prints the uppercased response.
+//! Demonstrates Unix-domain datagram (`SOCK_DGRAM`) communication, the Unix
+//! socket equivalent of UDP.  Key differences from stream sockets:
+//! - No connection: each `sendto` specifies the destination path.
+//! - For the *server to reply*, the client must also bind to a path so the
+//!   server knows where to send the response — unlike connected TCP.
+//!
+//! The client creates a unique socket file at `/tmp/ud_ucase_cl_<pid>` for
+//! the reply address, then removes it on exit to avoid stale files.
+//!
+//! Key syscalls: `bind(2)`, `sendto(2)`, `recvfrom(2)`.
 //!
 //! Usage: `ud_ucase_cl message`
 use std::os::fd::AsFd as _;
@@ -21,11 +29,13 @@ fn main() -> Result<()> {
 
     let pid = std::process::id();
     let cl_path = format!("/tmp/ud_ucase_cl_{pid}");
+    // Remove any stale socket from a previous run (bind fails if path exists).
     let _ = std::fs::remove_file(&cl_path);
 
     let cl_fd =
         rustix::net::socket(AddressFamily::UNIX, SocketType::DGRAM, None).context("socket")?;
     let cl_addr = SocketAddrUnix::new(cl_path.as_str()).context("client addr")?;
+    // Client must bind to a filesystem path so the server can send a reply back.
     rustix::net::bind(cl_fd.as_fd(), &cl_addr).context("bind")?;
 
     let sv_addr = SocketAddrUnix::new(SV_PATH).context("server addr")?;

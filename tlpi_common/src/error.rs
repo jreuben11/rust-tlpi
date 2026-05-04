@@ -1,3 +1,15 @@
+//! TLPI error-reporting helpers — equivalents of TLPI's `error_functions.c`.
+//!
+//! TLPI's C examples use a set of helper functions (`usageErr`, `cmdLineErr`,
+//! `fatal`, `errMsg`, `errExit`) to print error messages and exit.  These Rust
+//! equivalents use `impl fmt::Display` so they work with both `&str` and
+//! `anyhow::Error` / `std::error::Error` chains.
+//!
+//! All functions flush stdout before writing to stderr to prevent interleaved
+//! output when both streams are redirected to the same file.
+//!
+//! These are `#[cold]` because they only execute on error paths; the attribute
+//! hints to LLVM that the caller's "not an error" branch is the hot path.
 use std::fmt;
 use std::io::Write as _;
 

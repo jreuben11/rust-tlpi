@@ -1,7 +1,15 @@
 //! Sockets — TCP sequence-number server (`is_seqnum_sv`, TLPI §60.1).
 //!
-//! Each client sends a requested count; the server responds with the next
-//! sequence number and advances by that count.  Mirrors `is_seqnum_sv.c`.
+//! An iterative TCP server that allocates globally-monotonic sequence numbers.
+//! Each client sends a count N, and receives the value of a shared counter
+//! before it is advanced by N — demonstrating a simple stateful TCP protocol.
+//!
+//! The `AtomicU64` counter uses `Ordering::Relaxed` because only one thread
+//! accesses it (iterative server) and there is no ordering dependency with
+//! other memory operations.  For a concurrent server `Ordering::SeqCst` or
+//! a Mutex would be needed to prevent races.
+//!
+//! Key syscalls: `accept(2)`, `read(2)`, `write(2)`.
 //!
 //! Usage: `is_seqnum_sv <port>`
 use std::os::fd::AsFd as _;

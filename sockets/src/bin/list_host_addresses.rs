@@ -1,7 +1,15 @@
-//! Sockets — enumerate all IPv4 and IPv6 addresses for a hostname.
+//! Sockets — enumerate all IPv4 and IPv6 addresses for a hostname (TLPI §59.8).
 //!
-//! Calls `getaddrinfo(3)` with `AF_UNSPEC` and prints every A and AAAA record
-//! returned, mirroring TLPI `list_host_addresses.c`.
+//! `getaddrinfo(3)` is the modern, thread-safe, protocol-independent replacement
+//! for the deprecated `gethostbyname(3)`.  With `AI_UNSPEC` it returns both A
+//! (IPv4) and AAAA (IPv6) records in RFC 6724 preference order (IPv6 first on
+//! dual-stack hosts).
+//!
+//! This binary iterates the linked list of `addrinfo` results and prints the
+//! human-readable address for each entry, showing that a hostname may resolve
+//! to multiple addresses (DNS round-robin, multi-homed hosts, etc.).
+//!
+//! Key function: `getaddrinfo(3)` / `freeaddrinfo(3)`.
 //!
 //! Usage: `list_host_addresses hostname`
 use std::ffi::CString;

@@ -1,9 +1,16 @@
-//! TLPI §13 — mixing buffered (`BufReader`) and unbuffered (`rustix`) reads on the same fd.
+//! TLPI §13 — Hazard of mixing buffered and unbuffered I/O on the same file descriptor.
 //!
-//! Opens a file with both a `BufReader` and a raw fd handle, then shows that `BufReader`
-//! reads ahead, so a raw `rustix::io::read` call sees data at an offset past the internal
-//! buffer rather than at the logical read position.
+//! `BufReader` wraps a file descriptor and reads data from the kernel in large chunks
+//! (the internal buffer capacity), advancing the underlying fd offset by the whole chunk
+//! even when the caller only consumes a few bytes. If you then make a raw `read(2)` call
+//! on the same fd (via `rustix`), you skip over the data that `BufReader` has already
+//! read into its buffer — those bytes are effectively lost to the raw reader.
 //!
+//! This is why the C standard warns against mixing `fread`/`fwrite` with `read`/`write`
+//! on the same file description. The same hazard exists in Rust when using `BufReader`
+//! alongside direct `rustix` or `libc` I/O on the same underlying fd.
+//!
+//! Key syscalls: `read(2)`, `lseek(2)` (used to observe the fd offset).
 //! Usage: `mix23io <file>`
 use std::io::{BufReader, Read as _};
 use std::os::fd::AsFd as _;
@@ -15,6 +22,8 @@ fn run() -> Result<()> {
     anyhow::ensure!(args.len() == 2, "Usage: {} file", args[0]);
 
     let file = std::fs::File::open(&args[1]).with_context(|| format!("open {}", args[1]))?;
+    // Capacity of 20: on the first `read_exact`, `BufReader` issues a single `read(2)`
+    // for up to 20 bytes and stores them internally, even though we asked for only 6.
     let mut reader = BufReader::with_capacity(20, file);
 
     let mut chunk = [0u8; 6];
@@ -24,13 +33,15 @@ fn run() -> Result<()> {
         String::from_utf8_lossy(&chunk)
     );
 
-    // BufReader may have consumed far more than 6 bytes from the fd.
+    // `lseek(SEEK_CUR, 0)` tells us the kernel's current file offset — which is at
+    // the end of BufReader's 20-byte fill, not at byte 6 where our logical cursor is.
     let fd_pos =
         rustix::fs::seek(reader.get_ref().as_fd(), rustix::fs::SeekFrom::Current(0))
             .context("lseek")?;
     println!("Underlying fd offset after BufReader read: {fd_pos}");
 
-    // Raw read skips to wherever the kernel fd position is — past BufReader's buffer.
+    // A raw `read(2)` starts from the kernel fd offset (e.g. byte 20), completely
+    // bypassing the 14 bytes that BufReader already buffered — those bytes are skipped.
     let mut raw = [0u8; 6];
     let n = rustix::io::read(reader.get_ref().as_fd(), &mut raw).context("raw read")?;
     println!(
@@ -38,7 +49,8 @@ fn run() -> Result<()> {
         String::from_utf8_lossy(&raw[..n])
     );
 
-    // BufReader still serves from its internal buffer — overlap with raw read above.
+    // BufReader's internal buffer still holds bytes 6–19; this second read serves
+    // from that stale buffer without touching the kernel — demonstrating the overlap.
     let mut buf2 = [0u8; 6];
     let n2 = reader.read(&mut buf2).context("BufReader second read")?;
     println!(

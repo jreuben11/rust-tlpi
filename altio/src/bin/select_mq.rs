@@ -1,8 +1,12 @@
 //! TLPI §63 exercise — `select(2)` on `SysV` message queues via child/pipe bridge.
 //!
-//! Forks one child per `SysV` message queue ID (passed on command line).
-//! Each child blocks on `msgrcv`, forwarding messages through a pipe.
-//! The parent uses `select` on stdin + the pipe to handle both inputs.
+//! `SysV` message queues (`msgget`/`msgsnd`/`msgrcv`) are not file descriptors, so they
+//! cannot be monitored directly by `select`, `poll`, or `epoll`. The classic workaround
+//! is a per-queue child process that blocks on `msgrcv` and forwards each received
+//! message over a pipe. The parent then uses `select` on the pipe's read end alongside
+//! stdin, allowing it to react to either terminal input or arriving queue messages
+//! without busy-waiting. This pattern generalises to any kernel object that lacks an
+//! fd-based interface (`SysV` semaphores, `SysV` shared memory, etc.).
 //!
 //! Usage: `select_mq msqid...`
 //!
@@ -20,10 +24,12 @@ const MAX_MTEXT: usize = 400;
 
 // Binary layout written to the pipe by each child:
 // [msqid: i32][len: i32][mtype: i64][mtext: up to MAX_MTEXT bytes]
+// Fixed-width header lets the parent read a predictable number of bytes first.
 const HEADER_SIZE: usize = 16; // 4+4+8
 
 #[repr(C)]
 struct MsgBuf {
+    // mtype must be first and must be > 0; the kernel uses it for message selection.
     mtype: libc::c_long,
     mtext: [u8; MAX_MTEXT],
 }
@@ -31,6 +37,8 @@ struct MsgBuf {
 fn child_monitor(msqid: libc::c_int, write_raw: i32) {
     let mut msg: MaybeUninit<MsgBuf> = MaybeUninit::uninit();
     loop {
+        // msgrcv(2) blocks until a message is available in the queue. mtype=0 means
+        // "accept any message type" (FIFO order). The return value is the payload length.
         // SAFETY: msgrcv fills msg in place; MsgBuf has no padding issues.
         let msg_len = unsafe { libc::msgrcv(msqid, msg.as_mut_ptr().cast(), MAX_MTEXT, 0, 0) };
         if msg_len < 0 {
@@ -41,7 +49,8 @@ fn child_monitor(msqid: libc::c_int, write_raw: i32) {
         let msg = unsafe { msg.assume_init_ref() };
         let mlen = msg_len.cast_unsigned();
 
-        // Build packet: [msqid i32][len i32][mtype i64][mtext]
+        // Serialise the message into a length-prefixed packet so the parent can read
+        // the fixed-size header first and then the variable-length body in a second read.
         let mut pkt = vec![0u8; HEADER_SIZE + mlen];
         pkt[0..4].copy_from_slice(&msqid.to_ne_bytes());
         // mlen is at most MAX_MTEXT (400), always within i32 range.
@@ -49,6 +58,8 @@ fn child_monitor(msqid: libc::c_int, write_raw: i32) {
         pkt[8..16].copy_from_slice(&msg.mtype.to_ne_bytes());
         pkt[HEADER_SIZE..HEADER_SIZE + mlen].copy_from_slice(&msg.mtext[..mlen]);
 
+        // A single write of up to PIPE_BUF bytes is atomic; our max packet is
+        // HEADER_SIZE + MAX_MTEXT = 416 bytes < 4096, so no interleaving can occur.
         // SAFETY: write_raw is a valid pipe write end in this child process.
         let bfd = unsafe { BorrowedFd::borrow_raw(write_raw) };
         if rustix::io::write(bfd, &pkt).is_err() {
@@ -69,15 +80,19 @@ fn main() -> Result<()> {
         .map(|s| s.parse::<i32>().context("msqid"))
         .collect::<Result<_>>()?;
 
+    // One shared pipe for all children → parent; all children write, parent reads.
     let (pipe_r, pipe_w) = pipe().context("pipe")?;
+    // Convert to raw so the raw fd number can be passed into child processes after fork.
     let write_raw = pipe_w.into_raw_fd();
     let read_raw = rustix::fd::AsRawFd::as_raw_fd(&pipe_r);
 
     for &msqid in &msqids {
+        // Each child owns one message queue and acts as a blocking bridge to the pipe.
         // SAFETY: single-threaded; no mutexes held across fork.
         match unsafe { fork() }.context("fork")? {
             ForkResult::Child => {
                 child_monitor(msqid, write_raw);
+                // _exit avoids running atexit handlers (e.g. flushing stdio) twice.
                 // SAFETY: _exit avoids atexit handlers.
                 unsafe { libc::_exit(libc::EXIT_FAILURE) };
             }
@@ -85,13 +100,16 @@ fn main() -> Result<()> {
         }
     }
 
-    // Parent's select loop.
+    // Parent's select loop: monitor stdin for user input and the pipe for queue messages.
     let stdin_fd = 0i32;
+    // nfds must be max(fd)+1; select scans bits 0..nfds-1 in each fd_set.
     let nfds = read_raw.max(stdin_fd) + 1;
     let mut buf = [0u8; BUF_SIZE];
     let mut pkt_hdr = [0u8; HEADER_SIZE];
 
     loop {
+        // FdSet must be rebuilt on every iteration because select modifies it in place
+        // to indicate which fds are ready (cleared bits = not ready after the call).
         let mut readfds = FdSet::new();
         // SAFETY: these fds are valid and open in the parent.
         let bstdin = unsafe { BorrowedFd::borrow_raw(stdin_fd) };
@@ -99,11 +117,14 @@ fn main() -> Result<()> {
         readfds.insert(bstdin);
         readfds.insert(bpipe);
 
+        // No timeout: block until stdin or the pipe becomes readable.
         let ready = select(Some(nfds), Some(&mut readfds), None, None, None).context("select")?;
         if ready == 0 {
             continue;
         }
 
+        // Re-borrow after select because the borrow checker requires fresh borrows
+        // after the mutable borrow of readfds was passed to select.
         // SAFETY: same fds as above.
         let bstdin = unsafe { BorrowedFd::borrow_raw(stdin_fd) };
         let bpipe = unsafe { BorrowedFd::borrow_raw(read_raw) };
@@ -118,6 +139,7 @@ fn main() -> Result<()> {
         }
 
         if readfds.contains(bpipe) {
+            // Read the fixed-size header first to learn the variable-length body size.
             rustix::io::read(bpipe, &mut pkt_hdr).context("read pipe header")?;
             let msqid = i32::from_ne_bytes(pkt_hdr[0..4].try_into().unwrap());
             let mlen =

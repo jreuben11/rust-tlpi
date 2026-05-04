@@ -1,4 +1,13 @@
-//! TLPI §36.2 — display all process resource limits via `getrlimit(2)`.
+//! TLPI §36.2 — Display all process resource limits via `getrlimit(2)`.
+//!
+//! Every process has two limits for each resource: the *soft* limit (enforced
+//! by the kernel; the process may not exceed it) and the *hard* limit (the
+//! ceiling for the soft limit; only `CAP_SYS_RESOURCE` can raise it above the
+//! current hard limit). `RLIM_INFINITY` means no limit. Resource limits are
+//! inherited across `fork(2)` and `execve(2)`. Compare these values against
+//! `/proc/self/limits` which shows the same information in text form.
+//!
+//! Key syscall: `getrlimit(2)`.
 //!
 //! Usage: `print_rlimit`
 use rustix::process::{Resource, getrlimit};

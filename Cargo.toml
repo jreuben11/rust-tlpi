@@ -30,6 +30,7 @@ members  = [
     "procpri",
     "procres",
     "progconc",
+    "daemons",
 ]
 resolver = "2"
 

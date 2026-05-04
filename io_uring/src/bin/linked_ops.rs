@@ -1,8 +1,13 @@
-//! `io_uring` supplement — linked SQEs with `IOSQE_IO_LINK`.
+//! `io_uring` supplement — linked SQEs with `IOSQE_IO_LINK` (Linux 5.3+).
 //!
-//! Writes data to a temp file and immediately reads it back as a linked pair:
-//! the Read SQE is only dispatched after the Write SQE completes successfully.
-//! If the Write fails, the Read is cancelled (`CQE result = -ECANCELED`).
+//! The `IOSQE_IO_LINK` flag on an SQE creates a hard dependency chain: the next SQE
+//! in the submission queue is not started until the flagged one completes. If any link
+//! in the chain fails, all subsequent linked SQEs are cancelled with `-ECANCELED`.
+//! This lets you express write-then-read, open-then-read-then-close, or similar
+//! ordered sequences as a single atomic submission without polling between steps.
+//!
+//! Note: linked SQEs must be submitted in the same `submit` call so the kernel sees
+//! the entire chain atomically — submitting them separately breaks the linkage.
 //!
 //! Usage: `linked_ops`
 use std::fs::File;
@@ -27,6 +32,8 @@ fn main() -> Result<()> {
     let read_len = u32::try_from(read_buf.len()).context("read len")?;
 
     // Write SQE — write the payload again (overwriting offset 0).
+    // IO_LINK marks this as the head of a chain; the kernel will not start `read_e`
+    // until this write completes (successfully or with an error).
     let write_e = opcode::Write::new(types::Fd(tmp.as_raw_fd()), payload.as_ptr(), payload_len)
         .offset(0)
         .build()
@@ -34,12 +41,15 @@ fn main() -> Result<()> {
         .flags(squeue::Flags::IO_LINK)
         .user_data(0x10);
 
-    // Read SQE — chained: runs only if Write succeeded.
+    // Read SQE — chained: runs only if Write succeeded. No IO_LINK flag here means
+    // this is the tail of the chain and will run independently after the write finishes.
     let read_e = opcode::Read::new(types::Fd(file.as_raw_fd()), read_buf.as_mut_ptr(), read_len)
         .offset(0)
         .build()
         .user_data(0x11);
 
+    // Both SQEs must be pushed before submit so the kernel sees the chain atomically.
+    // Pushing write first, then read ensures the IO_LINK relationship is preserved.
     // SAFETY: all buffers and fds live until submit_and_wait returns.
     unsafe {
         let mut sq = ring.submission();
@@ -47,6 +57,7 @@ fn main() -> Result<()> {
         sq.push(&read_e).context("sq push read")?;
     }
 
+    // Wait for 2 CQEs: one for the write, one for the read (or cancelled read).
     ring.submit_and_wait(2).context("submit_and_wait")?;
 
     let mut cq = ring.completion();

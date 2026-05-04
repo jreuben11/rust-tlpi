@@ -1,7 +1,16 @@
 //! Sockets — Unix stream server with `SO_PASSCRED` (`us_xfr_v2_sv`, TLPI §57.5).
 //!
-//! Enables `SO_PASSCRED` so the kernel attaches peer credentials to the first
-//! received message.  Prints the credentials then echoes subsequent data lines.
+//! Demonstrates server-side credential checking on a Unix-domain stream socket.
+//! `SO_PASSCRED` is set on each accepted connected socket (not the listener).
+//! When enabled, the kernel attaches kernel-verified `SCM_CREDENTIALS` data to
+//! the first message from the peer, regardless of whether the peer explicitly
+//! sends credentials.
+//!
+//! The server reads and logs the client's PID, UID, and GID before processing
+//! any data — enabling access control decisions without a higher-level auth
+//! protocol.  This is how `sudo` and D-Bus verify caller identity over IPC.
+//!
+//! Key syscalls: `setsockopt(SO_PASSCRED)`, `recvmsg(2)`.
 //!
 //! Usage: `us_xfr_v2_sv`
 use std::io::IoSliceMut;

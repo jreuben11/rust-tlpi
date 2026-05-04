@@ -1,5 +1,16 @@
 //! TLPI §63 supplement — experiment with epoll flags (EPOLLET, EPOLLEXCLUSIVE).
 //!
+//! This program lets you combine different epoll delivery modes across multiple
+//! forked children sharing (or not sharing) a single epoll fd to observe the
+//! "thundering herd" problem and its mitigations:
+//!   - Level-triggered (default): all waiting threads/processes wake on every ready event.
+//!   - `EPOLLET` (edge-triggered): only wakes once per state transition; fewer wakeups
+//!     but requires draining the fd fully or events may be missed.
+//!   - `EPOLLEXCLUSIVE`: added in Linux 4.5; ensures exactly one waiter wakes per event,
+//!     distributing load without starving others.
+//!   - `EPOLLONESHOT`: delivers one event then disarms the fd; must be re-armed with
+//!     `EPOLL_CTL_MOD` to receive further events.
+//!
 //! Usage: `epoll_flags_fork [-eloprsx] <FIFO> <num-children>`
 //!
 //! Options (matching the C original):
@@ -40,8 +51,16 @@ fn main() -> Result<()> {
     while pos < args.len() && args[pos].starts_with('-') {
         for c in args[pos].chars().skip(1) {
             match c {
+                // EPOLLET switches from level-triggered to edge-triggered delivery.
+                // With ET, epoll_wait fires once per rising edge (buffer goes empty→non-empty).
+                // The fd must be read until EAGAIN to avoid missing subsequent events.
                 'e' => events_mask |= EpollFlags::EPOLLET,
+                // EPOLLEXCLUSIVE (Linux 4.5+): when multiple waiters share an epoll fd,
+                // only one is woken per event, preventing thundering-herd wakeups.
                 'x' => events_mask |= EpollFlags::EPOLLEXCLUSIVE,
+                // EPOLLONESHOT: after one event the fd is silently removed from the interest
+                // list; re-arm with EPOLL_CTL_MOD to receive further events. Useful when a
+                // worker thread needs exclusive access to the fd without re-adding it each time.
                 'o' => events_mask |= EpollFlags::EPOLLONESHOT,
                 's' => use_one_epoll = true,
                 'p' => open_in_child = true,
@@ -59,7 +78,8 @@ fn main() -> Result<()> {
     let fifo_path = args[pos].clone();
     let num_children: usize = args[pos + 1].parse().context("num-children")?;
 
-    // Open FIFO in parent unless -p
+    // Open FIFO O_NONBLOCK so the open doesn't block waiting for a writer.
+    // If -p, children open it themselves after fork (each gets a distinct file description).
     let parent_fd = if open_in_child {
         None
     } else {
@@ -73,7 +93,9 @@ fn main() -> Result<()> {
         Some(fd)
     };
 
-    // Create shared epoll FD if -s
+    // With -s, create one epoll fd before forking. All children inherit the same
+    // epoll interest list through the shared file description, demonstrating how
+    // EPOLLEXCLUSIVE or EPOLLET affects which child wakes on a single write.
     let shared_ep = if use_one_epoll {
         println!("Creating single epoll FD and adding FIFO");
         let ep = Epoll::new(EpollCreateFlags::empty()).context("epoll_create")?;
@@ -92,12 +114,16 @@ fn main() -> Result<()> {
     let parent_raw = parent_fd.map(IntoRawFd::into_raw_fd);
 
     for child_num in 0..num_children {
+        // fork() duplicates the process; each child inherits all open fds including
+        // the epoll fd and the FIFO fd (if already opened in the parent).
         // SAFETY: single-threaded before this loop; no mutexes held across fork.
         match unsafe { fork() }.context("fork")? {
             ForkResult::Child => {
                 println!("Child {child_num}: created");
 
                 let child_fd_raw = if open_in_child {
+                    // Each child opens the FIFO independently; they get separate file
+                    // descriptions and separate positions in the FIFO's reader list.
                     let fd = open(
                         &fifo_path,
                         OFlags::RDONLY | OFlags::NONBLOCK,
@@ -111,6 +137,8 @@ fn main() -> Result<()> {
                 };
 
                 let ep = if shared_ep.is_none() {
+                    // Each child creates its own epoll instance and registers the FIFO fd.
+                    // Without EPOLLEXCLUSIVE all children see the same write event.
                     println!("Child {child_num}: creating epoll FD and adding FIFO");
                     let ep = Epoll::new(EpollCreateFlags::empty()).expect("epoll_create child");
                     // SAFETY: child_fd_raw is valid in child.
@@ -123,6 +151,8 @@ fn main() -> Result<()> {
                 };
 
                 let ep_ref = ep.as_ref().or(shared_ep.as_ref()).unwrap();
+                // nix 0.29 Epoll::wait requires a &mut Vec; it must have len > 0 via
+                // resize to avoid passing maxevents=0 (EINVAL). Here we push to grow it.
                 let mut events = Vec::new();
 
                 loop {
@@ -133,6 +163,8 @@ fn main() -> Result<()> {
                     println!("Child {child_num}: epoll_wait() returned {}", events.len());
 
                     if read_data {
+                        // Brief sleep before reading lets multiple children reach epoll_wait
+                        // simultaneously, making the thundering-herd effect observable.
                         std::thread::sleep(Duration::from_millis(50));
                         let mut buf = vec![0u8; 50_000];
                         // SAFETY: child_fd_raw is valid in child.
@@ -154,6 +186,8 @@ fn main() -> Result<()> {
                 }
 
                 println!("Child {child_num}: terminating");
+                // _exit(2) skips atexit handlers and stdio flushing; essential after fork
+                // to avoid double-flushing the parent's buffered output.
                 // SAFETY: _exit avoids atexit handlers in children.
                 unsafe { libc::_exit(libc::EXIT_SUCCESS) };
             }
@@ -161,9 +195,11 @@ fn main() -> Result<()> {
         }
     }
 
+    // Give children time to reach epoll_wait before the parent exits.
     std::thread::sleep(Duration::from_millis(50));
     println!("======================");
 
+    // Reap all children; wait() blocks until each exits.
     for _ in 0..num_children {
         wait().context("wait")?;
     }

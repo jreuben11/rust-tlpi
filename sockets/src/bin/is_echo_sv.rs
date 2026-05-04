@@ -1,7 +1,14 @@
 //! Sockets — iterative TCP echo server (`is_echo_sv`, TLPI §60.2).
 //!
-//! Listens on a TCP port and handles one client at a time: echoes everything
-//! received back to the sender, then waits for the next connection.
+//! Demonstrates the simplest TCP server structure: iterative (single-threaded),
+//! handling one client at a time.  The server blocks in `accept(2)` waiting for
+//! a new connection, then echoes data until the client closes the connection.
+//!
+//! Limitation: while serving one client, all other incoming connections queue
+//! in the kernel's accept backlog (max 5 here) and wait.  For a production
+//! server one would fork or spawn a thread per client — see `is_echo_v2_sv`.
+//!
+//! Key syscalls: `listen(2)`, `accept(2)`, `read(2)`, `write(2)`.
 //!
 //! Usage: `is_echo_sv <port>`
 use std::os::fd::AsFd as _;

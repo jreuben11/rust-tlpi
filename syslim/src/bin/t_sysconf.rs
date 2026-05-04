@@ -1,10 +1,23 @@
-//! TLPI §11.1 — `sysconf(3)` runtime limits.
+//! TLPI §11.1 — `sysconf(3)` runtime system-wide limits and capabilities.
 //!
-//! `_SC_PAGESIZE` and `_SC_CLK_TCK` are replaced with `rustix::param` wrappers;
-//! the remaining constants are fetched via `libc::sysconf`.
+//! `sysconf(3)` returns system-wide configurable limits determined at runtime
+//! (as opposed to compile-time constants).  This is necessary because Linux
+//! kernels can be built with different values, and some limits can change
+//! between system restarts.
+//!
+//! Key constants demonstrated:
+//! - `PAGESIZE`: memory page size in bytes (4096 on x86-64).
+//! - `CLK_TCK`: clock ticks per second (100 on most Linux kernels).
+//! - `ARG_MAX`: maximum size of `exec` argument + environment list.
+//! - `CHILD_MAX`: maximum simultaneous child processes (kernel-enforced).
+//! - `OPEN_MAX`: maximum open file descriptors per process.
+//!
+//! rustix provides type-safe wrappers for the two most common constants;
+//! the remaining ones fall back to `libc::sysconf` with a `_SC_*` constant.
 
 fn sysconf_str(name: &str, var: i32) -> String {
     // SAFETY: var is a valid _SC_* constant from libc.
+    // sysconf returns -1 if the constant is indeterminate (not an error per se).
     let val = unsafe { libc::sysconf(var) };
     if val == -1 {
         format!("{name}: (indeterminate)")
@@ -14,7 +27,8 @@ fn sysconf_str(name: &str, var: i32) -> String {
 }
 
 fn main() {
-    // Two constants have first-class rustix wrappers; use them directly.
+    // rustix::param provides infallible, type-safe wrappers for the two most
+    // frequently needed sysconf values; no unsafe or errno checking needed.
     println!("PAGESIZE: {}", rustix::param::page_size());
     println!("CLK_TCK: {}", rustix::param::clock_ticks_per_second());
 

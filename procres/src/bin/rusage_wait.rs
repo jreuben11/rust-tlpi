@@ -1,10 +1,15 @@
 //! TLPI §36.1 exercise — `RUSAGE_CHILDREN` is only updated after `wait(2)`.
 //!
-//! Usage: `rusage_wait`
+//! The Linux kernel accumulates child resource usage in the parent's task
+//! struct only when the child is reaped by a `wait`-family call. Before
+//! `wait(2)`, `getrusage(RUSAGE_CHILDREN)` returns zeros even if the child has
+//! already exited. This binary makes the distinction observable: it forks a
+//! child that burns `NSECS` seconds of CPU, waits for a signal from the child,
+//! then prints resource usage before and after calling `wait(2)`.
 //!
-//! Forks a child that burns 3 s of CPU, then signals the parent.
-//! Parent prints `RUSAGE_CHILDREN` before and after `wait(2)`, showing that
-//! resource usage is only transferred upon collection.
+//! Key syscalls: `fork(2)`, `wait(2)`, `getrusage(2)`, `kill(2)`, `sigsuspend(2)`.
+//!
+//! Usage: `rusage_wait`
 use nix::sys::resource::{UsageWho, getrusage};
 use nix::sys::signal::{
     SaFlags, SigAction, SigHandler, SigSet, SigmaskHow, Signal, kill, sigaction, sigprocmask,
@@ -38,7 +43,9 @@ fn main() {
     // SAFETY: handler is a valid C-callable function.
     unsafe { sigaction(SIG, &sa) }.expect("sigaction");
 
-    // Block SIG until sigsuspend so the child's signal isn't lost.
+    // Block `SIG` before forking so the child cannot deliver it before the
+    // parent reaches `sigsuspend`; without this block there is a race where
+    // the signal arrives between `fork` and `sigsuspend` and is lost.
     let mut mask = SigSet::empty();
     mask.add(SIG);
     sigprocmask(SigmaskHow::SIG_BLOCK, Some(&mask), None).expect("sigprocmask");
@@ -58,13 +65,19 @@ fn main() {
             unsafe { libc::_exit(libc::EXIT_SUCCESS) };
         }
         ForkResult::Parent { .. } => {
-            // Wait for signal from child.
+            // `sigsuspend` atomically unblocks `SIG` and sleeps; when the child
+            // sends the signal the handler runs and `sigsuspend` returns.
             SigSet::empty().suspend().ok();
 
-            // Give the child a moment to actually exit.
+            // Brief pause to let the child actually call `_exit`; the signal
+            // arrives just before exit so a tiny window remains.
             std::thread::sleep(std::time::Duration::from_secs(2));
 
+            // Before `wait(2)`: `RUSAGE_CHILDREN` is still zeroed because the
+            // kernel has not yet transferred the child's accounting data.
             print_child_rusage("Before wait: ");
+            // After `wait(2)`: the kernel moves the child's cpu/mem counters
+            // into the parent's `RUSAGE_CHILDREN` accumulator atomically.
             wait().expect("wait");
             print_child_rusage("After wait:  ");
         }

@@ -1,7 +1,21 @@
-/// TLPI §10.3 — `strptime(3)`: parse a formatted time string.
-///
-/// Usage: `strtime` time-string format
-///   Example: `strtime "2024-03-15 14:30:00" "%Y-%m-%d %H:%M:%S"`
+//! TLPI §10.3 — `strptime(3)`: parse a formatted time string into `struct tm`.
+//!
+//! `strptime(3)` is the inverse of `strftime(3)`: it parses a string according
+//! to a format pattern and fills a `struct tm` with the result.
+//!
+//! Key properties:
+//! - Returns a pointer to the first character *not* consumed by the parse.
+//!   A non-null return does NOT mean the whole string was consumed — check the
+//!   remaining pointer.  A null return means parsing failed.
+//! - Does NOT set `tm_yday` or `tm_wday` — call `mktime(3)` afterwards to
+//!   normalise and populate those fields.
+//! - The initial `struct tm` content matters: fields not set by the format
+//!   string retain their initial values (zero-init is safe here).
+//!
+//! Key function: `strptime(3)`.
+//!
+//! Usage: `strtime` time-string format
+//!   Example: `strtime "2024-03-15 14:30:00" "%Y-%m-%d %H:%M:%S"`
 use anyhow::{Context, Result};
 
 fn main() -> Result<()> {

@@ -4,6 +4,13 @@
 //! socket, accepts one connection, and sends both the fd and the process's
 //! credentials as ancillary data in a single `sendmsg` call.
 //!
+//! Packing multiple control messages into one `sendmsg` is more efficient than
+//! two separate calls and ensures the receiver sees them atomically in the same
+//! `recvmsg`.  The `SendAncillaryBuffer` built by pushing two entries produces
+//! a correctly formatted `cmsghdr` chain for the kernel.
+//!
+//! Key syscalls: `sendmsg(2)` with `SCM_RIGHTS` + `SCM_CREDENTIALS` cmsg.
+//!
 //! Usage: `scm_multi_send <file>`
 use std::io::IoSlice;
 use std::mem::MaybeUninit;

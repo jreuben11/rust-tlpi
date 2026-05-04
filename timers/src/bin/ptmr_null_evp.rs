@@ -1,9 +1,17 @@
 //! TLPI §23.6 — POSIX timer with `SIGEV_NONE` — poll with `timer_gettime` (`ptmr_null_evp`, TLPI §23.6.3).
 //!
-//! Creates a one-shot 1-second timer with `SIGEV_NONE` (no notification signal).
-//! Polls `timer_gettime` every 100ms to detect expiry.
+//! POSIX per-process timers (`timer_create(2)`) support three notification modes:
+//! - `SIGEV_SIGNAL`: deliver a signal when the timer expires.
+//! - `SIGEV_THREAD`: invoke a thread function (not in nix; emulated here).
+//! - `SIGEV_NONE`: no notification — the application polls with `timer_gettime`.
 //!
-//! Usage: `ptmr_null_evp`
+//! `SIGEV_NONE` is the simplest mode: the kernel tracks the timer but never
+//! interrupts the process.  The application must poll `timer_gettime(2)` to
+//! detect expiry (it returns `None` / `it_value = 0` when the timer has fired).
+//! This avoids signal handler complexity but is only appropriate when polling
+//! overhead is acceptable.
+//!
+//! Key syscalls: `timer_create(2)`, `timer_settime(2)`, `timer_gettime(2)`.
 use std::thread;
 use std::time::Duration;
 

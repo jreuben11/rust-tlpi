@@ -1,7 +1,14 @@
 //! Sockets — send process credentials via `SCM_CREDENTIALS` (`scm_cred_send`, TLPI §61.13).
 //!
-//! Connects to an abstract Unix datagram socket and sends one message with
-//! the process's own credentials as ancillary data.
+//! Companion to `scm_cred_recv`.  Connects to the abstract Unix datagram socket
+//! and sends one message with `SCM_CREDENTIALS` ancillary data carrying this
+//! process's real PID, UID, and GID.
+//!
+//! The kernel validates the credentials before delivery: the sender may only
+//! claim its own real UID/GID (or 0 if privileged).  This prevents impersonation
+//! and makes credential passing a trustworthy identity mechanism between processes.
+//!
+//! Key syscalls: `sendmsg(2)` with `SCM_CREDENTIALS` control message.
 //!
 //! Usage: `scm_cred_send`
 use std::io::IoSlice;

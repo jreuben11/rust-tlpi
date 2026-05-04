@@ -1,7 +1,17 @@
 //! TLPI §23.6 — POSIX timer with `SIGEV_SIGNAL` notification (`ptmr_sigev_signal`, TLPI §23.6.1).
 //!
-//! Creates a `CLOCK_REALTIME` timer that fires every 500ms via `SIGALRM`.
-//! Handler increments a counter; main loop counts 5 expirations then exits.
+//! Demonstrates the most common POSIX timer notification mode: `SIGEV_SIGNAL`.
+//! When the timer expires the kernel delivers a configured signal (`SIGALRM` here).
+//! Unlike `alarm(2)` (which only supports one timer and always uses `SIGALRM`),
+//! `timer_create` supports multiple independent timers per process with
+//! configurable signals and `si_value` data passed to the handler.
+//!
+//! The `si_value` field in `siginfo_t` lets the handler identify which timer
+//! fired when multiple timers share the same signal number.
+//!
+//! `pause(2)` suspends until any signal arrives, avoiding a busy-wait spin.
+//!
+//! Key syscalls: `timer_create(2)`, `timer_settime(2)`, `sigaction(2)`.
 //!
 //! Usage: `ptmr_sigev_signal`
 use std::sync::atomic::{AtomicU32, Ordering};

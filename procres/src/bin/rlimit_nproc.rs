@@ -1,8 +1,16 @@
-//! TLPI §36.3 — experiment with `RLIMIT_NPROC`: fork until the limit is hit.
+//! TLPI §36.3 — Experiment with `RLIMIT_NPROC`: fork until the limit is hit.
 //!
-//! Usage: `rlimit_nproc soft-limit [hard-limit]`
+//! `RLIMIT_NPROC` limits the total number of processes (threads) that the
+//! calling user may own simultaneously. Once the soft limit is reached,
+//! `fork(2)` returns `EAGAIN`. This binary lowers the limit, then forks in a
+//! loop to show exactly how many children fit before the kernel refuses the
+//! next fork. The limit applies per-UID across all processes belonging to
+//! that user, so the actual failure count may be lower than expected if other
+//! processes owned by the same UID are already running.
 //!
-//! `i` as limit value means `RLIM_INFINITY`.
+//! Key syscalls: `setrlimit(2)`, `getrlimit(2)`, `fork(2)`.
+//!
+//! Usage: `rlimit_nproc soft-limit [hard-limit]`  (`i` = `RLIM_INFINITY`)
 use nix::unistd::{ForkResult, fork};
 use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
 
@@ -63,6 +71,8 @@ fn main() {
         // SAFETY: single-threaded at this point; no mutexes held across fork.
         match unsafe { fork() } {
             Err(e) => {
+                // `EAGAIN` from `fork(2)` means `RLIMIT_NPROC` was hit; the
+                // kernel refused to create another process for this UID.
                 eprintln!("fork (child {j}): {e}");
                 break;
             }

@@ -1,6 +1,18 @@
-/// TLPI §15.2 — utimensat(2): nanosecond-precision timestamp modification.
-///
-/// Usage: `t_utimes` file atime-sec atime-nsec mtime-sec mtime-nsec
+//! TLPI §15.2 — `utimensat(2)`: nanosecond-precision file timestamp modification.
+//!
+//! `utimensat(2)` is the most capable timestamp-setting syscall on Linux:
+//!   - Nanosecond precision (vs. microseconds for `utimes`, seconds for `utime`).
+//!   - Can set atime/mtime independently using `UTIME_OMIT` for each field.
+//!   - Can set either or both to "now" without a `gettimeofday` call via `UTIME_NOW`.
+//!   - Works on symlink targets (`AT_SYMLINK_NOFOLLOW` to work on the link itself).
+//!   - Can operate relative to a directory fd via the first argument.
+//!
+//! This program exercises the full interface by accepting explicit nanosecond values
+//! for both atime and mtime, demonstrating that the kernel stores sub-second precision
+//! (verified with `stat --format="%x %y"` or `ls --full-time`).
+//!
+//! Key syscalls: `utimensat(2)`.
+//! Usage: `t_utimes file atime-sec atime-nsec mtime-sec mtime-nsec`
 use anyhow::{Context, Result};
 use rustix::fs::{AtFlags, CWD, Timestamps, utimensat};
 use rustix::time::Timespec;
@@ -22,6 +34,8 @@ fn run() -> Result<()> {
     let times = Timestamps {
         last_access: Timespec {
             tv_sec: parse_int(&args[2], "atime-sec")?,
+            // `tv_nsec` must be in [0, 999_999_999] for a real timestamp, or the
+            // special values `UTIME_NOW`/`UTIME_OMIT` (1e9+1 / 1e9+2 respectively).
             tv_nsec: parse_int(&args[3], "atime-nsec")?,
         },
         last_modification: Timespec {
@@ -30,6 +44,8 @@ fn run() -> Result<()> {
         },
     };
 
+    // `AtFlags::empty()` causes the path to be resolved as a normal symlink follow;
+    // use `AT_SYMLINK_NOFOLLOW` to set timestamps on the symlink inode itself.
     utimensat(CWD, path, &times, AtFlags::empty()).with_context(|| format!("utimensat({path})"))?;
 
     println!("Set timestamps on {path:?}");

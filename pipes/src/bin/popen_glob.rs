@@ -1,6 +1,15 @@
-//! TLPI §44.5 — glob patterns via `std::process::Command` (analogous to `popen(3)`).
+//! TLPI §44.5 — Glob expansion via shell subprocess (analogous to `popen(3)`).
 //!
-//! Reads glob patterns from stdin, runs `ls -d <pattern>` for each, prints results.
+//! `popen(3)` is a convenience wrapper around `pipe(2)` + `fork(2)` + `execve(2)`
+//! that runs a shell command and exposes its output (or input) as a `FILE*`.
+//! Rust's `std::process::Command` is the idiomatic equivalent. Using the shell
+//! (`sh -c`) to run the command is necessary for glob expansion because the
+//! kernel's `execve(2)` does not expand wildcards — only a shell does.
+//! The pattern is validated before use to prevent shell injection.
+//!
+//! Key syscalls: `pipe(2)`, `fork(2)`, `execve(2)` (via `Command`).
+//!
+//! Usage: `popen_glob` (interactive; enter glob patterns on stdin)
 use std::io::{BufRead, Write};
 use std::process::Command;
 
@@ -19,7 +28,9 @@ fn main() {
             continue;
         }
 
-        // Validate: only alphanumerics, _, *, ?, [, ^, -, ], .
+        // Allowlist glob metacharacters only; anything else (`;`, `$`, `&`, etc.)
+        // could allow shell injection, since the pattern is passed verbatim to
+        // `sh -c`. This mirrors the TLPI C example's hand-rolled validation.
         if let Some(bad) = pat
             .chars()
             .find(|c| !c.is_alphanumeric() && !"_*?[^-].".contains(*c))
@@ -28,7 +39,8 @@ fn main() {
             continue;
         }
 
-        // Shell expands the glob; pattern is validated above to safe chars only.
+        // `sh -c` is required because the kernel `execve(2)` does not perform
+        // glob expansion; only the shell interprets `*`, `?`, and `[...]`.
         let cmd = format!("ls -d {pat} 2>/dev/null");
         let output = Command::new("sh").args(["-c", &cmd]).output();
 

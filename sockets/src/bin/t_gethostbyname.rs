@@ -1,7 +1,14 @@
-//! Sockets — `getaddrinfo(3)` hostname-to-address lookup (replaces `gethostbyname`).
+//! Sockets — `getaddrinfo(3)` hostname-to-address lookup (TLPI §59.8, replaces `gethostbyname`).
 //!
-//! Resolves a hostname and prints all returned IP addresses along with the
-//! canonical name when available, mirroring TLPI `t_gethostbyname.c`.
+//! `gethostbyname(3)` is deprecated because it is not thread-safe (uses a static
+//! buffer), IPv4-only, and lacks error-detail.  `getaddrinfo(3)` is the modern
+//! replacement: thread-safe, protocol-agnostic, and returns extended info.
+//!
+//! `AI_CANONNAME` requests that `ai_canonname` in the first result be populated
+//! with the official canonical hostname (following CNAME chains) rather than
+//! the alias we queried.
+//!
+//! Key function: `getaddrinfo(3)` / `freeaddrinfo(3)`.
 //!
 //! Usage: `t_gethostbyname hostname`
 use std::ffi::CString;

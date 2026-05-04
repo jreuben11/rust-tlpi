@@ -1,8 +1,15 @@
-//! TLPI §34.6 — correct `SIGTSTP` handler: suspend then resume.
+//! TLPI §34.6 — correct `SIGTSTP` handler pattern: catch, suspend, then resume.
 //!
-//! Demonstrates the standard pattern for catching SIGTSTP: reset to `SIG_DFL`,
-//! re-raise SIGTSTP (which becomes pending), unblock it (process suspends),
-//! then on SIGCONT re-establish the handler.
+//! Simply catching `SIGTSTP` and returning from the handler does NOT suspend the process
+//! — the job-control suspension only happens if the process actually stops. The canonical
+//! pattern is: (1) reset disposition to `SIG_DFL`, (2) `raise(SIGTSTP)` to generate the
+//! signal again (it stays pending while blocked during handler execution), (3) unblock
+//! `SIGTSTP` — the process stops immediately, (4) execution resumes in the handler when
+//! `SIGCONT` is received, (5) restore the signal mask and reinstall the handler.
+//! The errno save/restore is necessary because async-signal handlers share the per-thread
+//! `errno` value with the interrupted code.
+//!
+//! Usage: `handling_SIGTSTP`  (then press Ctrl-Z to stop and `fg` to resume)
 use nix::sys::signal::{
     SaFlags, SigAction, SigHandler, SigSet, SigmaskHow, Signal, sigaction, sigprocmask,
 };
@@ -15,8 +22,14 @@ extern "C" fn tstp_handler(_sig: libc::c_int) {
     eprintln!("Caught SIGTSTP");
 
     // Reset to SIG_DFL so the pending SIGTSTP actually suspends the process.
-    // SAFETY: SIG_DFL is a valid signal disposition.
-    unsafe { libc::signal(libc::SIGTSTP, libc::SIG_DFL) };
+    // Uses nix SigHandler::SigDfl instead of libc::signal(SIG_DFL).
+    unsafe {
+        sigaction(
+            Signal::SIGTSTP,
+            &SigAction::new(SigHandler::SigDfl, SaFlags::empty(), SigSet::empty()),
+        )
+    }
+    .ok();
 
     // Generate a SIGTSTP; it stays pending while SIGTSTP is blocked (it is
     // blocked during signal handler execution).
@@ -60,7 +73,8 @@ fn main() {
     // SAFETY: null newact ptr means query-only; old_sa is a valid out-param.
     unsafe { libc::sigaction(libc::SIGTSTP, std::ptr::null(), &raw mut old_sa) };
 
-    // Only install handler if SIGTSTP is not already ignored.
+    // If a process is started with SIGTSTP ignored (e.g. by a shell that redirects stdin),
+    // installing a handler would change semantics — the standard convention is to leave it ignored.
     if old_sa.sa_sigaction != libc::SIG_IGN {
         let sa = SigAction::new(
             SigHandler::Handler(tstp_handler),
@@ -72,8 +86,8 @@ fn main() {
     }
 
     loop {
-        // SAFETY: libc::pause() has no nix/rustix wrapper.
-        unsafe { libc::pause() };
+        // pause(2) suspends until any signal arrives; always returns with EINTR.
+        nix::unistd::pause();
         println!("Main");
     }
 }

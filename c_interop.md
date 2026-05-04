@@ -300,6 +300,246 @@ compare `rustix::io::Errno` values directly) in `tlpi_common/src/ename.rs`.
 
 ---
 
+## 20. `libc::pause()` / `alarm()` ✓ Done
+
+`nix::unistd::pause()` wraps `pause(2)`.  `nix::unistd::alarm::set(seconds: u32) ->
+Option<u32>` wraps `alarm(2)` (returns any previous alarm).  All call sites updated.
+
+| File | Usage |
+|---|---|
+| `pgsjc/src/bin/catch_SIGHUP.rs` | `libc::alarm(60)`, `libc::pause()` |
+| `pgsjc/src/bin/disc_SIGHUP.rs` | `libc::alarm(60)`, `libc::pause()` |
+| `pgsjc/src/bin/handling_SIGTSTP.rs` | `libc::pause()` |
+| `pgsjc/src/bin/job_mon.rs` | `libc::pause()` |
+| `pgsjc/src/bin/orphaned_pgrp_SIGHUP.rs` | `libc::alarm(60)`, `libc::pause()` |
+| `signals/src/bin/sig_receiver.rs` | `libc::pause()` |
+| `timers/src/bin/real_timer.rs` | `libc::pause()` |
+
+---
+
+## 21. `libc::getpid()` / `libc::getpgrp()` / `libc::raise()` ✓ Done
+
+`nix::unistd::getpid()`, `nix::unistd::getpgrp()`, `nix::sys::signal::raise(Signal)`.
+All call sites in `pgsjc` signal handlers updated.  The handlers are pedagogical (they
+also use non-async-signal-safe `println!`), so nix typed wrappers are safe in context.
+
+| File | Usage |
+|---|---|
+| `pgsjc/src/bin/disc_SIGHUP.rs` | `libc::getpid()` in signal handler |
+| `pgsjc/src/bin/job_mon.rs` | `libc::getpid()`, `libc::getpgrp()`, `libc::raise(libc::SIGSTOP)` |
+| `pgsjc/src/bin/orphaned_pgrp_SIGHUP.rs` | `libc::getpid()` in signal handler |
+| `procpri/src/bin/demo_sched_fifo.rs` | `libc::getpid()` |
+
+---
+
+## 22. `libc::signal()` for `SIG_DFL` / `SIG_IGN` ✓ Done
+
+Replaced with `nix::sys::signal::sigaction(sig, &SigAction::new(SigHandler::SigDfl, …))`.
+`SigHandler::SigDfl` / `SigHandler::SigIgn` are the typed nix equivalents of `SIG_DFL`/`SIG_IGN`.
+
+| File | Usage |
+|---|---|
+| `pgsjc/src/bin/handling_SIGTSTP.rs` | `libc::signal(libc::SIGTSTP, libc::SIG_DFL)` |
+
+---
+
+## 23. `libc::sigaction` query-only (null `newact`) ✗ No replacement
+
+`libc::sigaction(sig, null(), &mut old_sa)` with a null `newact` pointer is a pure
+*query* — it reads the current disposition without modifying it.  nix's `sigaction()`
+always installs a new action; there is no query-only variant.  Keep raw libc for
+`handling_SIGTSTP.rs`'s "is SIGTSTP already ignored?" check.
+
+| File | Usage |
+|---|---|
+| `pgsjc/src/bin/handling_SIGTSTP.rs` | `libc::sigaction(sig, null(), &raw mut old_sa)` |
+
+---
+
+## 24. `libc::__errno_location()` ✗ No replacement
+
+Signal handlers that call non-async-signal-safe functions (like `println!`) must
+save/restore `errno` across the handler to avoid corrupting the interrupted code path.
+Neither rustix nor nix exposes direct `errno` read/write; the only option is the
+platform-specific `libc::__errno_location()` (Linux x86-64).
+
+| File | Usage |
+|---|---|
+| `pgsjc/src/bin/handling_SIGTSTP.rs` | Save/restore errno in SIGTSTP handler |
+
+---
+
+## 25. `O_ASYNC` / `F_SETOWN` fcntl ✗ No replacement
+
+Signal-driven I/O requires enabling `O_ASYNC` on a file descriptor and setting its
+owner via `F_SETOWN`.  Neither rustix nor nix exposes these fcntl commands or the
+`O_ASYNC` flag.  Keep `libc::fcntl`.
+
+| File | Usage |
+|---|---|
+| `altio/src/bin/demo_sigio.rs` | `libc::fcntl(fd, F_SETOWN, pid)`, `libc::fcntl(fd, F_SETFL, flags \| O_ASYNC)` |
+
+---
+
+## 26. SysV `msgrcv(2)` ✗ No wrapper
+
+`libc::msgrcv` is for SysV message queues (`msgget`/`msgsnd`/`msgrcv`).  nix 0.29.0
+wraps **POSIX** message queues (`mq_open`/`mq_send`/`mq_receive`) — a different API.
+The SysV IPC variants have no nix wrapper.  Keep libc.
+
+| File | Usage |
+|---|---|
+| `altio/src/bin/select_mq.rs` | `libc::msgrcv`, `libc::c_long` (message type field) |
+
+---
+
+## 27. `libc::iovec` for io_uring registered buffers ✗ Required by io-uring crate
+
+The `io-uring` crate's `Submitter::register_buffers(&[libc::iovec])` explicitly requires
+`libc::iovec` in its public API (as of io-uring 0.7.x).  `std::io::IoSliceMut` cannot
+be passed here.  This is a hard constraint from the external library, not a design choice.
+
+| File | Usage |
+|---|---|
+| `io_uring/src/bin/fixed_buffers.rs` | `libc::iovec` passed to `register_buffers` |
+| `pidfd/src/bin/process_madvise.rs` | `libc::iovec` passed to `SYS_process_madvise` syscall |
+
+---
+
+## 28. `libc::close` in fork-before-exec context ✗ Keep
+
+After `fork(2)` and before `exec(2)`, the child must close file descriptors that should
+not be inherited.  These descriptors are held as raw `i32` values (pipe ends returned by
+nix's `pipe2`), not as `OwnedFd`.  Wrapping them in `OwnedFd` and dropping would be
+correct too, but the raw `libc::close(fd)` pattern better mirrors the C example and
+avoids subtle double-close hazards if the fd was already transferred to an `OwnedFd` in
+the parent's scope.
+
+| File | Usage |
+|---|---|
+| `pipes/src/bin/simple_pipe.rs` | `libc::close(rfd)`, `libc::close(wfd)` in child before exec |
+| `pipes/src/bin/change_case.rs` | `libc::close(…)` × 6 in child and parent post-fork |
+| `io_uring/src/bin/multishot_accept.rs` | `libc::close(conn_fd)` on raw fd from accept |
+
+---
+
+## 29. `libc::getaddrinfo` / `freeaddrinfo` ✗ No nix wrapper
+
+nix 0.29.0 does not provide a wrapper for the POSIX `getaddrinfo(3)` / `freeaddrinfo(3)`
+address resolution API.  The sockets library helper (`sockets/src/lib.rs`) uses raw libc
+throughout for address resolution.  Keep libc.
+
+| File | Usage |
+|---|---|
+| `sockets/src/lib.rs` | `libc::getaddrinfo`, `libc::freeaddrinfo`, `libc::addrinfo`, `libc::gai_strerror` |
+| `sockets/src/bin/list_host_addresses.rs` | same |
+| `sockets/src/bin/t_gethostbyname.rs` | same |
+| `sockets/src/bin/t_getservbyname.rs` | `libc::getservbyname` |
+
+---
+
+## 30. `SOCK_STREAM` / `SOCK_DGRAM` / `AF_INET` in socket type arguments ✗ No replacement
+
+The `sockets/src/lib.rs` helper passes raw socket type constants (`libc::SOCK_STREAM`,
+`SOCK_DGRAM`, `AF_INET`, `AF_INET6`, `AF_UNSPEC`) to `libc::socket()` and
+`libc::connect()` directly, since the inet_connect/inet_listen helpers predate nix socket
+types.  nix provides typed `AddressFamily` and `SockType` enums but reworking the helper
+to use `nix::sys::socket::socket()` would be a full API redesign.
+
+| File | Usage |
+|---|---|
+| `sockets/src/lib.rs` | `libc::socket`, `libc::connect`, `libc::bind`, `libc::listen`, `libc::SOCK_CLOEXEC` |
+| `sockets/src/bin/id_echo_cl.rs` | `libc::SOCK_DGRAM` argument |
+| `sockets/src/bin/is_echo_cl.rs` | `libc::SOCK_STREAM` argument |
+| `sockets/src/bin/is_seqnum_cl.rs` | `libc::SOCK_STREAM` argument |
+| `sockets/src/bin/is_seqnum_v2_cl.rs` | `libc::SOCK_STREAM` argument |
+
+---
+
+## 31. `libc::syslog` / `openlog` / `closelog` ✗ No nix wrapper
+
+The syslog API is not wrapped by rustix or nix 0.29.0.  Keep libc.  The ident string
+passed to `openlog` must live for the duration of `openlog`/`closelog` — a lifetime
+invariant that is documented with a `SAFETY` comment.
+
+| File | Usage |
+|---|---|
+| `daemons/src/bin/t_syslog.rs` | `libc::openlog`, `libc::syslog`, `libc::closelog`, `libc::LOG_*` |
+
+---
+
+## 32. `libc::sched_setscheduler` / `sched_getscheduler` / `sched_param` ✗ No nix wrapper
+
+nix 0.29.0 wraps `sched_setaffinity`, `sched_getaffinity`, and `sched_yield` (the CPU
+affinity and yield APIs) but does **not** wrap `sched_setscheduler(2)` /
+`sched_getscheduler(2)` which control the scheduling *policy* (FIFO, RR, BATCH, IDLE,
+OTHER) and priority.  The `sched_param` struct and `SCHED_*` constants must come from libc.
+
+| File | Usage |
+|---|---|
+| `procpri/src/bin/demo_sched_fifo.rs` | `libc::sched_setscheduler`, `libc::sched_param`, `libc::SCHED_FIFO`, `libc::sched_get_priority_min` |
+| `procpri/src/bin/sched_set.rs` | same set |
+| `procpri/src/bin/sched_view.rs` | `libc::sched_getscheduler`, `libc::sched_getparam`, `libc::sched_param` |
+
+---
+
+## 33. `libc::clone_args` + `SYS_clone3` ✗ No wrapper
+
+`clone3(2)` (Linux 5.3+) with `CLONE_PIDFD` is not wrapped by rustix, nix, or any stable
+Rust crate.  The `libc::clone_args` struct and `libc::SYS_clone3` constant are the only
+path.  `libc::waitpid` is used alongside since nix's `waitpid` wraps the same syscall and
+is interchangeable, but the raw pid from `clone3` is an `i64` that needs casting.
+
+| File | Usage |
+|---|---|
+| `pidfd/src/bin/clone3_pidfd.rs` | `libc::clone_args`, `libc::CLONE_PIDFD`, `libc::SYS_clone3`, `libc::waitpid` |
+
+---
+
+## 34. `SYS_process_madvise` ✗ No wrapper
+
+`process_madvise(2)` (Linux 5.10+) accepts a pidfd and advises the kernel on the memory
+usage of another process.  Not in rustix or nix.  `libc::iovec` is required as the range
+descriptor array.  `libc::MADV_COLD` is the advice constant.
+
+| File | Usage |
+|---|---|
+| `pidfd/src/bin/process_madvise.rs` | `libc::syscall(SYS_process_madvise, …)`, `libc::iovec`, `libc::MADV_COLD` |
+
+---
+
+## 35. `libc::c_int` in `extern "C" fn` signal handler signatures ✗ Required ABI
+
+Signal handlers registered via `sigaction` / nix `SigHandler::Handler` must have the
+C-ABI signature `extern "C" fn(libc::c_int)`.  The `libc::c_int` type alias is required
+to express this signature correctly.  This is true even when the handler body uses only
+nix/rustix APIs.
+
+| File | Usage |
+|---|---|
+| All files with signal handlers | `extern "C" fn handler(_sig: libc::c_int)` |
+
+---
+
+## Completed replacements (§5–§19)
+
+The following items from the original action plan have been implemented:
+
+| # | Item | Done in |
+|---|---|---|
+| 4 | `_SC_PAGESIZE`/`_SC_CLK_TCK` → `rustix::param` | `syslim/src/bin/t_sysconf.rs` |
+| 5 | `fpathconf` → `nix::unistd::fpathconf` | `syslim/src/bin/t_fpathconf.rs` |
+| 9 | `clock_nanosleep` → `nix::time::clock_nanosleep` | `timers/src/bin/t_clock_nanosleep.rs` |
+| 11 | `mlockall`/`munlockall` → `rustix::mm` | `vmem/src/bin/memlock.rs` |
+| 12 | `getpwnam`/`getgrnam` → `nix::unistd::User/Group::from_name` | `users_groups/src/bin/ugid_functions.rs`, `t_getpwnam_r.rs` |
+| 13 | `sigsuspend` → `SigSet::suspend()` | `signals/src/bin/t_sigsuspend.rs` |
+| 14 | `signalfd` → `nix::sys::signalfd::SignalFd` | `signals/src/bin/signalfd_sigval.rs` |
+| 17 | `errno` constants → `nix::errno::Errno` | `tlpi_common/src/ename.rs` |
+| 18 | raw `execve` → `nix::unistd::execve` (CString still required) | `procexec/src/bin/t_execve.rs`, `closeonexec.rs` |
+| 19 | `getppid` → `nix::unistd::getppid()` | `procexec/src/bin/t_fork.rs` |
+
+---
+
 ## Summary
 
 | # | Category | Status | Action |
@@ -307,23 +547,40 @@ compare `rustix::io::Errno` values directly) in `tlpi_common/src/ename.rs`.
 | 1 | `libc::write` in signal handlers | ✗ Keep | Async-signal-safety; no alternative |
 | 2 | `libc::_exit` after fork | ✗ Keep | Must skip Drop/atexit; no alternative |
 | 3 | `sbrk` / `malloc` / `free` | ✗ Keep | No wrapper; pedagogically required |
-| 4 | `sysconf` | ~ Partial | Replace `_SC_PAGESIZE`/`_SC_CLK_TCK` with rustix::param |
-| 5 | `fpathconf` | ✓ Replace | `nix::unistd::fpathconf(fd, PathconfVar)` |
+| 4 | `sysconf` `_SC_PAGESIZE`/`_SC_CLK_TCK` | ✓ Done | `rustix::param::page_size()` / `clock_ticks_per_second()` |
+| 4 | `sysconf` other constants | ✗ Keep | No rustix/nix wrapper |
+| 5 | `fpathconf` | ✓ Done | `nix::unistd::fpathconf(fd, PathconfVar)` |
 | 6 | `strftime`/`strptime`/`localtime_r` | ✗ Keep | No Rust stdlib equivalent |
 | 7 | `times(2)` | ✗ Keep | No rustix/nix wrapper |
 | 8 | `nanosleep` | ✗ Keep | Remainder-on-EINTR needs raw pointer |
-| 9 | `clock_nanosleep` | ✓ Replace | `nix::time::clock_nanosleep(…)` |
+| 9 | `clock_nanosleep` | ✓ Done | `nix::time::clock_nanosleep(…)` |
 | 10 | `setitimer` / `itimerval` | ✗ Keep | No nix wrapper for setitimer |
-| 11 | `mlockall` / `munlockall` | ✓ Replace | `rustix::mm::mlockall/munlockall` |
-| 12 | passwd DB (lookup) | ✓ Replace | `nix::unistd::User/Group::from_name` |
+| 11 | `mlockall` / `munlockall` | ✓ Done | `rustix::mm::mlockall/munlockall` |
+| 12 | passwd DB (lookup) | ✓ Done | `nix::unistd::User/Group::from_name` |
 | 12 | passwd DB (iteration) | ✗ Keep | No nix wrapper for `getpwent` |
-| 13 | `sigsuspend` | ✓ Replace | `nix::sys::signal::SigSet::suspend()` |
+| 13 | `sigsuspend` | ✓ Done | `nix::sys::signal::SigSet::suspend()` |
 | 13 | `sigwaitinfo` | ✗ Keep | No nix wrapper |
-| 14 | `signalfd` | ✓ Replace | `nix::sys::signalfd::SignalFd` |
+| 14 | `signalfd` | ✓ Done | `nix::sys::signalfd::SignalFd` |
 | 15 | `SYS_close_range` | ✗ Keep | No rustix/nix wrapper |
 | 16 | `flock` struct (byte-range) | ✗ Keep | No nix wrapper for POSIX `fcntl` locks |
-| 17 | `errno` constants | ✓ Replace | `rustix::io::Errno` associated constants |
-| 18 | `CString` (execve) | ~ Partial | Switch to `nix::unistd::execve` + `&CStr` |
+| 17 | `errno` constants | ✓ Done | `nix::errno::Errno` |
+| 18 | `CString` (execve raw pointers) | ✓ Done | `nix::unistd::execve` — CStr still needed, no raw ptr arrays |
 | 18 | `CString` (strftime/strptime) | ✗ Keep | C function requires `*const c_char` |
-| 18 | `CString` (user lookup) | ✓ Replace | `User/Group::from_name(&str)` takes `&str` |
-| 19 | `getppid` | ✓ Replace | `nix::unistd::getppid()` |
+| 18 | `CString` (user lookup) | ✓ Done | `User/Group::from_name(&str)` takes `&str` |
+| 19 | `getppid` | ✓ Done | `nix::unistd::getppid()` |
+| 20 | `libc::pause()` / `alarm()` | ✓ Done | `nix::unistd::pause()` / `alarm::set()` |
+| 21 | `libc::getpid()` / `getpgrp()` / `raise()` | ✓ Done | `nix::unistd::getpid/getpgrp`, `nix::sys::signal::raise` |
+| 22 | `libc::signal()` for SIG_DFL/SIG_IGN | ✓ Done | `nix::sys::signal::SigAction` + `SigHandler::SigDfl/SigIgn` |
+| 23 | `libc::sigaction` query-only | ✗ Keep | nix always installs; null-newact query has no nix equivalent |
+| 24 | `libc::__errno_location()` | ✗ Keep | No rustix/nix errno read/write |
+| 25 | `O_ASYNC` / `F_SETOWN` fcntl | ✗ Keep | Not wrapped by rustix or nix |
+| 26 | SysV `msgrcv(2)` | ✗ Keep | nix wraps POSIX mqueues, not SysV IPC |
+| 27 | `libc::iovec` for io_uring | ✗ Keep | io-uring crate `register_buffers` requires `libc::iovec` |
+| 28 | `libc::close` post-fork | ✗ Keep | Raw fd integers from pipe2; RAII not applicable here |
+| 29 | `libc::getaddrinfo` / `freeaddrinfo` | ✗ Keep | No nix wrapper for address resolution |
+| 30 | `SOCK_STREAM`/`AF_INET` raw constants | ✗ Keep | lib.rs helper uses raw libc socket API throughout |
+| 31 | `libc::syslog` / `openlog` / `closelog` | ✗ Keep | Not wrapped by rustix or nix |
+| 32 | `libc::sched_setscheduler` / `sched_param` | ✗ Keep | nix wraps affinity/yield only, not policy |
+| 33 | `libc::clone_args` / `SYS_clone3` | ✗ Keep | clone3(2) not wrapped by any stable Rust crate |
+| 34 | `SYS_process_madvise` | ✗ Keep | process_madvise(2) not in rustix/nix |
+| 35 | `extern "C" fn` signal handler ABI | ✗ Keep | C ABI signature always requires `libc::c_int` |

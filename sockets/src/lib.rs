@@ -2,6 +2,16 @@
 //!
 //! Provides portable wrappers around `getaddrinfo(3)`, Unix-domain socket
 //! creation, and reliable I/O helpers (`readn`/`writen`/`read_line`).
+//!
+//! `getaddrinfo(3)` is the modern (protocol-independent) API that replaced the
+//! deprecated `gethostbyname(3)` / `getservbyname(3)` pair.  It returns a linked
+//! list of `addrinfo` structs covering all address families (`AF_INET`, `AF_INET6`)
+//! and socket types matching the requested service.
+//!
+//! The `readn`/`writen` helpers compensate for the fact that `read(2)` and
+//! `write(2)` on sockets may perform *short* reads/writes even without an error —
+//! the kernel may return less than requested when buffers are partially full.
+//! TCP in particular is a byte stream with no guaranteed record boundaries.
 use std::ffi::CString;
 use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, OwnedFd};
 use std::path::Path;
@@ -43,6 +53,10 @@ impl Drop for AddrInfoGuard {
 
 /// Read exactly `n` bytes from `fd`, returning the buffer.
 ///
+/// Loops on short reads because TCP (and Unix stream sockets) can return fewer
+/// bytes than requested when the receive buffer is partially filled.  This is
+/// not an error — it just means the rest of the data hasn't arrived yet.
+///
 /// # Errors
 ///
 /// Returns [`Error::ConnectionClosed`] if EOF is reached before `n` bytes.
@@ -52,6 +66,7 @@ pub fn readn(fd: BorrowedFd<'_>, n: usize) -> Result<Vec<u8>> {
     let mut total = 0;
     while total < n {
         let got = rustix::io::read(fd, &mut buf[total..])?;
+        // read(2) returning 0 means the peer closed the connection (EOF).
         if got == 0 {
             return Err(Error::ConnectionClosed);
         }
@@ -61,6 +76,10 @@ pub fn readn(fd: BorrowedFd<'_>, n: usize) -> Result<Vec<u8>> {
 }
 
 /// Write all of `data` to `fd`, retrying on short writes.
+///
+/// A single `write(2)` to a socket may write fewer bytes than requested when
+/// the send buffer is nearly full.  This wrapper retries until all bytes are
+/// sent, which is the correct behaviour for stream (TCP / Unix `SOCK_STREAM`) sockets.
 ///
 /// # Errors
 ///
@@ -105,7 +124,12 @@ pub fn read_line(fd: BorrowedFd<'_>) -> Result<String> {
 /// Connect to `host:service` using the given socket type (STREAM or DGRAM).
 ///
 /// Iterates `getaddrinfo(3)` results in order, returning the first socket that
-/// connects successfully.
+/// connects successfully.  `AF_UNSPEC` makes the function work with both IPv4
+/// and IPv6 servers; `getaddrinfo` returns whichever address families the host
+/// resolves to, ordered by RFC 6724 preference rules.
+///
+/// For `SOCK_DGRAM`, `connect(2)` does not send any packets — it just sets the
+/// default destination so that subsequent `send(2)` calls (without `sendto`) work.
 ///
 /// # Errors
 ///
@@ -117,6 +141,7 @@ pub fn inet_connect(host: &str, service: &str, sock_type: libc::c_int) -> Result
 
     // SAFETY: zeroed addrinfo is a valid initial state for all C struct fields.
     let mut hints: libc::addrinfo = unsafe { std::mem::zeroed() };
+    // AF_UNSPEC: accept both IPv4 (AF_INET) and IPv6 (AF_INET6) results.
     hints.ai_family = libc::AF_UNSPEC;
     hints.ai_socktype = sock_type;
 
@@ -171,6 +196,14 @@ pub fn inet_connect(host: &str, service: &str, sock_type: libc::c_int) -> Result
 /// Bind a `SOCK_STREAM` socket on `service` (name or port number string) and
 /// listen with the given backlog.
 ///
+/// `AI_PASSIVE` with a null node name causes `getaddrinfo` to return
+/// `INADDR_ANY` (0.0.0.0), meaning the socket will accept connections on all
+/// local interfaces — the conventional server binding.  Passing port "0" lets
+/// the kernel pick an ephemeral port, which is then retrieved with `getsockname`.
+///
+/// `SO_REUSEADDR` is set so that the server can restart immediately after
+/// a crash without waiting for TCP `TIME_WAIT` to expire (typically 2*MSL = 60s).
+///
 /// Returns `(fd, port)` where `port` is the actual bound port (useful when
 /// `service` is `"0"`).
 ///
@@ -183,6 +216,7 @@ pub fn inet_listen(service: &str, backlog: i32) -> Result<(OwnedFd, u16)> {
 
     // SAFETY: zeroed addrinfo is valid.
     let mut hints: libc::addrinfo = unsafe { std::mem::zeroed() };
+    // AI_PASSIVE: use INADDR_ANY so the socket listens on all local interfaces.
     hints.ai_flags = libc::AI_PASSIVE;
     hints.ai_family = libc::AF_INET;
     hints.ai_socktype = libc::SOCK_STREAM;
@@ -301,6 +335,12 @@ pub unsafe fn sockaddr_to_string(addr: *const libc::sockaddr, _addrlen: libc::so
 }
 
 /// Send a file descriptor over a Unix-domain socket via `SCM_RIGHTS`.
+///
+/// `SCM_RIGHTS` is a control message type (`cmsg`) that passes open file
+/// descriptors between processes sharing a Unix-domain socket connection.
+/// The kernel duplicates the fd into the receiver's fd table; the two processes
+/// then share the same open file description (same offset, same flags).
+/// This is how processes that don't share a parent can share file descriptors.
 ///
 /// # Errors
 ///

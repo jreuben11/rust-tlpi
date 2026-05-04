@@ -1,7 +1,18 @@
 //! Sockets — `sendfile(2)` zero-copy socket send (`sendfile`, TLPI §61.x).
 //!
-//! Creates a temporary file, writes some data into it, then uses `sendfile(2)`
-//! to transfer the content over a socket pair, demonstrating zero-copy I/O.
+//! `sendfile(2)` transfers data directly from one fd to another entirely within
+//! the kernel, without copying through a userspace buffer.  This "zero-copy"
+//! path avoids two context switches and two memory copies compared to a
+//! read/write loop, making it significantly faster for file→socket transfers
+//! (e.g., HTTP static file serving).
+//!
+//! Key properties of `sendfile(2)`:
+//! - The source fd must be a regular file (or block device) — not a socket.
+//! - The destination fd must be a socket on Linux.
+//! - The optional `offset` argument lets the caller control the read position
+//!   without changing the fd's file offset (useful for concurrent transfers).
+//!
+//! Key syscalls: `sendfile(2)`, `socketpair(2)`.
 //!
 //! Usage: `sendfile`
 use std::io::Write as _;
@@ -33,8 +44,10 @@ fn main() -> Result<()> {
     )
     .context("socketpair")?;
 
-    // Transfer the file content via sendfile.
+    // sendfile(out_fd, in_fd, offset=None, count): transfer up to 4096 bytes.
+    // offset=None means use the fd's own current file position (advances it).
     let n = rustix::fs::sendfile(w_fd.as_fd(), in_fd.as_fd(), None, 4096).context("sendfile")?;
+    // Closing the write end causes EOF on the read end of the socket pair.
     drop(w_fd);
 
     // Read back from the socket and print.

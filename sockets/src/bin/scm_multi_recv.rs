@@ -1,8 +1,18 @@
 //! Sockets — receive fd + credentials from one `recvmsg` (`scm_multi_recv`, TLPI §61.13).
 //!
-//! Connects to the abstract Unix stream socket, enables `SO_PASSCRED`, receives
-//! both a file descriptor and credentials, and prints the file content and
-//! credential values.
+//! Demonstrates that a single `recvmsg(2)` call can receive multiple independent
+//! ancillary data items — here both `SCM_RIGHTS` (an open fd) and
+//! `SCM_CREDENTIALS` (process identity) — alongside the normal data payload.
+//!
+//! Multiple `cmsghdr` entries are concatenated in the ancillary buffer, each
+//! with its own `cmsg_level`/`cmsg_type` header.  The `RecvAncillaryBuffer`
+//! abstraction from rustix iterates them in order.
+//!
+//! After receiving the fd via `SCM_RIGHTS`, it becomes a full first-class
+//! file descriptor in this process — the same offset, flags, and refcount as
+//! the original.  Reading from it works just like a locally-opened file.
+//!
+//! Key syscalls: `recvmsg(2)` with multiple `cmsghdr` entries.
 //!
 //! Usage: `scm_multi_recv`
 use std::io::IoSliceMut;

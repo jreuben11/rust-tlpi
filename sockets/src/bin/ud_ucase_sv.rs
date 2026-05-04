@@ -1,7 +1,17 @@
 //! Sockets — Unix datagram uppercase server (`ud_ucase_sv`, TLPI §57.4).
 //!
-//! Binds a `SOCK_DGRAM` Unix socket at `/tmp/ud_ucase`, receives datagrams,
-//! uppercases the content, and sends it back to the sender.
+//! Demonstrates a Unix-domain datagram server.  `SOCK_DGRAM` over `AF_UNIX`
+//! provides reliable, ordered, message-boundary-preserving delivery within a
+//! single host — unlike UDP which can reorder or drop datagrams.
+//!
+//! The server removes the socket file on startup in case a previous run left
+//! a stale entry.  Without this removal, `bind(2)` would fail with `EADDRINUSE`.
+//!
+//! `recvfrom` returns the sender's socket path in `src`; the server uses that
+//! address with `sendto` to reply.  If the client did not bind to a path,
+//! `src` would be empty and no reply could be sent.
+//!
+//! Key syscalls: `bind(2)`, `recvfrom(2)`, `sendto(2)`.
 //!
 //! Usage: `ud_ucase_sv`
 use std::os::fd::AsFd as _;

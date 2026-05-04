@@ -1,4 +1,13 @@
-//! TLPI §36.2 exercise — display resource usage of the current process.
+//! TLPI §36.2 exercise — Display resource usage of the current process.
+//!
+//! `getrusage(2)` with `RUSAGE_SELF` fills a `rusage` struct with accounting
+//! data for the calling process: CPU time consumed (user and system), memory
+//! usage (max RSS), page fault counts, I/O operations, and voluntary/involuntary
+//! context switch counts. These counters are maintained by the kernel and
+//! accumulated since the process started (or since the last `wait`-family call
+//! for `RUSAGE_CHILDREN`). This binary prints every field for inspection.
+//!
+//! Key syscall: `getrusage(2)` with `RUSAGE_SELF`.
 //!
 //! Usage: `print_rusage`
 use nix::sys::resource::{UsageWho, getrusage};

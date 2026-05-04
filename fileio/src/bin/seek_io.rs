@@ -1,10 +1,19 @@
-/// TLPI §4.7 — lseek, file holes, and sparse files.
-///
-/// Usage: `seek_io` file `{r<length>|R<length>|w<string>|s<offset>}`...
-///   r<length>  Read  length bytes from current position, display as hex
-///   R<length>  Read  length bytes from current position, display raw
-///   w<string>  Write string at current position
-///   s<offset>  Seek to offset (positive=from start, negative=from end)
+//! TLPI §4.7 — `lseek(2)`, file holes, and sparse files.
+//!
+//! `lseek(2)` repositions a file descriptor's offset without performing any I/O.
+//! Seeking past the end of a file and then writing creates a **hole**: the gap
+//! contains no data on disk but reads as NUL bytes. Filesystems that support sparse
+//! files (ext4, XFS, btrfs, tmpfs …) allocate blocks only for the written regions.
+//!
+//! This interactive tool accepts a sequence of `r`/`R`/`w`/`s` commands to
+//! demonstrate arbitrary seek-and-I/O patterns on a single file descriptor:
+//!   - `r<n>` — read n bytes, show as hex
+//!   - `R<n>` — read n bytes, show as printable chars (`.` for non-printable)
+//!   - `w<str>` — write the literal string bytes at the current offset
+//!   - `s<off>` — seek to absolute offset (positive) or from EOF (negative)
+//!
+//! Key syscalls: `open(2)`, `lseek(2)`, `read(2)`, `write(2)`.
+//! Usage: `seek_io file {r<length>|R<length>|w<string>|s<offset>}...`
 use std::os::fd::AsFd as _;
 
 use anyhow::{Context, Result, bail};
@@ -19,6 +28,8 @@ fn run() -> Result<()> {
         args[0]
     );
 
+    // `O_RDWR | O_CREATE` opens for read/write, creating the file if it doesn't exist.
+    // We intentionally omit `O_TRUNC` so we can seek into and modify an existing file.
     let fd = open(
         &args[1],
         OFlags::RDWR | OFlags::CREATE,
@@ -71,6 +82,8 @@ fn run() -> Result<()> {
                 let offset: i64 = arg
                     .parse()
                     .with_context(|| format!("bad offset in {cmd}"))?;
+                // Positive offset → `SEEK_SET` (absolute); negative → `SEEK_END`
+                // (relative to EOF). Seeking past EOF is legal and creates a hole.
                 let (whence, off) = if offset >= 0 {
                     (rustix::fs::SeekFrom::Start(offset.cast_unsigned()), offset)
                 } else {

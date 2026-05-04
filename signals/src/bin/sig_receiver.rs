@@ -1,13 +1,26 @@
 //! TLPI §20.9 — Count incoming signals; exit on SIGTERM.
 //!
-//! Installs SIGUSR1 and SIGTERM handlers.  SIGUSR1 increments a counter;
-//! SIGTERM sets a flag so `main` can exit cleanly.  Prints final count on exit.
+//! A companion to `t_kill` and other signal-sending programs.  This receiver
+//! demonstrates the two common patterns for waiting for signals in a loop:
+//! - **sleep-secs mode**: sleep for N seconds (kernel delivers signals via
+//!   `sigsuspend`/`nanosleep` interruption) then print the count; useful when
+//!   the sender will finish before the timer expires.
+//! - **pause loop**: call `pause(2)` which suspends until any signal arrives,
+//!   then re-check the `GOT_TERM` flag — avoids busy-waiting.
+//!
+//! Key concept: because signal delivery is asynchronous, the counter uses
+//! `AtomicU32` with `Ordering::Relaxed`; the signal handler writes it and main
+//! reads it with no ordering relationship needed — the read happens *after* the
+//! sleep/pause unblocking.
+//!
+//! Key syscalls: `sigaction(2)`, `pause(2)`, `kill(2)`.
 //!
 //! Usage: `sig_receiver [sleep-secs]`
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use anyhow::Result;
 use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, sigaction};
+use nix::unistd::pause;
 
 static USR1_COUNT: AtomicU32 = AtomicU32::new(0);
 static GOT_TERM: AtomicBool = AtomicBool::new(false);
@@ -52,12 +65,17 @@ fn main() -> Result<()> {
     );
 
     if sleep_secs > 0 {
+        // Simple timed wait: sleep the requested duration; SIGUSR1 interrupts
+        // the sleep but the count is updated atomically by the handler, so no
+        // signals are lost regardless of when they arrive.
         std::thread::sleep(std::time::Duration::from_secs(sleep_secs));
     } else {
-        // Spin until SIGTERM arrives.
+        // pause(2) atomically suspends the process until any unblocked signal
+        // arrives; it always returns -1/EINTR.  We re-check the flag each time
+        // to handle spurious wakeups and ensure we see the final SIGTERM.
         while !GOT_TERM.load(Ordering::Relaxed) {
-            // SAFETY: pause() is async-signal-safe.
-            unsafe { libc::pause() };
+            // pause(2) suspends until any signal arrives; always returns with EINTR.
+            pause();
         }
     }
 

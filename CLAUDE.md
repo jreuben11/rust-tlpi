@@ -214,6 +214,35 @@ Always prefer in this order:
 
 Do not reach for `libc` when rustix or nix already wraps the call. Check `nix` features — many functions require a feature flag (e.g. `dup2` needs `features = ["fs"]`).
 
+#### nix 0.29 API coverage — what IS and IS NOT wrapped
+
+**Available in nix 0.29 (use instead of libc):**
+- `nix::unistd::pause()` — wraps `pause(2)`
+- `nix::unistd::alarm::set(secs: u32) -> Option<u32>` — wraps `alarm(2)`, returns previous alarm
+- `nix::unistd::getpid()`, `getpgrp()`, `getppid()` — typed `Pid` return
+- `nix::sys::signal::raise(Signal)` — wraps `raise(3)`
+- `nix::sys::signal::SigHandler::SigDfl` / `SigIgn` — use with `SigAction` instead of `libc::signal(sig, SIG_DFL)`
+- `nix::sched::sched_setaffinity/sched_getaffinity/sched_yield` — CPU affinity
+- `nix::unistd::fpathconf(fd, PathconfVar)` — path config limits
+- `nix::time::clock_nanosleep(ClockId, flags, &TimeSpec)` — high-resolution sleep
+- `nix::sys::signal::SigSet::suspend()` — atomic sigsuspend
+
+**NOT in nix 0.29 (keep libc):**
+- `getaddrinfo` / `freeaddrinfo` — address resolution; no nix wrapper
+- `syslog` / `openlog` / `closelog` — syslog API; no nix wrapper
+- `sched_setscheduler` / `sched_getscheduler` / `sched_param` — scheduling policy; nix only wraps affinity
+- `sigwaitinfo` — no nix wrapper
+- `O_ASYNC` / `F_SETOWN` fcntl — signal-driven I/O flags; not in rustix or nix
+- SysV `msgrcv`/`msgsnd`/`msgget` — nix wraps POSIX mqueues (different API), not SysV IPC
+- `sigaction` query-only (null newact) — nix always installs; use raw libc for query-only
+- `__errno_location()` — direct errno save/restore in signal handlers
+- `clone3(2)` with `clone_args` — not in any stable Rust crate (use `libc::syscall(SYS_clone3)`)
+- `process_madvise(2)` — Linux 5.10+; not in rustix/nix (use `libc::syscall`)
+
+**io-uring crate constraint:**
+`io_uring::Submitter::register_buffers` takes `&[libc::iovec]` — cannot use `std::io::IoSliceMut`.
+This is a hard constraint from the io-uring crate's public API.
+
 #### nix 0.29 Epoll API pitfall
 
 `nix::sys::epoll::Epoll::wait` takes `&mut [EpollEvent]` (a slice) and uses `events.len()` as
@@ -243,14 +272,44 @@ ep.wait(&mut events, EpollTimeout::NONE)?;  // EINVAL!
 
 ### Comments
 
-Write comments only when the *why* is non-obvious. Do not describe what the code does.
-One short line maximum. Do not use multi-line comment blocks.
+#### TLPI binary documentation style
+
+Every `src/bin/*.rs` file must have a `//!` doc comment block at the top:
+
+```rust
+//! TLPI §N.M — <one-line description of what the example demonstrates>.
+//!
+//! <2–5 sentences explaining the Linux concept, the key syscall(s) shown,
+//! any non-obvious kernel behaviour, and the pedagogical point of the example.>
+//!
+//! Usage: `<binary-name>` <args>
+```
+
+Within the function body, add a comment above each non-trivial syscall explaining
+**why** it is called that way — the kernel invariant, the ordering constraint, or the
+safety condition that a reader might not know.  Keep each inline comment to 1–2 lines.
+Do not narrate what the code does; explain the Linux behaviour it relies on.
+
+#### General library/utility code
+
+Write comments only when the *why* is non-obvious.  One short line maximum.  Do not
+use multi-line comment blocks in non-binary code.
 
 Good:
 ```rust
 // O_CLOEXEC avoids a race between open() and execve() in multi-threaded code.
 let fd = rustix::fs::open(path, OFlags::RDONLY | OFlags::CLOEXEC, Mode::empty())?;
 ```
+
+### libc usage gate
+
+Before adding any new `libc::` call or `CString` construction, consult `c_interop.md`:
+
+1. If the call is already covered by a rustix/nix replacement → use the replacement.
+2. If the call is listed as ✗ Keep → use libc and add a `// §N` reference comment.
+3. If the call is not yet documented → add a new section to `c_interop.md` before landing.
+
+Never add `libc` calls silently.  The document is the audit trail.
 
 ### Formatting
 

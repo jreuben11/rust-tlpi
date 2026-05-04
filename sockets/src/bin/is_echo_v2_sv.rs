@@ -1,5 +1,17 @@
 //! Sockets — TCP echo server, concurrent thread-per-client (`is_echo_v2_sv`, TLPI §59.11).
 //!
+//! Improves on `is_echo_sv` by spawning a new OS thread for each accepted
+//! connection, allowing multiple clients to be served simultaneously.
+//!
+//! The `OwnedFd` returned by `accept` is moved into the thread closure; Rust's
+//! ownership system ensures the fd is closed when the thread exits (RAII),
+//! sending a FIN to the client and freeing kernel resources automatically.
+//!
+//! In a real server one would use a thread pool or async I/O to avoid the
+//! `O(n)` thread cost with many simultaneous clients.
+//!
+//! Key syscalls: `accept(2)`, `read(2)`, `write(2)`.
+//!
 //! Usage: `is_echo_v2_sv <port>`
 use std::os::fd::AsFd as _;
 

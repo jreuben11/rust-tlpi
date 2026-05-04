@@ -1,7 +1,19 @@
 //! TLPI §22.9 — `sigsuspend(2)`: atomically unblock + wait for a signal.
 //!
-//! Blocks `SIGUSR1`, installs a handler, self-sends `SIGUSR1`, then uses
-//! `sigsuspend` via `nix::sys::signal::SigSet::suspend` to receive it.
+//! The classic signal-wait idiom using a loop over `sigprocmask` + `pause`
+//! has a race condition: a signal arriving between the unblock and the pause
+//! is lost.  `sigsuspend(2)` solves this by atomically replacing the signal
+//! mask and suspending, guaranteed by the kernel to be a single atomic step.
+//!
+//! Steps in this example:
+//! 1. Install a handler for SIGUSR1.
+//! 2. Block SIGUSR1 with `sigprocmask` (so self-send goes to pending set).
+//! 3. Self-send SIGUSR1 — it stays pending.
+//! 4. Call `sigsuspend` with an empty mask — this atomically unblocks SIGUSR1
+//!    and suspends; the kernel immediately delivers the pending signal and runs
+//!    the handler before `sigsuspend` returns with EINTR.
+//!
+//! Key syscalls: `sigprocmask(2)`, `sigsuspend(2)`, `kill(2)`, `sigaction(2)`.
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::Result;
@@ -29,6 +41,7 @@ fn main() -> Result<()> {
     unsafe { sigaction(Signal::SIGUSR1, &sa) }.map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
 
     // Block SIGUSR1 before self-send so it stays pending until sigsuspend.
+    // We save the old mask so we can restore it afterwards.
     let mut block_mask = SigSet::empty();
     block_mask.add(Signal::SIGUSR1);
     let mut old_mask = SigSet::empty();
@@ -40,14 +53,17 @@ fn main() -> Result<()> {
     .map_err(|e| anyhow::anyhow!("sigprocmask block: {e}"))?;
 
     println!("SIGUSR1 blocked; self-sending…");
+    // kill to self: signal goes into the process's pending set because SIGUSR1 is blocked.
     kill(Pid::this(), Signal::SIGUSR1).map_err(|e| anyhow::anyhow!("kill: {e}"))?;
 
-    // sigsuspend with empty mask: atomically unblocks SIGUSR1 and waits.
+    // sigsuspend atomically installs the empty mask (unblocking SIGUSR1) and suspends.
+    // The kernel sees the pending SIGUSR1, runs the handler, then returns EINTR.
+    // nix::SigSet::suspend wraps sigsuspend(2) and returns Ok(()) on EINTR.
     SigSet::empty()
         .suspend()
         .map_err(|e| anyhow::anyhow!("sigsuspend: {e}"))?;
 
-    // Restore original mask.
+    // Restore the process signal mask to what it was before we blocked SIGUSR1.
     sigprocmask(SigmaskHow::SIG_SETMASK, Some(&old_mask), None)
         .map_err(|e| anyhow::anyhow!("sigprocmask restore: {e}"))?;
 

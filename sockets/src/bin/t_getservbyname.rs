@@ -1,7 +1,16 @@
-//! Sockets — `getservbyname(3)` service-to-port lookup.
+//! Sockets — `getservbyname(3)` service-to-port lookup (TLPI §59.9).
 //!
-//! Looks up a service name (e.g. "http") and prints the corresponding port
-//! number, mirroring TLPI `t_getservbyname.c`.
+//! `getservbyname(3)` reads `/etc/services` (or NSS equivalents) to convert a
+//! well-known service name (e.g. "http", "ssh", "smtp") to a port number.
+//! This is the legacy API; the modern alternative is `getaddrinfo` with a
+//! service-name string as the second argument.
+//!
+//! Note: `getservbyname` is not thread-safe (it returns a pointer to a static
+//! buffer that may be overwritten by subsequent calls or other threads).
+//! For new code use `getaddrinfo(3)` which is thread-safe and handles both
+//! address and service resolution in one call.
+//!
+//! Key function: `getservbyname(3)`.
 //!
 //! Usage: `t_getservbyname service-name [protocol]`
 //! The default protocol is "tcp".

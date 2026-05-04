@@ -1,7 +1,17 @@
 //! Sockets — Unix-domain stream server (`us_xfr_sv`, TLPI §57.3).
 //!
-//! Listens on a Unix-domain `SOCK_STREAM` socket, accepts one client at a
-//! time, and copies everything received to stdout.  Mirrors `us_xfr_sv.c`.
+//! Iterative Unix-domain `SOCK_STREAM` server: bind to a filesystem path,
+//! listen for connections, accept one at a time, copy data to stdout.
+//!
+//! Unix-domain stream sockets are ideal for IPC within a host — they have lower
+//! overhead than TCP (no IP header, no port lookup, no TCP state machine) and
+//! preserve Unix permission semantics: the socket file's mode controls who can
+//! connect.
+//!
+//! The stale file from a previous run must be removed before re-binding; the
+//! server does this automatically with `remove_file` on startup.
+//!
+//! Key syscalls: `bind(2)`, `listen(2)`, `accept(2)`, `read(2)`.
 //!
 //! Usage: `us_xfr_sv`
 //!

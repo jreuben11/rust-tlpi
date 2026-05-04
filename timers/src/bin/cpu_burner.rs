@@ -1,7 +1,14 @@
 //! TLPI §23 — CPU-intensive loop for timer testing (`cpu_burner`, TLPI §23.1).
 //!
-//! Spins on CPU for the given number of seconds (default 5), capped with `SIGALRM`.
-//! Prints approximate elapsed real time.
+//! A utility program that consumes CPU time, useful for testing POSIX timers,
+//! `SIGALRM`, `ITIMER_VIRTUAL`, and `ITIMER_PROF` signal delivery under load.
+//!
+//! The burn loop uses `alarm(2)` (which sends `SIGALRM` after N seconds) as a
+//! hard cap.  `SA_RESTART` is set on the handler so that slow system calls
+//! interrupted by `SIGALRM` are automatically restarted — appropriate here
+//! since we do not make any such calls inside the burn loop.
+//!
+//! Key syscalls: `sigaction(2)`, `alarm(2)`.
 //!
 //! Usage: `cpu_burner [seconds]`
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -33,11 +40,15 @@ fn main() -> Result<()> {
     // SAFETY: sigalrm_handler is async-signal-safe; SA_RESTART is appropriate here.
     unsafe { sigaction(Signal::SIGALRM, &sa) }.map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
 
-    alarm::set(secs); // arm SIGALRM to cap burn duration; previous alarm discarded
+    // alarm(2) schedules SIGALRM after secs seconds; any previous alarm is cancelled.
+    // The handler will set STOP=true, causing the loop below to exit.
+    alarm::set(secs);
 
     println!("Burning CPU for up to {secs}s...");
     let start = Instant::now();
 
+    // Tight spin: each iteration is a single atomic load + add — minimal overhead.
+    // Relaxed ordering is sufficient: no synchronisation with other threads needed.
     let mut counter: u64 = 0;
     loop {
         if STOP.load(Ordering::Relaxed) {

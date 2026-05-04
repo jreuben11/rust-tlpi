@@ -1,7 +1,17 @@
 //! Sockets — Linux abstract-namespace Unix sockets (`us_abstract_bind`, TLPI §57.6).
 //!
-//! Creates an abstract-namespace `SOCK_STREAM` socket (name starts with `\0`)
-//! and demonstrates that no socket file appears in the filesystem.
+//! Linux extends Unix-domain sockets with an "abstract namespace": names that
+//! begin with a NUL byte (`\0`) exist only in kernel memory, not on the
+//! filesystem.  Benefits:
+//! - No cleanup needed: the kernel removes the name when all fds are closed.
+//! - No permission issues: any process can bind or connect (subject to normal
+//!   socket peer permission rules, not file permissions).
+//! - Avoids stale socket files after a crash.
+//!
+//! The `\0` prefix means the name never appears in `ls /tmp` or similar.
+//! This is a Linux-only extension not available on macOS/BSDs.
+//!
+//! Key syscall: `bind(2)` with `sun_path[0] == '\0'`.
 //!
 //! Usage: `us_abstract_bind`
 use anyhow::{Context, Result};

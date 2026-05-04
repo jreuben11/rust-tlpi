@@ -3,6 +3,16 @@
 //! Opens the file named on the command line, binds to an abstract Unix stream
 //! socket, accepts one connection, and passes the open fd to the peer.
 //!
+//! `SCM_RIGHTS` fd passing works only over Unix-domain sockets (not TCP/UDP).
+//! The kernel duplicates the fd number into the receiver's file descriptor
+//! table; the receiver may end up with a different fd number than the sender.
+//! The file description (inode, offset, access mode) is shared.
+//!
+//! Abstract namespace (`\0rust_tlpi_scm_rights`): avoids filesystem cleanup;
+//! the socket disappears automatically when all references are closed.
+//!
+//! Key syscalls: `sendmsg(2)` with `SCM_RIGHTS` control message.
+//!
 //! Usage: `scm_rights_send <file>`
 use std::os::fd::AsFd as _;
 

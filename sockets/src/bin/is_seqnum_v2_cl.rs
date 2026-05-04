@@ -1,5 +1,11 @@
 //! Sockets — TCP sequence-number client v2 (`is_seqnum_v2_cl`, TLPI §59.12).
 //!
+//! Client for the v2 sequence-number server which demonstrates `SO_REUSEADDR`.
+//! Functionally identical to `is_seqnum_cl`; the v2 distinction is on the
+//! server side where `SO_REUSEADDR` allows immediate restart after crash.
+//!
+//! Key syscalls: `connect(2)`, `write(2)`, `read(2)`.
+//!
 //! Usage: `is_seqnum_v2_cl <host> <port> [seq-len]`
 use std::os::fd::AsFd as _;
 

@@ -1,3 +1,14 @@
+//! TLPI §Appendix C — Symbolic errno name lookup.
+//!
+//! Maps a raw errno integer (e.g. 22) to its symbolic name (e.g. `"EINVAL"`),
+//! mirroring TLPI's `ename.c` table.
+//!
+//! This is used in error-reporting helpers to print messages like
+//! "open: ENOENT (No such file or directory)" rather than raw numbers.
+//!
+//! The nix crate's `Errno::from_raw` covers all Linux errno values through its
+//! `Debug` implementation, which returns the symbolic name as a `&str`.
+//! This avoids maintaining a manual lookup table like the C version does.
 use nix::errno::Errno as NixErrno;
 
 /// Return the symbolic name (e.g. `"EINVAL"`) for a Linux errno value.

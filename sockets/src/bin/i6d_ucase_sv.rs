@@ -1,7 +1,14 @@
 //! Sockets — IPv6 UDP uppercase server (`i6d_ucase_sv`, TLPI §61.2).
 //!
-//! Binds to an IPv6 UDP socket, receives datagrams, uppercases them, and
-//! sends each one back to the sender.
+//! Demonstrates `AF_INET6` datagram (UDP) server design.  Because UDP has no
+//! connections, the server uses `recvfrom(2)` to obtain the sender's address
+//! alongside the data, then `sendto(2)` to reply directly to that address.
+//!
+//! `Ipv6Addr::UNSPECIFIED` (`::`): bind to all IPv6 interfaces, equivalent to
+//! `INADDR_ANY` for IPv4.  On dual-stack systems this may also accept IPv4
+//! mapped addresses (`::ffff:x.y.z.w`) depending on `IPV6_V6ONLY` setting.
+//!
+//! Key syscalls: `socket(2)`, `bind(2)`, `recvfrom(2)`, `sendto(2)`.
 //!
 //! Usage: `i6d_ucase_sv <port>`
 use std::os::fd::AsFd as _;
@@ -28,9 +35,12 @@ fn main() -> Result<()> {
 
     let mut buf = [0u8; 4096];
     loop {
+        // recvfrom(2) returns data + sender address; unlike recv(2) on a
+        // connected socket, this works for connectionless datagram sockets.
         let (n, _flags, src) =
             rustix::net::recvfrom(fd.as_fd(), &mut buf, RecvFlags::empty()).context("recvfrom")?;
         let upper: Vec<u8> = buf[..n].iter().map(u8::to_ascii_uppercase).collect();
+        // Only reply if we got a source address (always true for bound DGRAM sockets).
         if let Some(from) = src {
             rustix::net::sendto(fd.as_fd(), &upper, SendFlags::empty(), &from).context("sendto")?;
         }

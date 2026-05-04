@@ -1,8 +1,17 @@
-/// TLPI §55.3 — Byte-range locking helper (display current locks on a file).
-///
-/// Uses `F_GETLK` to query what lock (if any) would block a requested lock.
-///
-/// Usage: `region_locking` file {r|w} start length
+//! TLPI §55.3 — Querying byte-range locks with `fcntl(F_GETLK)`.
+//!
+//! `F_GETLK` answers the question: "would this `F_SETLK` request succeed?"
+//! You pass a `struct flock` describing the lock you want; the kernel modifies it
+//! in place to describe the first conflicting lock it finds. If no conflict exists
+//! the kernel sets `l_type` to `F_UNLCK`.
+//!
+//! This is useful for diagnostic tools and deadlock-detection: you can determine
+//! which PID holds a blocking lock without actually trying to acquire it.
+//! Note that `F_GETLK` is advisory — the conflicting lock may be released before
+//! a subsequent `F_SETLK`, so you still need to handle `EAGAIN` on the real attempt.
+//!
+//! Key syscalls: `open(2)`, `fcntl(F_GETLK)`.
+//! Usage: `region_locking file {r|w} start length`
 use std::os::fd::AsRawFd as _;
 
 use anyhow::{Context, Result};
@@ -43,6 +52,8 @@ fn run() -> Result<()> {
         l_pid: 0,
     };
 
+    // `F_GETLK` modifies `flock` in place: on return, `l_type == F_UNLCK` means no
+    // conflict; otherwise `l_pid`, `l_start`, and `l_len` describe the blocking lock.
     fcntl(fd.as_raw_fd(), FcntlArg::F_GETLK(&mut flock)).context("F_GETLK")?;
 
     #[allow(clippy::cast_possible_truncation)] // POSIX lock constants fit in i16
@@ -55,6 +66,8 @@ fn run() -> Result<()> {
         } else {
             "write"
         };
+        // `l_pid` is the PID of the process holding the conflicting lock; useful
+        // for correlating with `/proc/<pid>/fd` to identify the owner.
         println!(
             "Conflicting {kind} lock held by PID {}: start={} len={}",
             flock.l_pid, flock.l_start, flock.l_len

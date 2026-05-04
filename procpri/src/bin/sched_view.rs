@@ -1,4 +1,13 @@
-//! TLPI §35.3 — display scheduling policy and priority for given PIDs.
+//! TLPI §35.3 — Display scheduling policy and static priority for given PIDs.
+//!
+//! `sched_getscheduler(2)` returns the current policy constant for a thread.
+//! `sched_getparam(2)` fills a `sched_param` struct with the static priority
+//! (`sched_priority`), which is meaningful only for real-time policies
+//! (`SCHED_FIFO`/`RR`); for `SCHED_OTHER` it is always 0. Use alongside
+//! `sched_set` to verify policy changes, or run against any PID to inspect
+//! its scheduling class.
+//!
+//! Key syscalls: `sched_getscheduler(2)`, `sched_getparam(2)`.
 //!
 //! Usage: `sched_view pid...`
 use std::mem::MaybeUninit;

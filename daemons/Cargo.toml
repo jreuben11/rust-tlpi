@@ -1,0 +1,34 @@
+[package]
+name = "daemons"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow       = { workspace = true }
+rustix       = { workspace = true }
+nix          = { workspace = true }
+libc         = { workspace = true }
+tempfile     = { workspace = true }
+tlpi_common  = { path = "../tlpi_common" }
+
+[[bin]]
+name = "become_daemon"
+path = "src/bin/become_daemon.rs"
+
+[[bin]]
+name = "test_become_daemon"
+path = "src/bin/test_become_daemon.rs"
+
+[[bin]]
+name = "daemon_SIGHUP"
+path = "src/bin/daemon_SIGHUP.rs"
+
+[[bin]]
+name = "t_syslog"
+path = "src/bin/t_syslog.rs"
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

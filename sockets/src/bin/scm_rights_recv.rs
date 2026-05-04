@@ -1,7 +1,17 @@
 //! Sockets — receive file descriptor via `SCM_RIGHTS`, receiver (`scm_rights_recv`, TLPI §61.13).
 //!
 //! Connects to the abstract Unix stream socket, receives an open fd from the
-//! peer, and reads and prints the first 1024 bytes through that fd.
+//! peer via `SCM_RIGHTS`, and reads the file content through the transferred fd.
+//!
+//! The received fd is independent of the sender's fd: closing the sender's fd
+//! does not invalidate the receiver's copy.  Both fds share the same underlying
+//! open file description (same file offset), which is why reading from the
+//! received fd reads the file content even though this process never opened it.
+//!
+//! This mechanism is how privileged helpers (e.g. `systemd-socket-activation`)
+//! pass pre-opened privileged fds to unprivileged daemons.
+//!
+//! Key syscalls: `recvmsg(2)` with `SCM_RIGHTS` control message.
 //!
 //! Usage: `scm_rights_recv`
 use std::os::fd::AsFd as _;

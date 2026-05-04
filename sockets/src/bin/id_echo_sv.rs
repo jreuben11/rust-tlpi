@@ -1,6 +1,14 @@
 //! Sockets — UDP echo server (`id_echo_sv`, TLPI §61.1).
 //!
-//! Receives UDP datagrams and sends each one back to the sender.
+//! Illustrates the minimal structure of an iterative UDP server:
+//! bind to a port, then loop receiving datagrams and reflecting them back.
+//! Unlike a TCP server, there is no `listen`/`accept` — each datagram is
+//! independent and the server learns the client address from `recvfrom`.
+//!
+//! `INADDR_UNSPECIFIED` (0.0.0.0): accept packets arriving on any interface,
+//! which is the standard binding for a public server.
+//!
+//! Key syscalls: `socket(2)`, `bind(2)`, `recvfrom(2)`, `sendto(2)`.
 //!
 //! Usage: `id_echo_sv <port>`
 use std::os::fd::AsFd as _;

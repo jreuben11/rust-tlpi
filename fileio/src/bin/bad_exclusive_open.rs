@@ -1,7 +1,19 @@
-/// TLPI §5.3 — Race between open-then-check vs `O_EXCL` for exclusive file creation.
-///
-/// Demonstrates two processes racing; each tries the non-atomic "check then create"
-/// approach, illustrating why `O_EXCL | O_CREAT` is the correct idiom.
+//! TLPI §5.3 — TOCTOU race in exclusive file creation, and the `O_EXCL` fix.
+//!
+//! A common but broken pattern for exclusive file creation is: check whether the file
+//! exists with `stat(2)`, and if not, create it with `open(2)`. Between the `stat` and
+//! the `open` another process can create the same file — a classic Time-Of-Check /
+//! Time-Of-Use (TOCTOU) race that lets two processes both "win" the exclusive creation.
+//!
+//! The correct solution is `O_CREAT | O_EXCL`: the kernel performs the existence check
+//! and the creation as a single atomic operation. If the file already exists, `open(2)`
+//! fails with `EEXIST` and no race is possible.
+//!
+//! Run two instances of `bad` mode simultaneously on the same file to observe the race;
+//! run two instances of `good` mode to confirm only one succeeds.
+//!
+//! Key syscalls: `stat(2)`, `open(2)` with `O_CREAT | O_EXCL`.
+//! Usage: `bad_exclusive_open {bad|good} filename`
 use std::os::fd::AsFd as _;
 
 use anyhow::{Context, Result};
@@ -9,7 +21,9 @@ use rustix::fs::{Mode, OFlags, open, stat};
 use rustix::io::write;
 
 fn exclusive_open_bad(path: &str) -> Result<()> {
-    // Non-atomic: check existence, then create — TOCTOU race.
+    // Non-atomic check: `stat(2)` succeeds iff the file exists.
+    // Between this check and the `open` below, another process can create the file —
+    // both processes then open it without error, defeating "exclusive" creation.
     if stat(path).is_ok() {
         anyhow::bail!("{path}: file already exists (non-atomic check)");
     }
@@ -28,7 +42,9 @@ fn exclusive_open_bad(path: &str) -> Result<()> {
 }
 
 fn exclusive_open_good(path: &str) -> Result<()> {
-    // Atomic: O_EXCL | O_CREAT — fails if file already exists.
+    // `O_EXCL | O_CREAT` is an atomic test-and-create: the kernel checks existence
+    // and creates the file in one indivisible step. If the file already exists,
+    // `open(2)` returns `EEXIST` immediately — no window for a race.
     let fd = open(
         path,
         OFlags::WRONLY | OFlags::CREATE | OFlags::EXCL,

@@ -1,4 +1,12 @@
-//! TLPI §44.2 — `pipe(2)`, parent writes, child reads.
+//! TLPI §44.2 — Unidirectional anonymous pipe between parent and child.
+//!
+//! Demonstrates the fundamental pipe pattern: `pipe(2)` creates two file
+//! descriptors sharing a kernel ring buffer. After `fork(2)` both ends are
+//! duplicated into the child; each process closes the end it does not use so
+//! that exactly one writer and one reader own the pipe. The child detects EOF
+//! when the parent closes its write end and the buffer drains.
+//!
+//! Key syscalls: `pipe(2)`, `fork(2)`, `read(2)`, `write(2)`, `waitpid(2)`.
 //!
 //! Usage: `simple_pipe <string>`
 use std::fs::File;
@@ -17,7 +25,9 @@ fn main() -> Result<()> {
     }
     let msg = args[1].as_bytes().to_vec();
     let (read_fd, write_fd) = pipe().context("pipe")?;
-    // Convert to raw ints (Copy) so both fork arms can reference them.
+    // `pipe(2)` allocates a kernel buffer (default 64 KiB on Linux) and two
+    // file-descriptor slots. Both fds are duplicated across fork, so each
+    // process must explicitly close the end it does not own.
     let rfd = read_fd.into_raw_fd();
     let wfd = write_fd.into_raw_fd();
 
@@ -31,6 +41,9 @@ fn main() -> Result<()> {
             Err(e).context("fork")
         }
         Ok(ForkResult::Child) => {
+            // Closing the write end in the child is critical: if any process
+            // holds the write end open, `read(2)` on the read end will never
+            // return 0 (EOF), causing the child to block forever.
             // SAFETY: wfd is valid; child doesn't use the write end.
             unsafe { libc::close(wfd) };
             // SAFETY: rfd is valid and exclusively owned in this child after fork.
@@ -42,12 +55,16 @@ fn main() -> Result<()> {
             unsafe { libc::_exit(libc::EXIT_SUCCESS) };
         }
         Ok(ForkResult::Parent { .. }) => {
+            // Closing the read end in the parent avoids a spurious extra
+            // reference; it also means the child gets SIGPIPE if the parent
+            // tries to write after the child exits.
             // SAFETY: rfd is valid; parent doesn't use the read end.
             unsafe { libc::close(rfd) };
             // SAFETY: wfd is valid and exclusively owned in the parent after fork.
             let mut writer = unsafe { File::from_raw_fd(wfd) };
             writer.write_all(&msg).context("write")?;
-            drop(writer); // close write end → child sees EOF
+            // Dropping the writer closes the write fd, sending EOF to the child.
+            drop(writer);
             wait().context("wait")?;
             Ok(())
         }

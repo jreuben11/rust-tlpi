@@ -1,6 +1,14 @@
-/// TLPI §49.4 — File copy via two `mmap` regions.
-///
-/// Usage: `mmcopy` src dst
+//! TLPI §49.4 — file copy via two `mmap(2)` regions.
+//!
+//! Two mappings are established: the source file as `MAP_PRIVATE | PROT_READ`, and
+//! the destination file as `MAP_SHARED | PROT_READ | PROT_WRITE`. A `copy_from_slice`
+//! then copies the data entirely in user space — the kernel writes dirty pages from the
+//! shared destination mapping back to the file automatically (writeback via `msync` or
+//! at `munmap` time). No explicit `write(2)` loop is needed.
+//! `ftruncate(2)` must pre-extend the destination file to the source length before
+//! mapping it, because `mmap` cannot extend a file — mapping past EOF causes SIGBUS.
+//!
+//! Usage: `mmcopy src dst`
 use std::os::fd::AsFd as _;
 
 use anyhow::{Context, Result};
@@ -31,8 +39,11 @@ fn run() -> Result<()> {
         Mode::from_bits_retain(0o644),
     )
     .with_context(|| format!("opening {dst_path}"))?;
+    // ftruncate extends the destination file to `len` bytes (filling with zeros).
+    // Without this, accessing any mapped page past the current EOF would deliver SIGBUS.
     ftruncate(dst_fd.as_fd(), len as u64).context("ftruncate dst")?;
 
+    // MAP_PRIVATE for the source: reads don't affect the source file; copy-on-write for writes.
     // SAFETY: both fds are valid; lengths match; offsets are 0.
     let src_addr = unsafe {
         mmap(
@@ -45,6 +56,8 @@ fn run() -> Result<()> {
         )
         .context("mmap src")?
     };
+    // MAP_SHARED for the destination: writes to this mapping are propagated to the file.
+    // The kernel marks pages dirty and flushes them to disk during munmap or explicit msync.
     let dst_addr = unsafe {
         mmap(
             std::ptr::null_mut(),
@@ -59,6 +72,7 @@ fn run() -> Result<()> {
 
     let src_slice = unsafe { std::slice::from_raw_parts(src_addr.cast::<u8>(), len) };
     let dst_slice = unsafe { std::slice::from_raw_parts_mut(dst_addr.cast::<u8>(), len) };
+    // This memcpy-like operation writes through the shared mapping directly into the page cache.
     dst_slice.copy_from_slice(src_slice);
 
     // SAFETY: addrs from mmap; lengths match.

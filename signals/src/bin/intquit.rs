@@ -1,11 +1,18 @@
+//! TLPI §20.3 — `SIGINT` and `SIGQUIT` handlers.
+//!
+//! Demonstrates the difference between two keyboard-generated signals:
+//! - `SIGINT` (Ctrl-C, signal 2): default action is process termination.
+//! - `SIGQUIT` (Ctrl-\\, signal 3): default action is termination *with core dump*.
+//!
+//! Both are overridden here with custom handlers to show that user code can
+//! intercept them.  The program self-sends each signal via `kill(getpid(), ...)`,
+//! which is equivalent to a user pressing the key but works non-interactively.
+//!
+//! Key concept: `sigaction(2)` is preferred over the older `signal(2)` because
+//! it has well-defined semantics across all POSIX systems (no implicit restoring
+//! to default, consistent blocking behaviour).
 use std::sync::atomic::{AtomicU32, Ordering};
 
-/// TLPI §20.3 — `SIGINT` and `SIGQUIT` handlers.
-///
-/// `SIGINT` (Ctrl-C): normally terminates; we catch and count it.
-/// `SIGQUIT` (Ctrl-\\): normally terminates with core dump; we catch it.
-///
-/// Self-sends both signals to demonstrate, then exits cleanly.
 use anyhow::Result;
 use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, sigaction};
 
@@ -31,6 +38,8 @@ fn main() -> Result<()> {
     let install = |sig, handler: extern "C" fn(libc::c_int)| {
         let sa = SigAction::new(
             SigHandler::Handler(handler),
+            // SaFlags::empty(): no SA_RESTART, no SA_SIGINFO, no SA_NOCLDSTOP.
+            // The empty mask means other signals are not blocked during handler execution.
             SaFlags::empty(),
             SigSet::empty(),
         );
@@ -41,6 +50,9 @@ fn main() -> Result<()> {
     install(Signal::SIGINT, int_handler)?;
     install(Signal::SIGQUIT, quit_handler)?;
 
+    // kill(pid, sig) delivers the signal synchronously when pid == getpid():
+    // the kernel marks the signal pending and the scheduler delivers it before
+    // returning to userspace — so the handler runs *inside* this call on Linux.
     // SAFETY: getpid/kill are always safe.
     unsafe { libc::kill(libc::getpid(), libc::SIGINT) };
     unsafe { libc::kill(libc::getpid(), libc::SIGQUIT) };

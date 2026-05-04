@@ -1,4 +1,13 @@
-//! TLPI §36.2 exercise — execute a command and print its resource usage.
+//! TLPI §36.2 exercise — Execute a command and print its resource usage.
+//!
+//! After `wait(2)` (or `waitpid(2)`) returns, `getrusage(RUSAGE_CHILDREN)`
+//! returns accumulated resource usage for all waited-for children. Before
+//! `wait(2)`, the struct is zeroed — the kernel does not update it for
+//! running children, only for those that have been reaped. This binary forks,
+//! execs the given command, waits for it, then prints `RUSAGE_CHILDREN` to
+//! show the command's actual CPU time, page faults, and context switches.
+//!
+//! Key syscalls: `fork(2)`, `execvp(3)`, `wait(2)`, `getrusage(2)`.
 //!
 //! Usage: `rusage command [arg...]`
 use std::ffi::CString;
@@ -31,6 +40,8 @@ fn main() {
         }
         ForkResult::Parent { child } => {
             println!("Command PID: {child}");
+            // `wait(2)` reaps the child; only after this call does the kernel
+            // transfer the child's resource usage into `RUSAGE_CHILDREN`.
             wait().expect("wait");
 
             let ru = getrusage(UsageWho::RUSAGE_CHILDREN).expect("getrusage");

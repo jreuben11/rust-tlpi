@@ -1,11 +1,16 @@
-//! TLPI §35.3 exercise — `SCHED_FIFO` preemption demo.
+//! TLPI §35.3 exercise — `SCHED_FIFO` real-time scheduler preemption demo.
+//!
+//! `SCHED_FIFO` is one of Linux's real-time scheduling policies. A `SCHED_FIFO`
+//! thread runs until it blocks, calls `sched_yield(2)`, or is preempted by a
+//! higher-priority real-time thread. Two equal-priority `SCHED_FIFO` processes
+//! on the same CPU demonstrate pure FIFO ordering: the first to run continues
+//! until it voluntarily yields, then the other gets the CPU. Both are pinned
+//! to the same CPU via `sched_setaffinity(2)` so the demo works on SMP systems.
+//! Requires `CAP_SYS_NICE` or `RLIMIT_RTPRIO > 0`.
+//!
+//! Key syscalls: `sched_setscheduler(2)`, `sched_setaffinity(2)`, `sched_yield(2)`.
 //!
 //! Usage: `demo_sched_fifo`  (must run as root or with `RLIMIT_RTPRIO` set)
-//!
-//! Creates two `SCHED_FIFO` processes on the same CPU. Each burns CPU in 0.25 s
-//! increments, yielding every 1 s, and terminates after 3 s of CPU time.
-//!
-//! Requires `CAP_SYS_NICE` or appropriate `RLIMIT_RTPRIO`.
 use std::mem::MaybeUninit;
 
 use nix::sched::{CpuSet, sched_setaffinity};
@@ -55,12 +60,14 @@ fn use_cpu(label: &str) {
 }
 
 fn main() {
-    // Pin all processes to CPU 1 so they run sequentially on a multi-CPU system.
+    // Both processes must be on the same CPU; otherwise they run in parallel on
+    // different cores and the FIFO ordering is not visible.
     let mut cpuset = CpuSet::new();
     cpuset.set(1).expect("CpuSet::set");
     sched_setaffinity(Pid::from_raw(0), &cpuset).expect("sched_setaffinity");
 
-    // Set a 50 s CPU time limit as a safety net for runaway RT processes.
+    // `RLIMIT_CPU` provides a hard wall-clock kill in case the RT loop spins
+    // indefinitely (e.g., if affinity is overridden by the kernel).
     setrlimit(
         Resource::Cpu,
         Rlimit {
@@ -70,7 +77,8 @@ fn main() {
     )
     .expect("setrlimit");
 
-    // Switch to lowest SCHED_FIFO priority.
+    // `SCHED_FIFO` priority range is 1..=99 on Linux; using the minimum (1)
+    // ensures we do not starve other RT processes at higher priorities.
     // SAFETY: sched_get_priority_min is always safe to call.
     let min_prio = unsafe { libc::sched_get_priority_min(libc::SCHED_FIFO) };
     if min_prio == -1 {

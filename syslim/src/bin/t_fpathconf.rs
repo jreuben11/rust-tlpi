@@ -1,5 +1,17 @@
 //! TLPI §11.1 — `fpathconf(3)` per-filesystem limits via `nix`.
 //!
+//! `fpathconf(3)` (and `pathconf(3)`) return filesystem-dependent limits and
+//! options for a specific file or directory.  Unlike `sysconf(3)` which gives
+//! system-wide limits, `fpathconf` can return different values for different
+//! filesystems mounted on the same system:
+//! - `NAME_MAX`: maximum length of a filename component (255 on most Linux FS).
+//! - `PATH_MAX`: maximum length of a full path (4096 on most Linux FS).
+//! - `LINK_MAX`: maximum hard-link count for a file.
+//! - `CHOWN_RESTRICTED`: non-zero if only root can change file ownership.
+//! - `NO_TRUNC`: non-zero if long names produce ENAMETOOLONG rather than truncation.
+//!
+//! Key function: `fpathconf(3)`. Crate: `nix::unistd::fpathconf`.
+//!
 //! Usage: `t_fpathconf` file
 use std::os::fd::AsFd as _;
 
