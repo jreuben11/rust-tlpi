@@ -1,0 +1,22 @@
+[package]
+name = "acl"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow     = { workspace = true }
+posix-acl  = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[bin]]
+name = "acl_view"
+path = "src/bin/acl_view.rs"
+
+[[bin]]
+name = "acl_update"
+path = "src/bin/acl_update.rs"
+
+[lints]
+workspace = true

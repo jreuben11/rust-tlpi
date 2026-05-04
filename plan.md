@@ -470,8 +470,8 @@ Crate: `rustix::fs`
 ### `acl/` — POSIX Access Control Lists
 Crate: `posix-acl`
 
-- [ ] `acl_view` → `acl_view.rs` — `acl_get_file`, display ACL entries `[B]`
-- [ ] `acl_update` → `acl_update.rs` — `acl_set_file`, modify ACL entries `[B]`
+- [x] `acl_view` → `acl_view.rs` — `acl_get_file`, display ACL entries `[B]`
+- [x] `acl_update` → `acl_update.rs` — `acl_set_file`, modify ACL entries `[B]`
 
 ---
 
