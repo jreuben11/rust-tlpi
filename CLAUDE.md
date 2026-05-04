@@ -15,13 +15,14 @@ cargo nextest run -p fileio                                      # single worksp
 cargo run -p fileio --bin copy -- src dst                       # run a specific binary
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # lints — all warnings are errors
 cargo fmt --check                                                # formatting gate
-cargo llvm-cov nextest --workspace --html                        # coverage report (HTML)
-cargo cov-check                                                  # coverage gate (CI) — alias in .cargo/config.toml
+just cov-html                                                    # coverage report (HTML) — uses exclusion list in justfile
+just cov                                                         # coverage gate (CI) — exclusion list in justfile
 ```
 
 Install tools if not present:
 ```bash
 cargo install cargo-nextest cargo-llvm-cov cargo-deny cargo-machete
+cargo install just
 ```
 
 ## Security and quality tooling
@@ -40,12 +41,12 @@ cargo fmt --check                                                # 1. formatting
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # 2. lints
 cargo check --workspace                                          # 3. compile
 cargo nextest run --workspace                                    # 4. all unit tests
-cargo cov-check                                                  # 5. coverage — alias in .cargo/config.toml
+just cov                                                         # 5. coverage gate — exclusion list lives in justfile
 ```
 
-Convenience alias (`.cargo/config.toml`):
+Convenience alias (runs all five steps):
 ```bash
-cargo check-all
+just        # or: cargo check-all
 ```
 
 Never commit with failing tests or clippy warnings. If a test must be skipped temporarily,
@@ -423,8 +424,8 @@ For parsing code or syscall argument validation, add `proptest` targets:
 Minimum **80% line coverage** per crate, measured with `cargo-llvm-cov`.
 
 ```bash
-cargo llvm-cov nextest --workspace --html   # view report (HTML)
-cargo cov-check                             # gate — alias defined in .cargo/config.toml
+just cov-html   # view report (HTML)
+just cov        # gate — exclusion list in justfile
 ```
 
 Coverage exclusions and why:
@@ -488,7 +489,8 @@ path = "src/bin/seek_io.rs"
 rust-tlpi/
   Cargo.toml              # workspace root — lists all members
   Cargo.lock              # committed (application workspace)
-  .cargo/config.toml      # alias: cargo check-all
+  .cargo/config.toml      # thin aliases delegating to just
+  justfile                # quality-gate recipes + coverage exclusion list
   tlpi_common/            # shared utility crate
     Cargo.toml
     src/lib.rs
@@ -552,7 +554,7 @@ Recommended VS Code settings (`.vscode/settings.json`):
 [ ] cargo fmt --check passes
 [ ] cargo clippy --workspace --all-targets --all-features -- -D warnings passes
 [ ] cargo nextest run --workspace passes (zero failures)
-[ ] cargo cov-check passes (alias in .cargo/config.toml)
+[ ] just cov passes (exclusion list in justfile)
 [ ] No todo!() or unimplemented!() left in non-stub code
 [ ] No #[ignore] without a reason comment and plan.md tracking item
 [ ] plan.md checklist items checked off for work done in this PR
