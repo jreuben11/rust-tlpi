@@ -456,6 +456,8 @@ Coverage exclusions and why:
 - `self_pipe.rs` — requires `O_ASYNC` / `SIGIO` on a real terminal fd
 - `modify_env.rs`, `t_getenv.rs`, `t_getopt.rs` — thin demos with no testable logic beyond happy-path main()
 - `is_seqnum_sv.rs`, `is_seqnum_v2_sv.rs`, `is_echo_sv.rs`, `is_echo_v2_sv.rs`, `id_echo_sv.rs`, `ud_ucase_sv.rs`, `us_xfr_sv.rs`, `us_xfr_v2_sv.rs`, `i6d_ucase_sv.rs` — server binaries that loop indefinitely waiting for clients; tests use them via `spawn()`/`kill()` so only the client-side is instrumented
+- `dnotify.rs` — `[C]`-tagged; only the usage-error path is tested (requires real directory args + SIGIO delivery)
+- `fanotify_basic.rs`, `fanotify_pidfd.rs`, `fanotify_errors.rs`, `fanotify_rename.rs` — require `CAP_SYS_ADMIN`; tests are `#[ignore]`
 
 ---
 

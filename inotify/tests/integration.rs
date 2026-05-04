@@ -1,0 +1,155 @@
+use std::process::Command;
+use std::time::Duration;
+
+use tempfile::tempdir;
+
+// ── demo_inotify ──────────────────────────────────────────────────────────────
+
+#[test]
+fn test_demo_inotify_detects_create() {
+    let dir = tempdir().unwrap();
+    let dir_path = dir.path().to_str().unwrap().to_string();
+
+    // Spawn demo_inotify watching the temp dir, exit after 1 read batch.
+    let child = Command::new(env!("CARGO_BIN_EXE_demo_inotify"))
+        .args(["-n", "1", &dir_path])
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .expect("spawn demo_inotify");
+
+    // Give it a moment to register the watch.
+    std::thread::sleep(Duration::from_millis(100));
+
+    // Trigger an IN_CREATE event.
+    std::fs::write(dir.path().join("trigger.txt"), b"hello").unwrap();
+
+    let out = child.wait_with_output().expect("wait demo_inotify");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("Watching"), "stdout: {s}");
+    assert!(s.contains("IN_CREATE"), "stdout: {s}");
+}
+
+// ── inotify_dtree ─────────────────────────────────────────────────────────────
+
+#[test]
+fn test_inotify_dtree_watches_subtree() {
+    let dir = tempdir().unwrap();
+    let sub = dir.path().join("sub");
+    std::fs::create_dir(&sub).unwrap();
+
+    let dir_path = dir.path().to_str().unwrap().to_string();
+
+    let child = Command::new(env!("CARGO_BIN_EXE_inotify_dtree"))
+        .args(["-n", "1", &dir_path])
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .expect("spawn inotify_dtree");
+
+    std::thread::sleep(Duration::from_millis(100));
+
+    // Trigger an event in the subdirectory.
+    std::fs::write(sub.join("file.txt"), b"data").unwrap();
+
+    let out = child.wait_with_output().expect("wait inotify_dtree");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("Watching subtree"), "stdout: {s}");
+}
+
+// ── rand_dtree ────────────────────────────────────────────────────────────────
+
+#[test]
+fn test_rand_dtree_runs_operations() {
+    let dir = tempdir().unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_rand_dtree"))
+        .args([dir.path().to_str().unwrap(), "6", "0"])
+        .output()
+        .expect("rand_dtree");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("operations on"), "stdout: {s}");
+}
+
+// ── dnotify ───────────────────────────────────────────────────────────────────
+
+#[test]
+fn test_dnotify_exits_with_usage_when_no_args() {
+    let out = Command::new(env!("CARGO_BIN_EXE_dnotify"))
+        .output()
+        .expect("dnotify");
+    assert!(!out.status.success(), "expected failure without args");
+}
+
+// ── fanotify ─────────────────────────────────────────────────────────────────
+
+#[test]
+#[ignore = "requires CAP_SYS_ADMIN; run with TLPI_ALLOW_DESTRUCTIVE=1 in a privileged container"]
+fn test_fanotify_basic_monitors_mount() {
+    assert!(
+        std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok(),
+        "set TLPI_ALLOW_DESTRUCTIVE=1 and run with CAP_SYS_ADMIN"
+    );
+    let dir = tempdir().unwrap();
+    let child = Command::new(env!("CARGO_BIN_EXE_fanotify_basic"))
+        .args(["-n", "1", dir.path().to_str().unwrap()])
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .expect("fanotify_basic");
+    std::thread::sleep(Duration::from_millis(100));
+    std::fs::write(dir.path().join("t.txt"), b"x").unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("Monitoring"), "stdout: {s}");
+}
+
+#[test]
+#[ignore = "requires CAP_SYS_ADMIN; run with TLPI_ALLOW_DESTRUCTIVE=1 in a privileged container"]
+fn test_fanotify_pidfd_monitors_mount() {
+    assert!(std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok());
+    let dir = tempdir().unwrap();
+    let child = Command::new(env!("CARGO_BIN_EXE_fanotify_pidfd"))
+        .args(["-n", "1", dir.path().to_str().unwrap()])
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .expect("fanotify_pidfd");
+    std::thread::sleep(Duration::from_millis(100));
+    std::fs::write(dir.path().join("t.txt"), b"x").unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+}
+
+#[test]
+#[ignore = "requires CAP_SYS_ADMIN + kernel 5.16; run with TLPI_ALLOW_DESTRUCTIVE=1"]
+fn test_fanotify_errors_monitors_mount() {
+    assert!(std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok());
+    let out = Command::new(env!("CARGO_BIN_EXE_fanotify_errors"))
+        .args(["-n", "1", "/"])
+        .output()
+        .expect("fanotify_errors");
+    assert!(out.status.success());
+}
+
+#[test]
+#[ignore = "requires CAP_SYS_ADMIN + kernel 5.17; run with TLPI_ALLOW_DESTRUCTIVE=1"]
+fn test_fanotify_rename_monitors_mount() {
+    assert!(std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok());
+    let dir = tempdir().unwrap();
+    let child = Command::new(env!("CARGO_BIN_EXE_fanotify_rename"))
+        .args(["-n", "1", dir.path().to_str().unwrap()])
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .expect("fanotify_rename");
+    std::thread::sleep(Duration::from_millis(100));
+    let src = dir.path().join("a.txt");
+    let dst = dir.path().join("b.txt");
+    std::fs::write(&src, b"x").unwrap();
+    std::fs::rename(&src, &dst).unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+}

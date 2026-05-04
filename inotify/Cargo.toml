@@ -1,0 +1,48 @@
+[package]
+name = "inotify"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow   = { workspace = true }
+rustix   = { workspace = true }
+nix      = { workspace = true }
+libc     = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[bin]]
+name = "demo_inotify"
+path = "src/bin/demo_inotify.rs"
+
+[[bin]]
+name = "inotify_dtree"
+path = "src/bin/inotify_dtree.rs"
+
+[[bin]]
+name = "dnotify"
+path = "src/bin/dnotify.rs"
+
+[[bin]]
+name = "rand_dtree"
+path = "src/bin/rand_dtree.rs"
+
+[[bin]]
+name = "fanotify_basic"
+path = "src/bin/fanotify_basic.rs"
+
+[[bin]]
+name = "fanotify_pidfd"
+path = "src/bin/fanotify_pidfd.rs"
+
+[[bin]]
+name = "fanotify_errors"
+path = "src/bin/fanotify_errors.rs"
+
+[[bin]]
+name = "fanotify_rename"
+path = "src/bin/fanotify_rename.rs"
+
+[lints]
+workspace = true

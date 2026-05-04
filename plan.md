@@ -478,14 +478,14 @@ Crate: `posix-acl`
 ### `inotify/` — File event notification
 Crate: `rustix::fs` (inotify), `nix` (fanotify)
 
-- [ ] `demo_inotify` → `demo_inotify.rs` — `inotify_init1`, `inotify_add_watch`, event loop
-- [ ] `inotify_dtree` → `inotify_dtree.rs` — watch entire directory tree recursively
-- [ ] `dnotify` → `dnotify.rs` — legacy `fcntl(F_NOTIFY)` directory notification `[C]`
-- [ ] `rand_dtree` → `rand_dtree.rs` — randomly modify directory tree (test helper) `[B]`
-- [ ] `fanotify_basic` → `fanotify_basic.rs` — `fanotify_init`/`fanotify_mark` (new)
-- [ ] `fanotify_pidfd` → `fanotify_pidfd.rs` — `FAN_REPORT_PIDFD` (5.15, new)
-- [ ] `fanotify_errors` → `fanotify_errors.rs` — `FAN_FS_ERROR` (5.16, new)
-- [ ] `fanotify_rename` → `fanotify_rename.rs` — `FAN_RENAME` + `FAN_REPORT_TARGET_FID` (5.17, new)
+- [x] `demo_inotify` → `demo_inotify.rs` — `inotify_init1`, `inotify_add_watch`, event loop
+- [x] `inotify_dtree` → `inotify_dtree.rs` — watch entire directory tree recursively
+- [x] `dnotify` → `dnotify.rs` — legacy `fcntl(F_NOTIFY)` directory notification `[C]`
+- [x] `rand_dtree` → `rand_dtree.rs` — randomly modify directory tree (test helper) `[B]`
+- [x] `fanotify_basic` → `fanotify_basic.rs` — `fanotify_init`/`fanotify_mark` (new)
+- [x] `fanotify_pidfd` → `fanotify_pidfd.rs` — `FAN_REPORT_PIDFD` (5.15, new)
+- [x] `fanotify_errors` → `fanotify_errors.rs` — `FAN_FS_ERROR` (5.16, new)
+- [x] `fanotify_rename` → `fanotify_rename.rs` — `FAN_RENAME` + `FAN_REPORT_TARGET_FID` (5.17, new)
 
 ---
 
