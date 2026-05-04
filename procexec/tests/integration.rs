@@ -65,6 +65,61 @@ fn vfork_fd_test_confirms_fd_independence() {
 }
 
 #[test]
+fn t_execl_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_t_execl"))
+        .output()
+        .expect("t_execl failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    // After execv, printenv prints the modified USER value.
+    assert!(stdout.contains("britta"), "stdout: {stdout}");
+}
+
+#[test]
+fn t_execle_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_t_execle"))
+        .output()
+        .expect("t_execle failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("salut"), "stdout: {stdout}");
+    assert!(stdout.contains("adieu"), "stdout: {stdout}");
+}
+
+#[test]
+fn t_execlp_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_t_execlp"))
+        .output()
+        .expect("t_execlp failed");
+    // execvp of printenv should succeed; USER may be empty in CI but printenv
+    // exits 0 even when the variable is unset.
+    assert!(out.status.success(), "status: {:?}", out.status);
+}
+
+#[test]
+fn execlp_path_search() {
+    let out = Command::new(env!("CARGO_BIN_EXE_execlp"))
+        .args(["echo", "hello", "from", "execlp"])
+        .output()
+        .expect("execlp failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("hello"), "stdout: {stdout}");
+}
+
+#[test]
+fn necho_prints_argv() {
+    let out = Command::new(env!("CARGO_BIN_EXE_necho"))
+        .args(["foo", "bar"])
+        .output()
+        .expect("necho failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("argv[1] = foo"), "stdout: {stdout}");
+    assert!(stdout.contains("argv[2] = bar"), "stdout: {stdout}");
+}
+
+#[test]
 fn t_fork_runs() {
     let out = Command::new(env!("CARGO_BIN_EXE_t_fork"))
         .output()

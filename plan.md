@@ -650,13 +650,13 @@ Crate: `rustix::process`, `std::process`
 - [x] `fork_sig_sync` → `fork_sig_sync.rs` — synchronize parent/child via signal `[C]`
 - [x] `fork_file_sharing` → `fork_file_sharing.rs` — shared file offset after fork `[B]`
 - [x] `fork_stdio_buf` → `fork_stdio_buf.rs` — stdio buffer duplication hazard after fork
-- [ ] `t_execl` → `t_execl.rs` — `execl(3)` exec family
-- [ ] `t_execle` → `t_execle.rs` — `execle(3)` with custom environment
-- [ ] `t_execlp` → `t_execlp.rs` — `execlp(3)` PATH search
+- [x] `t_execl` → `t_execl.rs` — `execl(3)` exec family
+- [x] `t_execle` → `t_execle.rs` — `execle(3)` with custom environment
+- [x] `t_execlp` → `t_execlp.rs` — `execlp(3)` PATH search
 - [x] `t_execve` → `t_execve.rs` — `execve(2)` direct syscall
-- [ ] `execlp` → `execlp.rs` — exec with PATH demonstration
+- [x] `execlp` → `execlp.rs` — exec with PATH demonstration
 - [x] `envargs` → `envargs.rs` — print argv and envp after exec
-- [ ] `necho` → `necho.rs` — echo args without trailing newline
+- [x] `necho` → `necho.rs` — echo args without trailing newline
 - [x] `closeonexec` → `closeonexec.rs` — `FD_CLOEXEC` / `O_CLOEXEC` flag
 - [x] `child_status` → `child_status.rs` — decode `waitpid(2)` status with `WIFEXITED` etc.
 - [ ] `print_wait_status` → `print_wait_status.rs` — pretty-print wait status

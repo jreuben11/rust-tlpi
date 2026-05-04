@@ -56,5 +56,25 @@ path = "src/bin/t_vfork.rs"
 name = "vfork_fd_test"
 path = "src/bin/vfork_fd_test.rs"
 
+[[bin]]
+name = "t_execl"
+path = "src/bin/t_execl.rs"
+
+[[bin]]
+name = "t_execle"
+path = "src/bin/t_execle.rs"
+
+[[bin]]
+name = "t_execlp"
+path = "src/bin/t_execlp.rs"
+
+[[bin]]
+name = "execlp"
+path = "src/bin/execlp.rs"
+
+[[bin]]
+name = "necho"
+path = "src/bin/necho.rs"
+
 [lints]
 workspace = true
