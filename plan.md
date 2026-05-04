@@ -543,8 +543,8 @@ Crate: `rustix::mm`
 - [x] `mmcopy` → `mmcopy.rs` — file copy via two `mmap` regions `[B]`
 - [x] `mmcat` → `mmcat.rs` — `mmap` + `write` to stdout
 - [x] `anon_mmap` → `anon_mmap.rs` — `MAP_ANONYMOUS` shared between parent/child
-- [ ] `t_remap_file_pages` → `t_remap_file_pages.rs` — `remap_file_pages(2)` (deprecated kernel API) `[B]`
-- [ ] `memfd_secret` → `memfd_secret.rs` — `memfd_secret(2)` secret memory region (5.14, new)
+- [x] `t_remap_file_pages` → `t_remap_file_pages.rs` — `remap_file_pages(2)` (deprecated kernel API) `[B]`
+- [x] `memfd_secret` → `memfd_secret.rs` — `memfd_secret(2)` secret memory region (5.14, new)
 
 ---
 
@@ -554,7 +554,7 @@ Crate: `rustix::mm`
 - [x] `t_mprotect` → `t_mprotect.rs` — `mprotect(2)` change page permissions
 - [x] `memlock` → `memlock.rs` — `mlock(2)` / `munlock(2)` / `mlockall(2)` `[C]`
 - [x] `madvise_dontneed` → `madvise_dontneed.rs` — `madvise(MADV_DONTNEED)` `[B]`
-- [ ] `mseal` → `mseal.rs` — `mseal(2)` seal VMA permanently (6.8, new)
+- [x] `mseal` → `mseal.rs` — `mseal(2)` seal VMA permanently (6.8, new)
 
 ---
 

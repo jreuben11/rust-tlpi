@@ -24,5 +24,9 @@ path = "src/bin/memlock.rs"
 name = "madvise_dontneed"
 path = "src/bin/madvise_dontneed.rs"
 
+[[bin]]
+name = "mseal"
+path = "src/bin/mseal.rs"
+
 [lints]
 workspace = true

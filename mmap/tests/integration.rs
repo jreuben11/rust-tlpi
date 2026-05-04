@@ -1,5 +1,54 @@
 use tempfile::tempdir;
 
+// ── t_remap_file_pages ────────────────────────────────────────────────────────
+
+#[test]
+fn test_t_remap_file_pages_reverses_pages() {
+    let dir = tempdir().unwrap();
+    let f = dir.path().join("rfp.tmp");
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_t_remap_file_pages"))
+        .arg(f.to_str().unwrap())
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8_lossy(&out.stdout);
+    // Before remap page order is a-b-c; after remap it is c-b-a.
+    assert!(s.contains("Before remap: byte[0]=a"), "stdout: {s}");
+    assert!(s.contains("After  remap: byte[0]=c"), "stdout: {s}");
+    assert!(s.contains("byte[2*page]=a"), "stdout: {s}");
+}
+
+// ── memfd_secret ─────────────────────────────────────────────────────────────
+
+#[test]
+fn test_memfd_secret_writes_and_reads_back() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_memfd_secret"))
+        .output()
+        .unwrap();
+    if !out.status.success() {
+        // memfd_secret requires kernel 5.14+ with secretmem enabled; skip gracefully.
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        if stderr.contains("ENOSYS") || stderr.contains("Function not implemented") {
+            eprintln!("memfd_secret not supported on this kernel — skipping");
+            return;
+        }
+    }
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("wrote and read back"), "stdout: {s}");
+    assert!(s.contains("secret memory unmapped"), "stdout: {s}");
+}
+
+// ── existing tests ────────────────────────────────────────────────────────────
+
 #[test]
 fn test_mmcopy_roundtrip() {
     let dir = tempdir().unwrap();

@@ -11,5 +11,13 @@ libc     = { workspace = true }
 [dev-dependencies]
 tempfile = { workspace = true }
 
+[[bin]]
+name = "t_remap_file_pages"
+path = "src/bin/t_remap_file_pages.rs"
+
+[[bin]]
+name = "memfd_secret"
+path = "src/bin/memfd_secret.rs"
+
 [lints]
 workspace = true
