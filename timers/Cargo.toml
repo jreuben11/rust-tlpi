@@ -28,5 +28,33 @@ path = "src/bin/demo_timerfd.rs"
 name = "real_timer"
 path = "src/bin/real_timer.rs"
 
+[[bin]]
+name = "ptmr_sigev_signal"
+path = "src/bin/ptmr_sigev_signal.rs"
+
+[[bin]]
+name = "ptmr_sigev_thread"
+path = "src/bin/ptmr_sigev_thread.rs"
+
+[[bin]]
+name = "ptmr_null_evp"
+path = "src/bin/ptmr_null_evp.rs"
+
+[[bin]]
+name = "cpu_burner"
+path = "src/bin/cpu_burner.rs"
+
+[[bin]]
+name = "cpu_multi_burner"
+path = "src/bin/cpu_multi_burner.rs"
+
+[[bin]]
+name = "cpu_multithread_burner"
+path = "src/bin/cpu_multithread_burner.rs"
+
+[[bin]]
+name = "timed_read"
+path = "src/bin/timed_read.rs"
+
 [lints]
 workspace = true

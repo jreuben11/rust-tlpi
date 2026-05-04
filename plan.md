@@ -577,13 +577,13 @@ Crate: `rustix::time`
 - [x] `t_nanosleep` → `t_nanosleep.rs` — `nanosleep(2)`, interrupted sleep restart
 - [x] `t_clock_nanosleep` → `t_clock_nanosleep.rs` — `clock_nanosleep(2)` absolute wakeup
 - [x] `demo_timerfd` → `demo_timerfd.rs` — `timerfd_create(2)`, `timerfd_settime`, `read` events
-- [ ] `ptmr_sigev_signal` → `ptmr_sigev_signal.rs` — POSIX timer `SIGEV_SIGNAL` notification
-- [ ] `ptmr_sigev_thread` → `ptmr_sigev_thread.rs` — POSIX timer `SIGEV_THREAD` notification
-- [ ] `ptmr_null_evp` → `ptmr_null_evp.rs` — POSIX timer `SIGEV_NONE` / poll with `timer_gettime`
-- [ ] `cpu_burner` → `cpu_burner.rs` — CPU-intensive loop for timer testing (cap to 5s) `[C]`
-- [ ] `cpu_multi_burner` → `cpu_multi_burner.rs` — multi-process CPU burner `[C]`
-- [ ] `cpu_multithread_burner` → `cpu_multithread_burner.rs` — multi-thread CPU burner `[C]`
-- [ ] `timed_read` → `timed_read.rs` — `select(2)` with timeout on stdin
+- [x] `ptmr_sigev_signal` → `ptmr_sigev_signal.rs` — POSIX timer `SIGEV_SIGNAL` notification
+- [x] `ptmr_sigev_thread` → `ptmr_sigev_thread.rs` — POSIX timer `SIGEV_THREAD` notification
+- [x] `ptmr_null_evp` → `ptmr_null_evp.rs` — POSIX timer `SIGEV_NONE` / poll with `timer_gettime`
+- [x] `cpu_burner` → `cpu_burner.rs` — CPU-intensive loop for timer testing (cap to 5s) `[C]`
+- [x] `cpu_multi_burner` → `cpu_multi_burner.rs` — multi-process CPU burner `[C]`
+- [x] `cpu_multithread_burner` → `cpu_multithread_burner.rs` — multi-thread CPU burner `[C]`
+- [x] `timed_read` → `timed_read.rs` — `select(2)` with timeout on stdin
 
 ---
 
