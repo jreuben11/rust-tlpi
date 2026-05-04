@@ -23,5 +23,13 @@ path = "src/bin/direct_read.rs"
 name = "write_bytes"
 path = "src/bin/write_bytes.rs"
 
+[[bin]]
+name = "mix23io"
+path = "src/bin/mix23io.rs"
+
+[[bin]]
+name = "mix23_linebuff"
+path = "src/bin/mix23_linebuff.rs"
+
 [lints]
 workspace = true

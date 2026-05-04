@@ -403,8 +403,8 @@ Crate: `std::io` (replaces FILE* stdio buffering), `rustix::fs`
 
 - [x] `copy` → `copy.rs` — buffered vs unbuffered copy comparison `[B]`
 - [x] `direct_read` → `direct_read.rs` — `O_DIRECT` bypass of page cache `[B]`
-- [ ] `mix23io` → `mix23io.rs` — mixing `read(2)` with `fread(3)` (show buffering dangers) `[B]`
-- [ ] `mix23_linebuff` → `mix23_linebuff.rs` — line-buffered stdio interaction `[B]`
+- [x] `mix23io` → `mix23io.rs` — mixing `read(2)` with `fread(3)` (show buffering dangers) `[B]`
+- [x] `mix23_linebuff` → `mix23_linebuff.rs` — line-buffered stdio interaction `[B]`
 - [x] `write_bytes` → `write_bytes.rs` — benchmark different write sizes `[B]`
 
 ---
@@ -426,7 +426,7 @@ Crate: `rustix::fs`
 Crate: `rustix::fs`
 
 - [x] `list_files` → `list_files.rs` — `opendir`/`readdir` via `rustix::fs::Dir`
-- [ ] `list_files_readdir_r` → `list_files_readdir_r.rs` — thread-safe directory reading
+- [x] `list_files_readdir_r` → `list_files_readdir_r.rs` — thread-safe directory reading
 - [x] `view_symlink` → `view_symlink.rs` — `readlink(2)`, `lstat` on symlinks
 - [x] `bad_symlink` → `bad_symlink.rs` — dangling symlink behaviour
 - [x] `t_unlink` → `t_unlink.rs` — `unlink(2)` and link count `[B]`
