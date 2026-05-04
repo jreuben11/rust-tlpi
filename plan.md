@@ -1121,8 +1121,8 @@ logic with `std::process::id()` as target, assert the flag is set.
 Use `serial_test` crate if multiple signal tests share the same signal number.
 Remove from `coverage-excludes.txt` once send+receive round-trip is unit-tested.
 
-- [ ] `sig_sender.rs` (`signals/`) — sends `SIGUSR1`/`SIGUSR2` to external PID
-- [ ] `t_sigqueue.rs` (`signals/`) — `sigqueue(3)` with `si_value` to external PID
+- [x] `sig_sender.rs` (`signals/`) — extracted `send_signals()`; tests use signal_hook to verify delivery to self; file kept excluded
+- [x] `t_sigqueue.rs` (`signals/`) — extracted `sigqueue_int()`; tests verify rt_sigqueueinfo delivery to self; file kept excluded
 
 ### Pattern 5 — `caps` probe + graceful skip (privileged files)
 

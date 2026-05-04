@@ -10,7 +10,9 @@ nix      = { workspace = true }
 libc     = { workspace = true }
 
 [dev-dependencies]
-tempfile = { workspace = true }
+tempfile    = { workspace = true }
+signal-hook = { workspace = true }
+serial_test = { workspace = true }
 
 [[bin]]
 name = "ouch"
