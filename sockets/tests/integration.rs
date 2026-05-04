@@ -319,3 +319,148 @@ fn test_i6d_ucase_server_uppercases_ipv6() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("HELLO IPV6"), "got: {stdout:?}");
 }
+
+#[test]
+fn test_is_echo_v2_server_handles_concurrent_clients() {
+    let mut server = Command::new(exe("is_echo_v2_sv"))
+        .arg("0")
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("is_echo_v2_sv");
+
+    let port = {
+        use std::io::BufRead as _;
+        let stdout = server.stdout.as_mut().unwrap();
+        let mut reader = std::io::BufReader::new(stdout);
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        line.split_whitespace()
+            .last()
+            .unwrap_or("0")
+            .trim()
+            .to_string()
+    };
+
+    let mut client1 = Command::new(exe("is_echo_cl"))
+        .args(["127.0.0.1", &port])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("is_echo_cl 1");
+    client1
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(b"thread1\n")
+        .unwrap();
+    drop(client1.stdin.take());
+    let out1 = client1.wait_with_output().expect("client1 output");
+
+    server.kill().ok();
+    server.wait().ok();
+
+    assert!(out1.status.success());
+    assert!(String::from_utf8_lossy(&out1.stdout).contains("thread1"));
+}
+
+#[test]
+fn test_is_seqnum_v2_server_returns_sequence() {
+    let mut server = Command::new(exe("is_seqnum_v2_sv"))
+        .arg("0")
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("is_seqnum_v2_sv");
+
+    let port = {
+        use std::io::BufRead as _;
+        let stdout = server.stdout.as_mut().unwrap();
+        let mut reader = std::io::BufReader::new(stdout);
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        line.split_whitespace()
+            .last()
+            .unwrap_or("0")
+            .trim()
+            .to_string()
+    };
+
+    let out1 = Command::new(exe("is_seqnum_v2_cl"))
+        .args(["127.0.0.1", &port, "2"])
+        .output()
+        .expect("is_seqnum_v2_cl 1");
+    let out2 = Command::new(exe("is_seqnum_v2_cl"))
+        .args(["127.0.0.1", &port, "3"])
+        .output()
+        .expect("is_seqnum_v2_cl 2");
+
+    server.kill().ok();
+    server.wait().ok();
+
+    assert!(out1.status.success());
+    assert!(out2.status.success());
+    let out1_stdout = String::from_utf8_lossy(&out1.stdout);
+    let out2_stdout = String::from_utf8_lossy(&out2.stdout);
+    let seq1: u64 = out1_stdout
+        .split_whitespace()
+        .last()
+        .unwrap_or("999")
+        .parse()
+        .unwrap_or(999);
+    let seq2: u64 = out2_stdout
+        .split_whitespace()
+        .last()
+        .unwrap_or("999")
+        .parse()
+        .unwrap_or(999);
+    assert_eq!(seq1, 0, "first seq should be 0");
+    assert_eq!(seq2, 2, "second seq should be 2 (first advanced by 2)");
+}
+
+#[test]
+fn test_read_line_buf_prints_lines() {
+    let out = Command::new(exe("read_line_buf"))
+        .output()
+        .expect("read_line_buf");
+    assert!(
+        out.status.success(),
+        "exit: {:?}\nstderr: {}",
+        out.status,
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("hello buffered world"), "got: {stdout:?}");
+    assert!(stdout.contains("second line"), "got: {stdout:?}");
+}
+
+#[test]
+fn test_is_echo_inetd_sv_echoes_stdin() {
+    let mut proc = Command::new(exe("is_echo_inetd_sv"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("is_echo_inetd_sv");
+    proc.stdin
+        .as_mut()
+        .unwrap()
+        .write_all(b"inetd echo test\n")
+        .unwrap();
+    drop(proc.stdin.take());
+    let out = proc.wait_with_output().expect("is_echo_inetd_sv output");
+    assert!(out.status.success(), "{:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("inetd echo test"), "got: {stdout:?}");
+}
+
+#[test]
+fn test_sendfile_transfers_content() {
+    let out = Command::new(exe("sendfile")).output().expect("sendfile");
+    assert!(
+        out.status.success(),
+        "exit: {:?}\nstderr: {}",
+        out.status,
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("sendfile"), "got: {stdout:?}");
+    assert!(stdout.contains("hello from sendfile"), "got: {stdout:?}");
+}

@@ -76,6 +76,30 @@ path = "src/bin/i6d_ucase_sv.rs"
 name = "i6d_ucase_cl"
 path = "src/bin/i6d_ucase_cl.rs"
 
+[[bin]]
+name = "sendfile"
+path = "src/bin/sendfile.rs"
+
+[[bin]]
+name = "is_echo_v2_sv"
+path = "src/bin/is_echo_v2_sv.rs"
+
+[[bin]]
+name = "is_echo_inetd_sv"
+path = "src/bin/is_echo_inetd_sv.rs"
+
+[[bin]]
+name = "is_seqnum_v2_sv"
+path = "src/bin/is_seqnum_v2_sv.rs"
+
+[[bin]]
+name = "is_seqnum_v2_cl"
+path = "src/bin/is_seqnum_v2_cl.rs"
+
+[[bin]]
+name = "read_line_buf"
+path = "src/bin/read_line_buf.rs"
+
 [dependencies]
 rustix    = { workspace = true }
 anyhow    = { workspace = true }

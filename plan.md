@@ -781,12 +781,12 @@ Crate: `rustix::net`
 - [x] `ud_ucase_cl` → `ud_ucase_cl.rs` — Unix datagram uppercase client `[D]`
 - [x] `is_echo_sv` → `is_echo_sv.rs` — TCP echo server (iterative)
 - [x] `is_echo_cl` → `is_echo_cl.rs` — TCP echo client
-- [ ] `is_echo_v2_sv` → `is_echo_v2_sv.rs` — TCP echo server (concurrent, fork-per-client)
-- [ ] `is_echo_inetd_sv` → `is_echo_inetd_sv.rs` — inetd-style echo (stdin/stdout)
+- [x] `is_echo_v2_sv` → `is_echo_v2_sv.rs` — TCP echo server (concurrent, fork-per-client)
+- [x] `is_echo_inetd_sv` → `is_echo_inetd_sv.rs` — inetd-style echo (stdin/stdout)
 - [x] `is_seqnum_sv` → `is_seqnum_sv.rs` — TCP sequence number server
 - [x] `is_seqnum_cl` → `is_seqnum_cl.rs` — TCP sequence number client
-- [ ] `is_seqnum_v2_sv` → `is_seqnum_v2_sv.rs` — sequence server with `SO_REUSEADDR`
-- [ ] `is_seqnum_v2_cl` → `is_seqnum_v2_cl.rs` — sequence client v2
+- [x] `is_seqnum_v2_sv` → `is_seqnum_v2_sv.rs` — sequence server with `SO_REUSEADDR`
+- [x] `is_seqnum_v2_cl` → `is_seqnum_v2_cl.rs` — sequence client v2
 - [x] `id_echo_sv` → `id_echo_sv.rs` — UDP echo server
 - [x] `id_echo_cl` → `id_echo_cl.rs` — UDP echo client
 - [x] `i6d_ucase_sv` → `i6d_ucase_sv.rs` — IPv6 UDP uppercase server
@@ -803,9 +803,9 @@ Crate: `rustix::net`
 - [x] `list_host_addresses` → `list_host_addresses.rs` — enumerate all A/AAAA records
 - [x] `rdwrn` → `lib.rs` — `readn`/`writen` helpers (short read/write loop)
 - [x] `read_line` → `lib.rs` — read until newline over socket
-- [ ] `read_line_buf` → `read_line_buf.rs` — buffered line reader
+- [x] `read_line_buf` → `read_line_buf.rs` — buffered line reader
 - [x] `socknames` → `socknames.rs` — `getsockname`/`getpeername` display
-- [ ] `sendfile` → `sendfile.rs` — `sendfile(2)` zero-copy socket send
+- [x] `sendfile` → `sendfile.rs` — `sendfile(2)` zero-copy socket send
 
 ---
 
