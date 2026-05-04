@@ -659,11 +659,11 @@ Crate: `rustix::process`, `std::process`
 - [x] `necho` → `necho.rs` — echo args without trailing newline
 - [x] `closeonexec` → `closeonexec.rs` — `FD_CLOEXEC` / `O_CLOEXEC` flag
 - [x] `child_status` → `child_status.rs` — decode `waitpid(2)` status with `WIFEXITED` etc.
-- [ ] `print_wait_status` → `print_wait_status.rs` — pretty-print wait status
-- [ ] `multi_wait` → `multi_wait.rs` — reap multiple children with `waitpid(-1, ...)`
-- [ ] `multi_SIGCHLD` → `multi_SIGCHLD.rs` — `SIGCHLD` handler reaping loop `[C]`
-- [ ] `make_zombie` → `make_zombie.rs` — create and show zombie process `[C]`
-- [ ] `orphan` → `orphan.rs` — orphaned child reparented to init
+- [x] `print_wait_status` → `print_wait_status.rs` — pretty-print wait status
+- [x] `multi_wait` → `multi_wait.rs` — reap multiple children with `waitpid(-1, ...)`
+- [x] `multi_SIGCHLD` → `multi_SIGCHLD.rs` — `SIGCHLD` handler reaping loop `[C]`
+- [x] `make_zombie` → `make_zombie.rs` — create and show zombie process `[C]`
+- [x] `orphan` → `orphan.rs` — orphaned child reparented to init
 - [ ] `t_system` → `t_system.rs` — `system(3)` run shell command
 - [ ] `simple_system` → `simple_system.rs` — minimal `system(3)` implementation
 - [ ] `system` → `system.rs` — full `system(3)` with signal masking

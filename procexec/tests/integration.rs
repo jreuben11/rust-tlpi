@@ -65,6 +65,63 @@ fn vfork_fd_test_confirms_fd_independence() {
 }
 
 #[test]
+fn print_wait_status_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_print_wait_status"))
+        .output()
+        .expect("print_wait_status failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("exited, status=42"), "stdout: {stdout}");
+    assert!(stdout.contains("killed by signal"), "stdout: {stdout}");
+    assert!(stdout.contains("stopped by signal"), "stdout: {stdout}");
+    assert!(stdout.contains("continued"), "stdout: {stdout}");
+}
+
+#[test]
+fn multi_wait_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_multi_wait"))
+        .args(["0", "0", "0"])
+        .output()
+        .expect("multi_wait failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("No more children"), "stdout: {stdout}");
+}
+
+#[test]
+fn multi_sigchld_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_multi_SIGCHLD"))
+        .args(["0", "0"])
+        .output()
+        .expect("multi_SIGCHLD failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("All 2 children terminated"), "stdout: {stdout}");
+}
+
+#[test]
+fn make_zombie_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_make_zombie"))
+        .output()
+        .expect("make_zombie failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("zombie"), "stdout: {stdout}");
+    assert!(stdout.contains("reaped"), "stdout: {stdout}");
+}
+
+#[test]
+fn orphan_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_orphan"))
+        .arg("1") // parent sleeps 1s
+        .output()
+        .expect("orphan failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("[parent] exiting"), "stdout: {stdout}");
+}
+
+#[test]
 fn t_execl_runs() {
     let out = Command::new(env!("CARGO_BIN_EXE_t_execl"))
         .output()

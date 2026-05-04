@@ -76,5 +76,25 @@ path = "src/bin/execlp.rs"
 name = "necho"
 path = "src/bin/necho.rs"
 
+[[bin]]
+name = "print_wait_status"
+path = "src/bin/print_wait_status.rs"
+
+[[bin]]
+name = "multi_wait"
+path = "src/bin/multi_wait.rs"
+
+[[bin]]
+name = "multi_SIGCHLD"
+path = "src/bin/multi_SIGCHLD.rs"
+
+[[bin]]
+name = "make_zombie"
+path = "src/bin/make_zombie.rs"
+
+[[bin]]
+name = "orphan"
+path = "src/bin/orphan.rs"
+
 [lints]
 workspace = true
