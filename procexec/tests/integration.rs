@@ -1,6 +1,70 @@
 use std::process::Command;
 
 #[test]
+fn fork_whos_on_first_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_fork_whos_on_first"))
+        .arg("1")
+        .output()
+        .expect("fork_whos_on_first failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("0 child"), "stdout: {stdout}");
+    assert!(stdout.contains("0 parent"), "stdout: {stdout}");
+}
+
+#[test]
+fn fork_sig_sync_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_fork_sig_sync"))
+        .output()
+        .expect("fork_sig_sync failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("waiting for child signal"), "stdout: {stdout}");
+    assert!(stdout.contains("got signal from child"), "stdout: {stdout}");
+}
+
+#[test]
+fn fork_stdio_buf_duplicates_buffered_output() {
+    let out = Command::new(env!("CARGO_BIN_EXE_fork_stdio_buf"))
+        .output()
+        .expect("fork_stdio_buf failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    // "Ciao" goes via write(2) — appears exactly once.
+    assert_eq!(stdout.matches("Ciao").count(), 1, "stdout: {stdout}");
+    // "Hello world" sits in a BufWriter — flushed by both parent and child.
+    assert_eq!(
+        stdout.matches("Hello world").count(),
+        2,
+        "stdout: {stdout}"
+    );
+}
+
+#[test]
+fn t_vfork_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_t_vfork"))
+        .output()
+        .expect("t_vfork failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("Child executing"), "stdout: {stdout}");
+    assert!(stdout.contains("istack=666"), "stdout: {stdout}");
+}
+
+#[test]
+fn vfork_fd_test_confirms_fd_independence() {
+    let out = Command::new(env!("CARGO_BIN_EXE_vfork_fd_test"))
+        .output()
+        .expect("vfork_fd_test failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("confirmed"),
+        "expected 'confirmed' in stderr: {stderr}"
+    );
+}
+
+#[test]
 fn t_fork_runs() {
     let out = Command::new(env!("CARGO_BIN_EXE_t_fork"))
         .output()

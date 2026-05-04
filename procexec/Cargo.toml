@@ -36,5 +36,25 @@ path = "src/bin/fork_file_sharing.rs"
 name = "envargs"
 path = "src/bin/envargs.rs"
 
+[[bin]]
+name = "fork_whos_on_first"
+path = "src/bin/fork_whos_on_first.rs"
+
+[[bin]]
+name = "fork_sig_sync"
+path = "src/bin/fork_sig_sync.rs"
+
+[[bin]]
+name = "fork_stdio_buf"
+path = "src/bin/fork_stdio_buf.rs"
+
+[[bin]]
+name = "t_vfork"
+path = "src/bin/t_vfork.rs"
+
+[[bin]]
+name = "vfork_fd_test"
+path = "src/bin/vfork_fd_test.rs"
+
 [lints]
 workspace = true

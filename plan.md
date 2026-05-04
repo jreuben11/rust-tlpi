@@ -645,11 +645,11 @@ Crate: `nix` (`getpwnam_r`, `getgrnam_r`)
 Crate: `rustix::process`, `std::process`
 
 - [x] `t_fork` → `t_fork.rs` — `fork(2)`, parent/child divergence
-- [ ] `t_vfork` → `t_vfork.rs` — `vfork(2)` (use `libc::vfork` via unsafe)
-- [ ] `fork_whos_on_first` → `fork_whos_on_first.rs` — scheduling order after fork
-- [ ] `fork_sig_sync` → `fork_sig_sync.rs` — synchronize parent/child via signal `[C]`
+- [x] `t_vfork` → `t_vfork.rs` — `vfork(2)` (use `libc::vfork` via unsafe)
+- [x] `fork_whos_on_first` → `fork_whos_on_first.rs` — scheduling order after fork
+- [x] `fork_sig_sync` → `fork_sig_sync.rs` — synchronize parent/child via signal `[C]`
 - [x] `fork_file_sharing` → `fork_file_sharing.rs` — shared file offset after fork `[B]`
-- [ ] `fork_stdio_buf` → `fork_stdio_buf.rs` — stdio buffer duplication hazard after fork
+- [x] `fork_stdio_buf` → `fork_stdio_buf.rs` — stdio buffer duplication hazard after fork
 - [ ] `t_execl` → `t_execl.rs` — `execl(3)` exec family
 - [ ] `t_execle` → `t_execle.rs` — `execle(3)` with custom environment
 - [ ] `t_execlp` → `t_execlp.rs` — `execlp(3)` PATH search
@@ -675,7 +675,7 @@ Crate: `rustix::process`, `std::process`
 - [ ] `acct_v3_view` → `acct_v3_view.rs` — read `acct_v3(5)` extended record
 - [ ] `demo_clone` → `demo_clone.rs` — `clone(2)` with shared memory stack
 - [ ] `t_clone` → `t_clone.rs` — `clone(2)` with namespace flags `[A]`
-- [ ] `vfork_fd_test` → `vfork_fd_test.rs` — fd inheritance through `vfork`
+- [x] `vfork_fd_test` → `vfork_fd_test.rs` — fd inheritance through `vfork`
 - [ ] `clone3` → `clone3.rs` — `clone3(2)` extended interface (new) `[A]`
 
 ---
