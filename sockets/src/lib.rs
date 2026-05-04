@@ -19,6 +19,8 @@ pub enum Error {
     Resolve(String),
     #[error("no usable address for {0}")]
     NoAddress(String),
+    #[error("ancillary data missing: {0}")]
+    AncillaryMissing(String),
     #[error("connection closed")]
     ConnectionClosed,
     #[error("nul byte in string")]
@@ -296,6 +298,56 @@ pub unsafe fn sockaddr_to_string(addr: *const libc::sockaddr, _addrlen: libc::so
         }
         other => format!("<unknown family {other}>"),
     }
+}
+
+/// Send a file descriptor over a Unix-domain socket via `SCM_RIGHTS`.
+///
+/// # Errors
+///
+/// Returns [`Error::Rustix`] on `sendmsg` failure.
+pub fn send_fd(sock: impl AsFd, fd: BorrowedFd<'_>) -> Result<()> {
+    use std::io::IoSlice;
+    use std::mem::MaybeUninit;
+    use rustix::net::{SendAncillaryBuffer, SendAncillaryMessage, SendFlags};
+
+    let fds = [fd];
+    let mut space = [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(1))];
+    let mut cmsg_buf = SendAncillaryBuffer::new(&mut space);
+    cmsg_buf.push(SendAncillaryMessage::ScmRights(&fds));
+    rustix::net::sendmsg(sock.as_fd(), &[IoSlice::new(b".")], &mut cmsg_buf, SendFlags::empty())?;
+    Ok(())
+}
+
+/// Receive a file descriptor from a Unix-domain socket via `SCM_RIGHTS`.
+///
+/// # Errors
+///
+/// Returns [`Error::Rustix`] on `recvmsg` failure, or [`Error::AncillaryMissing`] if
+/// no file descriptor was found in the ancillary data.
+pub fn recv_fd(sock: impl AsFd) -> Result<OwnedFd> {
+    use std::io::IoSliceMut;
+    use std::mem::MaybeUninit;
+    use rustix::net::{RecvAncillaryBuffer, RecvAncillaryMessage, RecvFlags};
+
+    let mut space = [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(1))];
+    let mut cmsg_buf = RecvAncillaryBuffer::new(&mut space);
+    let mut byte = [0u8; 1];
+    rustix::net::recvmsg(
+        sock.as_fd(),
+        &mut [IoSliceMut::new(&mut byte)],
+        &mut cmsg_buf,
+        RecvFlags::empty(),
+    )?;
+    cmsg_buf
+        .drain()
+        .find_map(|msg| {
+            if let RecvAncillaryMessage::ScmRights(mut iter) = msg {
+                iter.next()
+            } else {
+                None
+            }
+        })
+        .ok_or_else(|| Error::AncillaryMissing("no fd in ancillary data".into()))
 }
 
 #[cfg(test)]

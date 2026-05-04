@@ -774,8 +774,8 @@ Crate: `rustix::net`
 - [x] `unix_sockets` → `lib.rs` — `unix_connect`, `unix_bind` wrappers using rustix
 - [x] `us_xfr_sv` → `us_xfr_sv.rs` — Unix stream server (sequential) `[D]`
 - [x] `us_xfr_cl` → `us_xfr_cl.rs` — Unix stream client `[D]`
-- [ ] `us_xfr_v2_sv` → `us_xfr_v2_sv.rs` — Unix stream server (with `SO_PASSCRED`) `[D]`
-- [ ] `us_xfr_v2_cl` → `us_xfr_v2_cl.rs` — client for v2 server `[D]`
+- [x] `us_xfr_v2_sv` → `us_xfr_v2_sv.rs` — Unix stream server (with `SO_PASSCRED`) `[D]`
+- [x] `us_xfr_v2_cl` → `us_xfr_v2_cl.rs` — client for v2 server `[D]`
 - [x] `us_abstract_bind` → `us_abstract_bind.rs` — Linux abstract namespace sockets `[D]`
 - [x] `ud_ucase_sv` → `ud_ucase_sv.rs` — Unix datagram uppercase server `[D]`
 - [x] `ud_ucase_cl` → `ud_ucase_cl.rs` — Unix datagram uppercase client `[D]`
@@ -791,13 +791,13 @@ Crate: `rustix::net`
 - [x] `id_echo_cl` → `id_echo_cl.rs` — UDP echo client
 - [x] `i6d_ucase_sv` → `i6d_ucase_sv.rs` — IPv6 UDP uppercase server
 - [x] `i6d_ucase_cl` → `i6d_ucase_cl.rs` — IPv6 UDP uppercase client
-- [ ] `scm_functions` → `scm_functions.rs` — `sendmsg`/`recvmsg` + `SCM_RIGHTS` helpers
-- [ ] `scm_rights_send` → `scm_rights_send.rs` — pass file descriptor over Unix socket
-- [ ] `scm_rights_recv` → `scm_rights_recv.rs` — receive passed file descriptor `[D]`
-- [ ] `scm_cred_send` → `scm_cred_send.rs` — send credentials via `SCM_CREDENTIALS`
-- [ ] `scm_cred_recv` → `scm_cred_recv.rs` — receive and verify peer credentials `[D]`
-- [ ] `scm_multi_send` → `scm_multi_send.rs` — send both creds and fds in one `sendmsg`
-- [ ] `scm_multi_recv` → `scm_multi_recv.rs` — receive combined ancillary data `[D]`
+- [x] `scm_functions` → `scm_functions.rs` — `sendmsg`/`recvmsg` + `SCM_RIGHTS` helpers
+- [x] `scm_rights_send` → `scm_rights_send.rs` — pass file descriptor over Unix socket
+- [x] `scm_rights_recv` → `scm_rights_recv.rs` — receive passed file descriptor `[D]`
+- [x] `scm_cred_send` → `scm_cred_send.rs` — send credentials via `SCM_CREDENTIALS`
+- [x] `scm_cred_recv` → `scm_cred_recv.rs` — receive and verify peer credentials `[D]`
+- [x] `scm_multi_send` → `scm_multi_send.rs` — send both creds and fds in one `sendmsg`
+- [x] `scm_multi_recv` → `scm_multi_recv.rs` — receive combined ancillary data `[D]`
 - [x] `t_gethostbyname` → `t_gethostbyname.rs` — `getaddrinfo(3)` name lookup via libc
 - [x] `t_getservbyname` → `t_getservbyname.rs` — `getservbyname(3)` service lookup
 - [x] `list_host_addresses` → `list_host_addresses.rs` — enumerate all A/AAAA records

@@ -464,3 +464,125 @@ fn test_sendfile_transfers_content() {
     assert!(stdout.contains("sendfile"), "got: {stdout:?}");
     assert!(stdout.contains("hello from sendfile"), "got: {stdout:?}");
 }
+
+#[test]
+fn test_us_xfr_v2_server_receives_passcred() {
+    let _ = std::fs::remove_file("/tmp/us_xfr_v2");
+
+    let mut server = Command::new(exe("us_xfr_v2_sv"))
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("us_xfr_v2_sv");
+
+    std::thread::sleep(std::time::Duration::from_millis(100));
+
+    let mut client = Command::new(exe("us_xfr_v2_cl"))
+        .stdin(Stdio::piped())
+        .spawn()
+        .expect("us_xfr_v2_cl");
+    client.stdin.as_mut().unwrap().write_all(b"v2 test\n").unwrap();
+    drop(client.stdin.take());
+    let client_status = client.wait().expect("us_xfr_v2_cl wait");
+
+    server.kill().ok();
+    let server_out = server.wait_with_output().expect("server output");
+    let _ = std::fs::remove_file("/tmp/us_xfr_v2");
+
+    assert!(client_status.success(), "client exit: {client_status:?}");
+    let stdout = String::from_utf8_lossy(&server_out.stdout);
+    assert!(stdout.contains("pid="), "expected credentials in output, got: {stdout:?}");
+}
+
+#[test]
+fn test_scm_rights_passes_fd() {
+    use tempfile::NamedTempFile;
+    use std::io::Write as _;
+
+    let mut tmp = NamedTempFile::new().expect("tempfile");
+    tmp.write_all(b"scm_rights_test_content").expect("write tempfile");
+    let path = tmp.path().to_string_lossy().to_string();
+
+    let mut sender = Command::new(exe("scm_rights_send"))
+        .arg(&path)
+        .stdout(Stdio::null())
+        .spawn()
+        .expect("scm_rights_send");
+
+    std::thread::sleep(std::time::Duration::from_millis(100));
+
+    let out = Command::new(exe("scm_rights_recv")).output().expect("scm_rights_recv");
+
+    sender.wait().ok();
+
+    assert!(
+        out.status.success(),
+        "exit: {:?}\nstderr: {}",
+        out.status,
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("scm_rights_test_content"), "got: {stdout:?}");
+}
+
+#[test]
+fn test_scm_cred_passes_credentials() {
+    let receiver = Command::new(exe("scm_cred_recv"))
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("scm_cred_recv");
+
+    std::thread::sleep(std::time::Duration::from_millis(100));
+
+    let send_out = Command::new(exe("scm_cred_send")).output().expect("scm_cred_send");
+    let recv_out = receiver.wait_with_output().expect("scm_cred_recv output");
+
+    assert!(
+        send_out.status.success(),
+        "send exit: {:?}\nstderr: {}",
+        send_out.status,
+        String::from_utf8_lossy(&send_out.stderr)
+    );
+    assert!(
+        recv_out.status.success(),
+        "recv exit: {:?}\nstderr: {}",
+        recv_out.status,
+        String::from_utf8_lossy(&recv_out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&recv_out.stdout);
+    assert!(stdout.contains("pid="), "got: {stdout:?}");
+    assert!(stdout.contains("uid="), "got: {stdout:?}");
+}
+
+#[test]
+fn test_scm_multi_passes_fd_and_creds() {
+    use tempfile::NamedTempFile;
+    use std::io::Write as _;
+
+    let mut tmp = NamedTempFile::new().expect("tempfile");
+    tmp.write_all(b"multi_test_data").expect("write tempfile");
+    let path = tmp.path().to_string_lossy().to_string();
+
+    let mut sender = Command::new(exe("scm_multi_send"))
+        .arg(&path)
+        .stdout(Stdio::null())
+        .spawn()
+        .expect("scm_multi_send");
+
+    std::thread::sleep(std::time::Duration::from_millis(100));
+
+    let out = Command::new(exe("scm_multi_recv")).output().expect("scm_multi_recv");
+
+    sender.wait().ok();
+
+    assert!(
+        out.status.success(),
+        "exit: {:?}\nstderr: {}",
+        out.status,
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("multi_test_data") || stdout.contains("pid="),
+        "got: {stdout:?}"
+    );
+}

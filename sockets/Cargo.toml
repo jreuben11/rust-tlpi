@@ -100,6 +100,38 @@ path = "src/bin/is_seqnum_v2_cl.rs"
 name = "read_line_buf"
 path = "src/bin/read_line_buf.rs"
 
+[[bin]]
+name = "us_xfr_v2_sv"
+path = "src/bin/us_xfr_v2_sv.rs"
+
+[[bin]]
+name = "us_xfr_v2_cl"
+path = "src/bin/us_xfr_v2_cl.rs"
+
+[[bin]]
+name = "scm_rights_send"
+path = "src/bin/scm_rights_send.rs"
+
+[[bin]]
+name = "scm_rights_recv"
+path = "src/bin/scm_rights_recv.rs"
+
+[[bin]]
+name = "scm_cred_send"
+path = "src/bin/scm_cred_send.rs"
+
+[[bin]]
+name = "scm_cred_recv"
+path = "src/bin/scm_cred_recv.rs"
+
+[[bin]]
+name = "scm_multi_send"
+path = "src/bin/scm_multi_send.rs"
+
+[[bin]]
+name = "scm_multi_recv"
+path = "src/bin/scm_multi_recv.rs"
+
 [dependencies]
 rustix    = { workspace = true }
 anyhow    = { workspace = true }
