@@ -428,37 +428,10 @@ just cov-html   # view report (HTML)
 just cov        # gate — exclusion list in justfile
 ```
 
-Coverage exclusions and why:
-- `daemon.rs` — calls `fork()`/`_exit()`; the child/parent split cannot be covered in unit tests
-- `error.rs` — calls `process::exit(1)`; unreachable-after-call paths cannot be covered
-- `ename.rs` — thin wrapper around `nix::errno::Errno::from_raw`; nix's internal errno match table is inlined by the compiler and its unvisited arms are attributed to our file, making the coverage number meaningless
-- `time.rs` — same issue: `rustix::time::clock_gettime` inlines into our file, plus the `localtime_r` failure path is impossible to trigger in a unit test
-- `demo_sched_fifo.rs` — requires `CAP_SYS_NICE`/`RLIMIT_RTPRIO` + fork + CPU burn; untestable in standard CI
-- `rlimit_nproc.rs` — modifies `RLIMIT_NPROC` and forks in a loop until EAGAIN; destructive to process table
-- `rusage_wait.rs` — forks + burns 3 s of CPU + sigsuspend; child/parent split and 3 s wall time make it unsuitable for unit CI
-- `simple_pipe.rs` — forks; child process branch cannot be captured by `llvm-cov` when binary is run as a subprocess in tests
-- `change_case.rs` — forks bidirectional pipes; child process branch uncoverable for the same reason
-- `pipe_sync.rs` — forks multiple sleeping children; test is `#[ignore]` (takes seconds per child)
-- `fifo_seqnum_server.rs` / `fifo_seqnum_client.rs` — require a long-running server; tests are `#[ignore]`
-- `demo_sigio.rs` — requires `O_ASYNC` on a real terminal; test is `#[ignore]`
-- `epoll_flags_fork.rs` — forks multiple children; child branches uncoverable as subprocess
-- `multithread_epoll_wait.rs` — sleeps 4 s total (2+2); test is `#[ignore]`
-- `select_mq.rs` — requires SysV message queues created externally; test is `#[ignore]`
-- `catch_SIGHUP.rs`, `disc_SIGHUP.rs`, `handling_SIGTSTP.rs`, `job_mon.rs`, `orphaned_pgrp_SIGHUP.rs`, `t_setsid.rs` — job-control demos requiring an interactive terminal/session leader
-- `sig_sender.rs`, `t_sigqueue.rs` — `[C]`-tagged; require an external target PID as CLI arg
-- `sig_speed_sigsuspend.rs` — forks + benchmarks signal round-trip latency; child branch uncoverable
-- `demo_SIGFPE.rs` — calls `libc::_exit(0)` inside the signal handler; subprocess coverage terminates at `_exit`
-- `pidfd_send_signal.rs` — `[C]`-tagged; sends signal to an external PID
-- `closeonexec.rs`, `t_execve.rs` — exec-dependent; child process after `execve` replaces the instrumented image
-- `i_fcntl_locking.rs`, `t_flock.rs`, `create_pid_file.rs` — two-process locking demos; the second process is not instrumented
-- `direct_read.rs` — requires `O_DIRECT` + page-aligned buffers; not reliably set up in CI
-- `chiflag.rs` — requires `CAP_LINUX_IMMUTABLE` capability
-- `t_chown.rs` — requires privilege or matching UID to change ownership
-- `self_pipe.rs` — requires `O_ASYNC` / `SIGIO` on a real terminal fd
-- `modify_env.rs`, `t_getenv.rs`, `t_getopt.rs` — thin demos with no testable logic beyond happy-path main()
-- `is_seqnum_sv.rs`, `is_seqnum_v2_sv.rs`, `is_echo_sv.rs`, `is_echo_v2_sv.rs`, `id_echo_sv.rs`, `ud_ucase_sv.rs`, `us_xfr_sv.rs`, `us_xfr_v2_sv.rs`, `i6d_ucase_sv.rs` — server binaries that loop indefinitely waiting for clients; tests use them via `spawn()`/`kill()` so only the client-side is instrumented
-- `dnotify.rs` — `[C]`-tagged; only the usage-error path is tested (requires real directory args + SIGIO delivery)
-- `fanotify_basic.rs`, `fanotify_pidfd.rs`, `fanotify_errors.rs`, `fanotify_rename.rs` — require `CAP_SYS_ADMIN`; tests are `#[ignore]`
+Coverage exclusions are maintained in `coverage-excludes.txt` — one regex
+pattern per line, with `#` comments explaining the category. The justfile
+reads that file and passes it to `--ignore-filename-regex`. When adding a
+new untestable binary, add it there rather than here.
 
 ---
 
@@ -490,7 +463,8 @@ rust-tlpi/
   Cargo.toml              # workspace root — lists all members
   Cargo.lock              # committed (application workspace)
   .cargo/config.toml      # thin aliases delegating to just
-  justfile                # quality-gate recipes + coverage exclusion list
+  justfile                # quality-gate recipes (reads coverage-excludes.txt)
+  coverage-excludes.txt   # one regex pattern per line; read by justfile
   tlpi_common/            # shared utility crate
     Cargo.toml
     src/lib.rs
