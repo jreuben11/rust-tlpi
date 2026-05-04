@@ -25,13 +25,25 @@ const extern "C" fn handler(_sig: libc::c_int) {
     // Interrupt sigsuspend; nothing else needed.
 }
 
+/// Format CPU times (µs) into a human-readable accounting line.
 // i64 microsecond counts fit in f64 for practical CPU times (< 2^52 µs ≈ 4500 hours).
 #[allow(clippy::cast_precision_loss)]
+fn format_rusage(msg: &str, user_usecs: i64, sys_usecs: i64) -> String {
+    let user = user_usecs as f64 / 1e6;
+    let sys = sys_usecs as f64 / 1e6;
+    format!("{msg}user CPU={user:.2} secs; system CPU={sys:.2} secs")
+}
+
 fn print_child_rusage(msg: &str) {
     let ru = getrusage(UsageWho::RUSAGE_CHILDREN).expect("getrusage");
-    let user = ru.user_time().num_microseconds() as f64 / 1e6;
-    let sys = ru.system_time().num_microseconds() as f64 / 1e6;
-    println!("{msg}user CPU={user:.2} secs; system CPU={sys:.2} secs");
+    println!(
+        "{}",
+        format_rusage(
+            msg,
+            ru.user_time().num_microseconds(),
+            ru.system_time().num_microseconds(),
+        )
+    );
 }
 
 fn main() {
@@ -83,4 +95,27 @@ fn main() {
         }
     }
     println!("PID={}", getpid());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_rusage;
+
+    #[test]
+    fn test_format_rusage_zeros() {
+        let s = format_rusage("Before wait: ", 0, 0);
+        assert_eq!(s, "Before wait: user CPU=0.00 secs; system CPU=0.00 secs");
+    }
+
+    #[test]
+    fn test_format_rusage_one_second_each() {
+        let s = format_rusage("After wait:  ", 1_000_000, 500_000);
+        assert_eq!(s, "After wait:  user CPU=1.00 secs; system CPU=0.50 secs");
+    }
+
+    #[test]
+    fn test_format_rusage_fractional_seconds() {
+        let s = format_rusage("", 250_000, 750_000);
+        assert_eq!(s, "user CPU=0.25 secs; system CPU=0.75 secs");
+    }
 }

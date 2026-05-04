@@ -86,3 +86,47 @@ fn main() {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use rustix::process::{Resource, Rlimit, getrlimit};
+
+    use super::{format_limit, parse_limit};
+
+    #[test]
+    fn test_parse_limit_infinity() {
+        assert_eq!(parse_limit("i"), None);
+    }
+
+    #[test]
+    fn test_parse_limit_numeric() {
+        assert_eq!(parse_limit("42"), Some(42));
+        assert_eq!(parse_limit("0"), Some(0));
+    }
+
+    #[test]
+    fn test_format_limit_infinite() {
+        let lim = Rlimit {
+            current: None,
+            maximum: None,
+        };
+        assert_eq!(format_limit(&lim), "soft=infinite");
+    }
+
+    #[test]
+    fn test_format_limit_numeric() {
+        let lim = Rlimit {
+            current: Some(10),
+            maximum: Some(10),
+        };
+        assert_eq!(format_limit(&lim), "soft=10");
+    }
+
+    #[test]
+    fn test_format_limit_reflects_current_nproc() {
+        // Smoke-test against the real limit: value must contain "soft=".
+        let lim = getrlimit(Resource::Nproc);
+        let s = format_limit(&lim);
+        assert!(s.starts_with("soft="), "got: {s}");
+    }
+}

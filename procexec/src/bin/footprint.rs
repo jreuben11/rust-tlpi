@@ -15,11 +15,9 @@
 use nix::sys::wait::wait;
 use nix::unistd::{ForkResult, fork};
 
-fn read_vm_rss_kb() -> u64 {
-    let Ok(status) = std::fs::read_to_string("/proc/self/status") else {
-        return 0;
-    };
-    for line in status.lines() {
+/// Parse the `VmRSS` value (in kB) from the text of `/proc/self/status`.
+fn parse_vm_rss_kb(content: &str) -> u64 {
+    for line in content.lines() {
         if let Some(rest) = line.strip_prefix("VmRSS:")
             && let Ok(kb) = rest.split_whitespace().next().unwrap_or("0").parse()
         {
@@ -27,6 +25,10 @@ fn read_vm_rss_kb() -> u64 {
         }
     }
     0
+}
+
+fn read_vm_rss_kb() -> u64 {
+    std::fs::read_to_string("/proc/self/status").map_or(0, |s| parse_vm_rss_kb(&s))
 }
 
 fn allocate_large() {
@@ -68,5 +70,34 @@ fn main() {
             eprintln!("fork: {e}");
             std::process::exit(1);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_vm_rss_kb;
+
+    #[test]
+    fn test_parse_vm_rss_kb_typical() {
+        let content = "Name:\tfootprint\nVmRSS:\t  4096 kB\nVmSize:\t 8192 kB\n";
+        assert_eq!(parse_vm_rss_kb(content), 4096);
+    }
+
+    #[test]
+    fn test_parse_vm_rss_kb_missing_returns_zero() {
+        let content = "Name:\tfootprint\nVmSize:\t 8192 kB\n";
+        assert_eq!(parse_vm_rss_kb(content), 0);
+    }
+
+    #[test]
+    fn test_parse_vm_rss_kb_empty_returns_zero() {
+        assert_eq!(parse_vm_rss_kb(""), 0);
+    }
+
+    #[test]
+    fn test_parse_vm_rss_kb_live_proc_status() {
+        // Reading our own /proc/self/status must always yield a positive RSS.
+        let content = std::fs::read_to_string("/proc/self/status").unwrap();
+        assert!(parse_vm_rss_kb(&content) > 0);
     }
 }
