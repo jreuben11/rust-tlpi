@@ -65,6 +65,42 @@ fn vfork_fd_test_confirms_fd_independence() {
 }
 
 #[test]
+fn t_system_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_t_system"))
+        .arg("echo hello from t_system")
+        .output()
+        .expect("t_system failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("hello from t_system"), "stdout: {stdout}");
+    assert!(stdout.contains("exited, status=0"), "stdout: {stdout}");
+}
+
+#[test]
+fn simple_system_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_simple_system"))
+        .arg("echo hello from simple_system")
+        .output()
+        .expect("simple_system failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("hello from simple_system"), "stdout: {stdout}");
+    assert!(stdout.contains("status=0"), "stdout: {stdout}");
+}
+
+#[test]
+fn system_runs() {
+    let out = Command::new(env!("CARGO_BIN_EXE_system"))
+        .arg("echo hello from system")
+        .output()
+        .expect("system failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("hello from system"), "stdout: {stdout}");
+    assert!(stdout.contains("status=0"), "stdout: {stdout}");
+}
+
+#[test]
 fn print_wait_status_runs() {
     let out = Command::new(env!("CARGO_BIN_EXE_print_wait_status"))
         .output()

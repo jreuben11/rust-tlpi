@@ -96,5 +96,17 @@ path = "src/bin/make_zombie.rs"
 name = "orphan"
 path = "src/bin/orphan.rs"
 
+[[bin]]
+name = "t_system"
+path = "src/bin/t_system.rs"
+
+[[bin]]
+name = "simple_system"
+path = "src/bin/simple_system.rs"
+
+[[bin]]
+name = "system"
+path = "src/bin/system.rs"
+
 [lints]
 workspace = true

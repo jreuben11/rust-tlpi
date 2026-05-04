@@ -664,9 +664,9 @@ Crate: `rustix::process`, `std::process`
 - [x] `multi_SIGCHLD` → `multi_SIGCHLD.rs` — `SIGCHLD` handler reaping loop `[C]`
 - [x] `make_zombie` → `make_zombie.rs` — create and show zombie process `[C]`
 - [x] `orphan` → `orphan.rs` — orphaned child reparented to init
-- [ ] `t_system` → `t_system.rs` — `system(3)` run shell command
-- [ ] `simple_system` → `simple_system.rs` — minimal `system(3)` implementation
-- [ ] `system` → `system.rs` — full `system(3)` with signal masking
+- [x] `t_system` → `t_system.rs` — `system(3)` run shell command
+- [x] `simple_system` → `simple_system.rs` — minimal `system(3)` implementation
+- [x] `system` → `system.rs` — full `system(3)` with signal masking
 - [ ] `exit_handlers` → `exit_handlers.rs` — `atexit(3)` / `on_exit(3)` via Rust `Drop`
 - [ ] `footprint` → `footprint.rs` — RSS / virtual size from `/proc/self/status`
 - [ ] `pdeath_signal` → `pdeath_signal.rs` — `prctl(PR_SET_PDEATHSIG)` parent-death signal
