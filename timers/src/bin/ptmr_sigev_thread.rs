@@ -1,77 +1,73 @@
-//! TLPI §23.6 — POSIX timer with `SIGEV_THREAD` notification (`ptmr_sigev_thread`, TLPI §23.6.2).
+//! TLPI §23.6 — POSIX timer with thread notification (`ptmr_sigev_thread`, TLPI §23.6.2).
 //!
-//! Creates a timer that fires every 500ms; the kernel spawns a new thread to run the
-//! notification function on each expiration. Counts 5 expirations then exits.
+//! nix does not implement `SIGEV_THREAD`; this binary uses `SIGEV_SIGNAL` (→ `SIGUSR1`)
+//! plus a dedicated thread calling `sigwait` — equivalent behaviour without the C-only API.
+//!
+//! Counts 5 timer expirations (500ms interval) then exits.
 //!
 //! Usage: `ptmr_sigev_thread`
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::thread;
 use std::time::Duration;
 
 use anyhow::Result;
+use nix::sys::signal::{SigEvent, SigSet, SigevNotify, SigmaskHow, Signal, pthread_sigmask};
+use nix::sys::time::TimeSpec;
+use nix::sys::timer::{Expiration, Timer, TimerSetTimeFlags};
+use nix::time::ClockId;
 
 static EXPIRY_COUNT: AtomicU32 = AtomicU32::new(0);
+static DONE: AtomicBool = AtomicBool::new(false);
 
-extern "C" fn timer_notify_fn(_val: libc::sigval) {
-    // async-signal-safe: only atomic add
-    EXPIRY_COUNT.fetch_add(1, Ordering::Relaxed);
-}
+fn run() -> Result<()> {
+    // Block SIGUSR1 in main thread so the notification thread catches it via sigwait.
+    let mut mask = SigSet::empty();
+    mask.add(Signal::SIGUSR1);
+    pthread_sigmask(SigmaskHow::SIG_BLOCK, Some(&mask), None)
+        .map_err(|e| anyhow::anyhow!("pthread_sigmask: {e}"))?;
 
-fn main() -> Result<()> {
-    let mut evp: libc::sigevent = unsafe { std::mem::zeroed() };
-    evp.sigev_notify = libc::SIGEV_THREAD;
+    // Notification thread: catches SIGUSR1 via sigwait, mimicking SIGEV_THREAD callbacks.
+    let _ = thread::spawn(|| {
+        let mut set = SigSet::empty();
+        set.add(Signal::SIGUSR1);
+        while !DONE.load(Ordering::Relaxed) {
+            if set.wait().is_ok() {
+                EXPIRY_COUNT.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+    });
 
-    // SAFETY: on x86_64 Linux, sigev_notify_function is at offset 16 of sigevent,
-    // immediately after sigev_value(8) + sigev_signo(4) + sigev_notify(4).
-    // cast_ptr_alignment: intentional byte-level struct reinterpretation; alignment is
-    // guaranteed by the x86_64 ABI layout of struct sigevent.
-    #[allow(clippy::cast_ptr_alignment)]
-    unsafe {
-        let p = std::ptr::addr_of_mut!(evp).cast::<u8>();
-        let fn_slot = p.add(16).cast::<Option<extern "C" fn(libc::sigval)>>();
-        *fn_slot = Some(timer_notify_fn);
-    }
+    let sigevent = SigEvent::new(SigevNotify::SigevSignal {
+        signal: Signal::SIGUSR1,
+        si_value: 0,
+    });
+    let mut timer = Timer::new(ClockId::CLOCK_REALTIME, sigevent)
+        .map_err(|e| anyhow::anyhow!("timer_create: {e}"))?;
+    timer
+        .set(
+            Expiration::Interval(TimeSpec::from(Duration::from_millis(500))),
+            TimerSetTimeFlags::empty(),
+        )
+        .map_err(|e| anyhow::anyhow!("timer_settime: {e}"))?;
 
-    let mut tid: libc::timer_t = std::ptr::null_mut();
-    // SAFETY: evp and tid are valid; CLOCK_REALTIME is a valid clockid.
-    let ret = unsafe { libc::timer_create(libc::CLOCK_REALTIME, &raw mut evp, &raw mut tid) };
-    anyhow::ensure!(
-        ret == 0,
-        "timer_create: {}",
-        std::io::Error::last_os_error()
+    println!(
+        "POSIX SIGEV_SIGNAL+sigwait-thread timer (500ms interval); waiting for 5 expirations..."
     );
-
-    let spec = libc::itimerspec {
-        it_value: libc::timespec {
-            tv_sec: 0,
-            tv_nsec: 500_000_000, // 500ms initial
-        },
-        it_interval: libc::timespec {
-            tv_sec: 0,
-            tv_nsec: 500_000_000, // 500ms period
-        },
-    };
-    // SAFETY: tid is a valid timer_t; spec is a valid itimerspec; flags=0 means relative.
-    let ret = unsafe { libc::timer_settime(tid, 0, &raw const spec, std::ptr::null_mut()) };
-    anyhow::ensure!(
-        ret == 0,
-        "timer_settime: {}",
-        std::io::Error::last_os_error()
-    );
-
-    println!("POSIX SIGEV_THREAD timer armed (500ms interval); waiting for 5 expirations...");
-
     while EXPIRY_COUNT.load(Ordering::Relaxed) < 5 {
         thread::sleep(Duration::from_millis(100));
     }
 
+    DONE.store(true, Ordering::Relaxed);
     println!(
         "Thread-notified timer expired {} times",
         EXPIRY_COUNT.load(Ordering::Relaxed)
     );
-
-    // SAFETY: tid is a valid timer_t created by timer_create above.
-    unsafe { libc::timer_delete(tid) };
-
     Ok(())
+}
+
+fn main() {
+    if let Err(e) = run() {
+        eprintln!("{}: {e}", std::env::args().next().unwrap_or_default());
+        std::process::exit(1);
+    }
 }

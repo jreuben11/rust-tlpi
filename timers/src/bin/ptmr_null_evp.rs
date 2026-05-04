@@ -8,64 +8,45 @@ use std::thread;
 use std::time::Duration;
 
 use anyhow::Result;
+use nix::sys::signal::{SigEvent, SigevNotify};
+use nix::sys::time::TimeSpec;
+use nix::sys::timer::{Expiration, Timer, TimerSetTimeFlags};
+use nix::time::ClockId;
 
-fn main() -> Result<()> {
-    let mut evp: libc::sigevent = unsafe { std::mem::zeroed() };
-    evp.sigev_notify = libc::SIGEV_NONE;
-
-    let mut tid: libc::timer_t = std::ptr::null_mut();
-    // SAFETY: evp and tid are valid; CLOCK_REALTIME is a valid clockid.
-    let ret = unsafe { libc::timer_create(libc::CLOCK_REALTIME, &raw mut evp, &raw mut tid) };
-    anyhow::ensure!(
-        ret == 0,
-        "timer_create: {}",
-        std::io::Error::last_os_error()
-    );
-
-    let spec = libc::itimerspec {
-        it_value: libc::timespec {
-            tv_sec: 1,
-            tv_nsec: 0,
-        }, // one-shot: 1 second
-        it_interval: libc::timespec {
-            tv_sec: 0,
-            tv_nsec: 0,
-        }, // no repeat
-    };
-    // SAFETY: tid is a valid timer_t; spec is a valid itimerspec; flags=0 means relative.
-    let ret = unsafe { libc::timer_settime(tid, 0, &raw const spec, std::ptr::null_mut()) };
-    anyhow::ensure!(
-        ret == 0,
-        "timer_settime: {}",
-        std::io::Error::last_os_error()
-    );
+fn run() -> Result<()> {
+    let sigevent = SigEvent::new(SigevNotify::SigevNone);
+    let mut timer = Timer::new(ClockId::CLOCK_REALTIME, sigevent)
+        .map_err(|e| anyhow::anyhow!("timer_create: {e}"))?;
+    timer
+        .set(
+            Expiration::OneShot(TimeSpec::from(Duration::from_secs(1))),
+            TimerSetTimeFlags::empty(),
+        )
+        .map_err(|e| anyhow::anyhow!("timer_settime: {e}"))?;
 
     println!("POSIX SIGEV_NONE timer armed (1s one-shot); polling with timer_gettime...");
-
     loop {
-        let mut curr: libc::itimerspec = unsafe { std::mem::zeroed() };
-        // SAFETY: tid is a valid timer_t; curr is a valid itimerspec output buffer.
-        let ret = unsafe { libc::timer_gettime(tid, &raw mut curr) };
-        anyhow::ensure!(
-            ret == 0,
-            "timer_gettime: {}",
-            std::io::Error::last_os_error()
-        );
-
-        if curr.it_value.tv_sec == 0 && curr.it_value.tv_nsec == 0 {
-            println!("Timer expired");
-            break;
+        match timer
+            .get()
+            .map_err(|e| anyhow::anyhow!("timer_gettime: {e}"))?
+        {
+            None => {
+                println!("Timer expired");
+                break;
+            }
+            Some(Expiration::OneShot(ts)) => {
+                println!("Time remaining: {}.{:09}s", ts.tv_sec(), ts.tv_nsec());
+            }
+            Some(_) => {}
         }
-
-        println!(
-            "Time remaining: {}.{:09}s",
-            curr.it_value.tv_sec, curr.it_value.tv_nsec
-        );
         thread::sleep(Duration::from_millis(100));
     }
-
-    // SAFETY: tid is a valid timer_t created by timer_create above.
-    unsafe { libc::timer_delete(tid) };
-
     Ok(())
+}
+
+fn main() {
+    if let Err(e) = run() {
+        eprintln!("{}: {e}", std::env::args().next().unwrap_or_default());
+        std::process::exit(1);
+    }
 }
