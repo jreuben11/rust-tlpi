@@ -16,7 +16,7 @@ cargo run -p fileio --bin copy -- src dst                       # run a specific
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # lints — all warnings are errors
 cargo fmt --check                                                # formatting gate
 cargo llvm-cov nextest --workspace --html                        # coverage report (HTML)
-cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs|demo_sched_fifo\.rs|rlimit_nproc\.rs|rusage_wait\.rs|simple_pipe\.rs|change_case\.rs|pipe_sync\.rs|fifo_seqnum|demo_sigio\.rs|epoll_flags_fork\.rs|multithread_epoll_wait\.rs|select_mq\.rs'   # coverage gate (CI)
+cargo cov-check                                                  # coverage gate (CI) — alias in .cargo/config.toml
 ```
 
 Install tools if not present:
@@ -40,7 +40,7 @@ cargo fmt --check                                                # 1. formatting
 cargo clippy --workspace --all-targets --all-features -- -D warnings   # 2. lints
 cargo check --workspace                                          # 3. compile
 cargo nextest run --workspace                                    # 4. all unit tests
-cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs'   # 5. coverage
+cargo cov-check                                                  # 5. coverage — alias in .cargo/config.toml
 ```
 
 Convenience alias (`.cargo/config.toml`):
@@ -423,8 +423,8 @@ For parsing code or syscall argument validation, add `proptest` targets:
 Minimum **80% line coverage** per crate, measured with `cargo-llvm-cov`.
 
 ```bash
-cargo llvm-cov nextest --workspace --html          # view report
-cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs'   # gate
+cargo llvm-cov nextest --workspace --html   # view report (HTML)
+cargo cov-check                             # gate — alias defined in .cargo/config.toml
 ```
 
 Coverage exclusions and why:
@@ -443,6 +443,19 @@ Coverage exclusions and why:
 - `epoll_flags_fork.rs` — forks multiple children; child branches uncoverable as subprocess
 - `multithread_epoll_wait.rs` — sleeps 4 s total (2+2); test is `#[ignore]`
 - `select_mq.rs` — requires SysV message queues created externally; test is `#[ignore]`
+- `catch_SIGHUP.rs`, `disc_SIGHUP.rs`, `handling_SIGTSTP.rs`, `job_mon.rs`, `orphaned_pgrp_SIGHUP.rs`, `t_setsid.rs` — job-control demos requiring an interactive terminal/session leader
+- `sig_sender.rs`, `t_sigqueue.rs` — `[C]`-tagged; require an external target PID as CLI arg
+- `sig_speed_sigsuspend.rs` — forks + benchmarks signal round-trip latency; child branch uncoverable
+- `demo_SIGFPE.rs` — calls `libc::_exit(0)` inside the signal handler; subprocess coverage terminates at `_exit`
+- `pidfd_send_signal.rs` — `[C]`-tagged; sends signal to an external PID
+- `closeonexec.rs`, `t_execve.rs` — exec-dependent; child process after `execve` replaces the instrumented image
+- `i_fcntl_locking.rs`, `t_flock.rs`, `create_pid_file.rs` — two-process locking demos; the second process is not instrumented
+- `direct_read.rs` — requires `O_DIRECT` + page-aligned buffers; not reliably set up in CI
+- `chiflag.rs` — requires `CAP_LINUX_IMMUTABLE` capability
+- `t_chown.rs` — requires privilege or matching UID to change ownership
+- `self_pipe.rs` — requires `O_ASYNC` / `SIGIO` on a real terminal fd
+- `modify_env.rs`, `t_getenv.rs`, `t_getopt.rs` — thin demos with no testable logic beyond happy-path main()
+- `is_seqnum_sv.rs`, `is_seqnum_v2_sv.rs`, `is_echo_sv.rs`, `is_echo_v2_sv.rs`, `id_echo_sv.rs`, `ud_ucase_sv.rs`, `us_xfr_sv.rs`, `us_xfr_v2_sv.rs`, `i6d_ucase_sv.rs` — server binaries that loop indefinitely waiting for clients; tests use them via `spawn()`/`kill()` so only the client-side is instrumented
 
 ---
 
@@ -537,7 +550,7 @@ Recommended VS Code settings (`.vscode/settings.json`):
 [ ] cargo fmt --check passes
 [ ] cargo clippy --workspace --all-targets --all-features -- -D warnings passes
 [ ] cargo nextest run --workspace passes (zero failures)
-[ ] cargo llvm-cov nextest --workspace --fail-under-lines 80 --ignore-filename-regex 'daemon\.rs|error\.rs|ename\.rs|time\.rs' passes
+[ ] cargo cov-check passes (alias in .cargo/config.toml)
 [ ] No todo!() or unimplemented!() left in non-stub code
 [ ] No #[ignore] without a reason comment and plan.md tracking item
 [ ] plan.md checklist items checked off for work done in this PR

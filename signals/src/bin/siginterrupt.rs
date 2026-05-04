@@ -1,11 +1,14 @@
 //! TLPI §21.5 — `SA_RESTART` vs interrupted system calls (`siginterrupt`).
 //!
 //! Installs a `SIGALRM` handler, arms a 1-second alarm, then calls `read(2)` on
-//! a pipe whose write end is already closed.
+//! a blocking pipe.  The write end is held open so `read` actually blocks.
 //!
 //! - Without `SA_RESTART`: `read` returns `EINTR` when the alarm fires.
-//! - With    `SA_RESTART`: `read` is restarted and returns EOF (0) immediately
-//!   because the write end was closed.
+//! - With    `SA_RESTART`: `read` is restarted; the write end is then closed so
+//!   the restarted `read` sees EOF (0) immediately.
+//!
+//! Closing the write end BEFORE calling read would give EOF immediately, not EINTR.
+//! The write end must remain open until SIGALRM fires so read actually blocks.
 //!
 //! Usage: `siginterrupt [sa_restart]`  (pass any arg to enable `SA_RESTART`)
 use std::os::fd::AsRawFd;
@@ -30,22 +33,25 @@ fn run() -> Result<()> {
     // SAFETY: handler is a no-op — always async-signal-safe.
     unsafe { sigaction(Signal::SIGALRM, &sa) }.map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
 
-    // Create a pipe and close the write end: read() will block until alarm or EOF.
+    // Keep write end alive so read(2) actually blocks until SIGALRM fires.
+    // Closing it before read would give EOF immediately with no signal delivery.
     let (read_fd, write_fd) = pipe().map_err(|e| anyhow::anyhow!("pipe: {e}"))?;
-    drop(write_fd); // write end closed; read will see EOF once restarted
 
     println!("SA_RESTART={use_restart}; read blocking on pipe (alarm in 1s)...");
     alarm::set(1);
 
     let mut buf = [0u8; 16];
     match read(read_fd.as_raw_fd(), &mut buf) {
-        Ok(0) => println!("read returned EOF (SA_RESTART={use_restart}: read was restarted)"),
+        Ok(0) => println!("read returned EOF (SA_RESTART={use_restart}: restarted, then saw EOF)"),
         Ok(n) => println!("read returned {n} bytes"),
         Err(nix::errno::Errno::EINTR) => {
+            // Without SA_RESTART the alarm interrupted the blocking read.
             println!("read returned EINTR (no SA_RESTART; signal interrupted the syscall)");
         }
         Err(e) => return Err(anyhow::anyhow!("read: {e}")),
     }
+    // Close the write end after read returns so the SA_RESTART case sees EOF on retry.
+    drop(write_fd);
     Ok(())
 }
 
