@@ -72,3 +72,61 @@ fn main() {
         std::process::exit(1);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use tempfile::tempdir;
+
+    use super::lock_pid_file;
+
+    #[test]
+    fn test_lock_pid_file_creates_file_and_writes_current_pid() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("test.pid");
+        let path_str = path.to_str().unwrap();
+
+        let _fd = lock_pid_file(path_str).unwrap();
+
+        let content = fs::read_to_string(&path).unwrap();
+        assert_eq!(content, format!("{}\n", std::process::id()));
+    }
+
+    #[test]
+    fn test_lock_pid_file_truncates_stale_content() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("stale.pid");
+        // Write content longer than any PID to verify truncation removes every byte.
+        fs::write(&path, b"999999999999\ntrailing garbage\n").unwrap();
+
+        let _fd = lock_pid_file(path.to_str().unwrap()).unwrap();
+
+        let content = fs::read_to_string(&path).unwrap();
+        assert_eq!(content, format!("{}\n", std::process::id()));
+    }
+
+    #[test]
+    fn test_lock_pid_file_lock_releases_on_fd_drop() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("drop.pid");
+        let path_str = path.to_str().unwrap();
+
+        // Acquire lock, then drop the fd — releasing the POSIX lock.
+        let fd = lock_pid_file(path_str).unwrap();
+        drop(fd);
+
+        // A second acquisition on the same path must succeed.
+        let _fd2 = lock_pid_file(path_str).expect("lock should succeed after first fd is dropped");
+        assert_eq!(
+            fs::read_to_string(&path).unwrap(),
+            format!("{}\n", std::process::id())
+        );
+    }
+
+    #[test]
+    fn test_lock_pid_file_errors_on_nonexistent_parent_dir() {
+        let result = lock_pid_file("/nonexistent/path/that/cannot/exist.pid");
+        assert!(result.is_err(), "expected error for uncreateable path");
+    }
+}

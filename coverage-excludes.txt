@@ -102,7 +102,6 @@ rusage_wait\.rs
 select_mq\.rs
 i_fcntl_locking\.rs
 t_flock\.rs
-create_pid_file\.rs
 modify_env\.rs
 t_getenv\.rs
 t_getopt\.rs
