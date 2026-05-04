@@ -1059,3 +1059,95 @@ Crate: `rustix::process`, `libc`; all `[C]`
 - [x] `process_madvise` → `process_madvise.rs` — `process_madvise(2)` via pidfd (5.10)
 - [x] `clone3_pidfd` → `clone3_pidfd.rs` — `clone3(2)` with `CLONE_PIDFD` (5.3)
 ```
+
+---
+
+## Coverage improvement backlog
+
+Patterns for making coverage-excluded binaries unit-testable in-process.
+Each pattern avoids the "subprocess = 0% coverage" problem by restructuring
+binary logic so it can be called directly from `#[cfg(test)]` tests.
+
+New dev-dependencies needed (add to workspace `Cargo.toml` as they are used):
+- `signal-hook = "0.3"` — async-signal-safe `AtomicBool` flag for signal delivery tests
+- `mockall = "0.13"` — `#[automock]` trait mocking for privileged syscall wrappers
+
+### Pattern 1 — `BufRead` injection (stdin-blocking files)
+
+Extract `fn run<R: BufRead>(r: R)` from `main()`; tests pass `Cursor::new(b"...\n")`.
+Remove from `coverage-excludes.txt` once unit-tested.
+
+- [ ] `i_fcntl_locking.rs` (`filelock/`) — blocks on `stdin().read_line()` waiting for user to press Enter
+- [ ] `t_flock.rs` (`filelock/`) — same pattern
+- [ ] `modify_env.rs` (`proc/`) — no tests at all; thin but has loop + env-set logic
+- [ ] `t_getenv.rs` (`proc/`) — no tests at all; trivial but untested
+- [ ] `t_getopt.rs` (`getopt/`) — no tests at all; argument parsing via `clap`
+
+### Pattern 2 — Extract child logic (fork/exec files)
+
+Move all code that runs inside the child branch into a plain function; call it
+directly in unit tests without forking.  The `fork()`/`waitpid()` scaffolding
+stays in `main()`; only the child's *logic* needs to be extracted and tested.
+Remove from `coverage-excludes.txt` once child-logic function is unit-tested.
+
+- [ ] `simple_pipe.rs` (`pipes/`) — child reads from pipe; extract reader loop
+- [ ] `change_case.rs` (`pipes/`) — child converts case; extract transform logic
+- [ ] `print_wait_status.rs` (`procexec/`) — `wait_status_string()` already extracted; add unit tests
+- [ ] `pipe_sync.rs` (`pipes/`) — child signals via pipe close; extract child body
+- [ ] `fork_sig_sync.rs` (`procexec/`) — child sends SIGUSR1; extract child body
+- [ ] `fork_stdio_buf.rs` (`procexec/`) — child writes to stdout; extract write logic
+- [ ] `t_vfork.rs` (`procexec/`) — child execs; extract pre-exec setup
+- [ ] `multi_wait.rs` (`procexec/`) — status formatting; extract `format_status()`
+- [ ] `multi_SIGCHLD.rs` (`procexec/`) — SIGCHLD handler body; extract handler logic
+- [ ] `make_zombie.rs` (`procexec/`) — trivial child; extract body
+- [ ] `orphan.rs` (`procexec/`) — child sleeps; extract body
+- [ ] `footprint.rs` (`procexec/`) — maps `/proc/self/maps`; extract parser
+- [ ] `pdeath_signal.rs` (`procexec/`) — child waits for parent death; extract wait loop
+
+### Pattern 3 — Iteration limit + `Write` injection (server/event loops)
+
+Add `max_iterations: Option<usize>` parameter to the event loop function and an
+injectable `W: Write` output sink.  Tests call with `Some(1)` and a `Vec<u8>`.
+Remove from `coverage-excludes.txt` once loop body is unit-tested.
+
+- [ ] `epoll_flags_fork.rs` (`altio/`) — epoll loop forks workers; extract event-dispatch body
+- [ ] `multithread_epoll_wait.rs` (`altio/`) — epoll loop across threads; extract per-event handler
+- [ ] `select_mq.rs` (`altio/`) — `select(2)` loop on message queues; extract message-handler body
+
+### Pattern 4 — `signal_hook::flag` for self-signal tests ([C]-tagged senders)
+
+Install `signal_hook::flag::register(SIG, Arc<AtomicBool>)`, call the send
+logic with `std::process::id()` as target, assert the flag is set.
+Use `serial_test` crate if multiple signal tests share the same signal number.
+Remove from `coverage-excludes.txt` once send+receive round-trip is unit-tested.
+
+- [ ] `sig_sender.rs` (`signals/`) — sends `SIGUSR1`/`SIGUSR2` to external PID
+- [ ] `t_sigqueue.rs` (`signals/`) — `sigqueue(3)` with `si_value` to external PID
+
+### Pattern 5 — `caps` probe + graceful skip (privileged files)
+
+Call `caps::has_cap(None, CapSet::Effective, CAP_X)?` at test entry.
+If capability is absent, test the graceful-degradation path (error returned).
+If present (privileged CI / `TLPI_ALLOW_DESTRUCTIVE=1`), run the real syscall.
+Both branches count toward coverage.
+
+- [ ] `chiflag.rs` (`files/`) — requires `CAP_LINUX_IMMUTABLE`
+- [ ] `t_chown.rs` (`files/`) — requires privilege or matching UID
+- [ ] `demo_sched_fifo.rs` (`procpri/`) — requires `CAP_SYS_NICE` / `RLIMIT_RTPRIO`
+- [ ] `rlimit_nproc.rs` (`procres/`) — modifies `RLIMIT_NPROC`; extract limit-parse logic
+
+### Pattern 6 — `mockall` trait injection (complex privileged logic)
+
+Wrap the privileged syscall layer behind a `#[cfg_attr(test, mockall::automock)]`
+trait; inject a `MockXxx` in tests.  Production code injects the real impl.
+
+- [ ] `direct_read.rs` (`fileio/`) — `O_DIRECT` + page-aligned buffer setup; mock the read backend
+- [ ] `rusage_wait.rs` (`procres/`) — forks to burn CPU; extract `format_rusage()` display logic
+
+### Skip — job-control / interactive terminal
+
+`catch_SIGHUP.rs`, `disc_SIGHUP.rs`, `handling_SIGTSTP.rs`, `job_mon.rs`,
+`orphaned_pgrp_SIGHUP.rs`, `t_setsid.rs`, `demo_sigio.rs`, `self_pipe.rs`,
+`demo_SIGFPE.rs` — require a real controlling terminal or session leader.
+`portable-pty` gives subprocess coverage only (not direct instrumentation).
+Keep `#[ignore]` + `TLPI_ALLOW_DESTRUCTIVE=1` guard; do not attempt extraction.
