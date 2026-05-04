@@ -908,26 +908,26 @@ Crate: `rustix::shm`
 ### `threads/` — POSIX Threads
 Crate: `std::thread`, `std::sync`
 
-- [ ] `simple_thread` → `simple_thread.rs` — `thread::spawn`, `thread::join`
-- [ ] `thread_incr` → `thread_incr.rs` — unsynchronized shared counter (show data race with unsafe)
-- [ ] `thread_incr_mutex` → `thread_incr_mutex.rs` — `Mutex<u64>` counter
-- [ ] `thread_incr_rwlock` → `thread_incr_rwlock.rs` — `RwLock<u64>` counter
-- [ ] `thread_incr_spinlock` → `thread_incr_spinlock.rs` — `AtomicU64` + spin via `std::sync::atomic`
-- [ ] `thread_incr_psem` → `thread_incr_psem.rs` — counter using `nix` POSIX semaphore
-- [ ] `thread_multijoin` → `thread_multijoin.rs` — join multiple threads with `JoinHandle`
-- [ ] `thread_cancel` → `thread_cancel.rs` — cancellation analogue via `Arc<AtomicBool>` stop flag
-- [ ] `thread_cleanup` → `thread_cleanup.rs` — cleanup-on-cancel analogue via `Drop`
-- [ ] `prod_condvar` → `prod_condvar.rs` — producer/consumer with `Condvar`
-- [ ] `prod_no_condvar` → `prod_no_condvar.rs` — busy-wait producer/consumer (for comparison)
-- [ ] `one_time_init` → `one_time_init.rs` — `pthread_once` analogue via `std::sync::Once`
-- [ ] `pthread_barrier_demo` → `pthread_barrier_demo.rs` — `Barrier` from `std::sync`
-- [ ] `detached_attrib` → `detached_attrib.rs` — detached thread via `thread::Builder`
-- [ ] `strerror` → `strerror.rs` — thread-safe `strerror_r` analogue
-- [ ] `strerror_tsd` → `strerror_tsd.rs` — thread-specific data via `thread_local!`
-- [ ] `strerror_tls` → `strerror_tls.rs` — `__thread` / TLS via `thread_local!`
-- [ ] `strerror_test` → `strerror_test.rs` — test concurrent strerror calls
-- [ ] `thread_lock_speed` → `thread_lock_speed.rs` — benchmark `Mutex` vs `AtomicU64` vs `RwLock`
-- [ ] `futex_waitv` → `futex_waitv.rs` — `futex_waitv(2)` wait on multiple futexes (5.16, new)
+- [x] `simple_thread` → `simple_thread.rs` — `thread::spawn`, `thread::join`
+- [x] `thread_incr` → `thread_incr.rs` — unsynchronized shared counter (AtomicU64 non-atomic RMW demonstrates lost updates; no unsafe needed)
+- [x] `thread_incr_mutex` → `thread_incr_mutex.rs` — `Mutex<u64>` counter
+- [x] `thread_incr_rwlock` → `thread_incr_rwlock.rs` — `RwLock<u64>` counter
+- [x] `thread_incr_spinlock` → `thread_incr_spinlock.rs` — `AtomicU64::fetch_add(SeqCst)` — atomic RMW (spinlock equivalent)
+- [x] `thread_incr_psem` → `thread_incr_psem.rs` — counter using POSIX unnamed semaphore via `libc::sem_init/wait/post` (nix 0.29 has no semaphore support)
+- [x] `thread_multijoin` → `thread_multijoin.rs` — join multiple threads with `JoinHandle` + `Condvar`
+- [x] `thread_cancel` → `thread_cancel.rs` — cancellation analogue via `Arc<AtomicBool>` stop flag
+- [x] `thread_cleanup` → `thread_cleanup.rs` — cleanup-on-cancel analogue via `Drop`
+- [x] `prod_condvar` → `prod_condvar.rs` — producer/consumer with `Condvar`
+- [x] `prod_no_condvar` → `prod_no_condvar.rs` — busy-wait producer/consumer (for comparison)
+- [x] `one_time_init` → `one_time_init.rs` — `pthread_once` analogue via `std::sync::Once`
+- [x] `pthread_barrier_demo` → `pthread_barrier_demo.rs` — `Barrier` from `std::sync`
+- [x] `detached_attrib` → `detached_attrib.rs` — detached thread via `thread::Builder` + `drop(handle)`
+- [x] `strerror` → `strerror.rs` — thread-safe `strerror_r` analogue via `std::io::Error::from_raw_os_error`
+- [x] `strerror_tsd` → `strerror_tsd.rs` — thread-specific data via `thread_local!` + `RefCell<String>`
+- [x] `strerror_tls` → `strerror_tls.rs` — `__thread` / TLS via `thread_local!` + `Cell<[u8;256]>`
+- [x] `strerror_test` → `strerror_test.rs` — test concurrent strerror calls
+- [x] `thread_lock_speed` → `thread_lock_speed.rs` — benchmark `Mutex` vs `AtomicU64` vs `RwLock`
+- [x] `futex_waitv` → `futex_waitv.rs` — `futex_waitv(2)` wait on multiple futexes (5.16, new) via `libc::syscall(SYS_futex_waitv)`
 
 ---
 

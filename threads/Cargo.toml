@@ -1,0 +1,91 @@
+[package]
+name = "threads"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+libc     = { workspace = true }
+anyhow   = { workspace = true }
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "simple_thread"
+path = "src/bin/simple_thread.rs"
+
+[[bin]]
+name = "thread_incr"
+path = "src/bin/thread_incr.rs"
+
+[[bin]]
+name = "thread_incr_mutex"
+path = "src/bin/thread_incr_mutex.rs"
+
+[[bin]]
+name = "thread_incr_rwlock"
+path = "src/bin/thread_incr_rwlock.rs"
+
+[[bin]]
+name = "thread_incr_spinlock"
+path = "src/bin/thread_incr_spinlock.rs"
+
+[[bin]]
+name = "thread_incr_psem"
+path = "src/bin/thread_incr_psem.rs"
+
+[[bin]]
+name = "thread_multijoin"
+path = "src/bin/thread_multijoin.rs"
+
+[[bin]]
+name = "thread_cancel"
+path = "src/bin/thread_cancel.rs"
+
+[[bin]]
+name = "thread_cleanup"
+path = "src/bin/thread_cleanup.rs"
+
+[[bin]]
+name = "detached_attrib"
+path = "src/bin/detached_attrib.rs"
+
+[[bin]]
+name = "prod_condvar"
+path = "src/bin/prod_condvar.rs"
+
+[[bin]]
+name = "prod_no_condvar"
+path = "src/bin/prod_no_condvar.rs"
+
+[[bin]]
+name = "one_time_init"
+path = "src/bin/one_time_init.rs"
+
+[[bin]]
+name = "pthread_barrier_demo"
+path = "src/bin/pthread_barrier_demo.rs"
+
+[[bin]]
+name = "strerror"
+path = "src/bin/strerror.rs"
+
+[[bin]]
+name = "strerror_tsd"
+path = "src/bin/strerror_tsd.rs"
+
+[[bin]]
+name = "strerror_tls"
+path = "src/bin/strerror_tls.rs"
+
+[[bin]]
+name = "strerror_test"
+path = "src/bin/strerror_test.rs"
+
+[[bin]]
+name = "thread_lock_speed"
+path = "src/bin/thread_lock_speed.rs"
+
+[[bin]]
+name = "futex_waitv"
+path = "src/bin/futex_waitv.rs"
