@@ -505,10 +505,10 @@ Crate: `rustix::process`, `std::env`
 ---
 
 ### `proc/` additions (new)
-- [ ] `pidfd_open` → `pidfd/pidfd_open.rs` — `pidfd_open(2)` + `PIDFD_NONBLOCK` (new)
-- [ ] `pidfd_send_signal` → `pidfd/pidfd_send_signal.rs` — `pidfd_send_signal(2)` (new)
-- [ ] `pidfd_getfd` → `pidfd/pidfd_getfd.rs` — `pidfd_getfd(2)` steal FD from another process (new)
-- [ ] `process_madvise` → `pidfd/process_madvise.rs` — `process_madvise(2)` via pidfd (new)
+- [x] `pidfd_open` → `pidfd/pidfd_open.rs` — `pidfd_open(2)` + `PIDFD_NONBLOCK` (new)
+- [x] `pidfd_send_signal` → `pidfd/pidfd_send_signal.rs` — `pidfd_send_signal(2)` (new)
+- [x] `pidfd_getfd` → `pidfd/pidfd_getfd.rs` — `pidfd_getfd(2)` steal FD from another process (new)
+- [x] `process_madvise` → `pidfd/process_madvise.rs` — `process_madvise(2)` via pidfd (new)
 
 ---
 
@@ -1053,9 +1053,9 @@ Crate: `libc` (for `sbrk`), `std` (Rust allocator)
 ### `pidfd/` — pidfd family (new chapter)
 Crate: `rustix::process`, `libc`; all `[C]`
 
-- [ ] `pidfd_open` → `pidfd_open.rs` — `pidfd_open(2)` + `PIDFD_NONBLOCK` (5.3/5.10)
-- [ ] `pidfd_send_signal` → `pidfd_send_signal.rs` — `pidfd_send_signal(2)` (5.1)
-- [ ] `pidfd_getfd` → `pidfd_getfd.rs` — `pidfd_getfd(2)` duplicate fd from another process (5.6)
-- [ ] `process_madvise` → `process_madvise.rs` — `process_madvise(2)` via pidfd (5.10)
-- [ ] `clone3_pidfd` → `clone3_pidfd.rs` — `clone3(2)` with `CLONE_PIDFD` (5.3)
+- [x] `pidfd_open` → `pidfd_open.rs` — `pidfd_open(2)` + `PIDFD_NONBLOCK` (5.3/5.10)
+- [x] `pidfd_send_signal` → `pidfd_send_signal.rs` — `pidfd_send_signal(2)` (5.1)
+- [x] `pidfd_getfd` → `pidfd_getfd.rs` — `pidfd_getfd(2)` duplicate fd from another process (5.6)
+- [x] `process_madvise` → `process_madvise.rs` — `process_madvise(2)` via pidfd (5.10)
+- [x] `clone3_pidfd` → `clone3_pidfd.rs` — `clone3(2)` with `CLONE_PIDFD` (5.3)
 ```
