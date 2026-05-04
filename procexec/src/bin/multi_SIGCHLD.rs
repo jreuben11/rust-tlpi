@@ -15,7 +15,9 @@
 use std::sync::atomic::{AtomicI32, Ordering};
 
 use anyhow::Result;
-use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, SigmaskHow, Signal, sigaction, sigprocmask};
+use nix::sys::signal::{
+    SaFlags, SigAction, SigHandler, SigSet, SigmaskHow, Signal, sigaction, sigprocmask,
+};
 use nix::sys::wait::{WaitPidFlag, WaitStatus, waitpid};
 use nix::unistd::{ForkResult, Pid, fork, sleep};
 
@@ -71,14 +73,17 @@ fn main() -> Result<()> {
         SigSet::empty(),
     );
     // SAFETY: handler only calls waitpid (AS-safe) and accesses an atomic.
-    unsafe { sigaction(Signal::SIGCHLD, &sa) }
-        .map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
+    unsafe { sigaction(Signal::SIGCHLD, &sa) }.map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
 
     for (i, &secs) in sleep_times.iter().enumerate() {
         // SAFETY: single-threaded per iteration; no mutexes held across fork.
         match unsafe { fork() }.map_err(|e| anyhow::anyhow!("fork: {e}"))? {
             ForkResult::Child => {
-                println!("[child {}] PID={} sleeping {secs}s", i + 1, std::process::id());
+                println!(
+                    "[child {}] PID={} sleeping {secs}s",
+                    i + 1,
+                    std::process::id()
+                );
                 sleep(secs);
                 unsafe { libc::_exit(0) };
             }

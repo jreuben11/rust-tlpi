@@ -73,7 +73,7 @@ name = "execlp"
 path = "src/bin/execlp.rs"
 
 [[bin]]
-name = "necho"
+name = "necho_argv"
 path = "src/bin/necho.rs"
 
 [[bin]]
@@ -107,6 +107,22 @@ path = "src/bin/simple_system.rs"
 [[bin]]
 name = "system"
 path = "src/bin/system.rs"
+
+[[bin]]
+name = "exit_handlers"
+path = "src/bin/exit_handlers.rs"
+
+[[bin]]
+name = "footprint"
+path = "src/bin/footprint.rs"
+
+[[bin]]
+name = "pdeath_signal"
+path = "src/bin/pdeath_signal.rs"
+
+[[bin]]
+name = "demo_clone"
+path = "src/bin/demo_clone.rs"
 
 [lints]
 workspace = true

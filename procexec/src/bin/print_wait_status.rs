@@ -48,8 +48,7 @@ fn main() -> Result<()> {
     // SAFETY: single-threaded; no mutexes held across fork.
     match unsafe { fork() }.map_err(|e| anyhow::anyhow!("fork: {e}"))? {
         ForkResult::Child => {
-            nix::sys::signal::raise(Signal::SIGABRT)
-                .map_err(|e| anyhow::anyhow!("raise: {e}"))?;
+            nix::sys::signal::raise(Signal::SIGABRT).map_err(|e| anyhow::anyhow!("raise: {e}"))?;
             std::process::exit(0); // unreachable
         }
         ForkResult::Parent { child } => {

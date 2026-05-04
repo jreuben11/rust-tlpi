@@ -32,8 +32,12 @@ fn main() -> Result<()> {
     // Block SIGUSR1 before fork so the child's signal is not lost if the
     // child runs and signals before the parent reaches sigsuspend.
     let mut orig_mask = SigSet::empty();
-    sigprocmask(SigmaskHow::SIG_BLOCK, Some(&block_mask), Some(&mut orig_mask))
-        .map_err(|e| anyhow::anyhow!("sigprocmask: {e}"))?;
+    sigprocmask(
+        SigmaskHow::SIG_BLOCK,
+        Some(&block_mask),
+        Some(&mut orig_mask),
+    )
+    .map_err(|e| anyhow::anyhow!("sigprocmask: {e}"))?;
 
     // Install a no-op handler so SIGUSR1 interrupts sigsuspend rather than
     // being discarded (default action for SIGUSR1 is termination).
@@ -43,8 +47,7 @@ fn main() -> Result<()> {
         SigSet::empty(),
     );
     // SAFETY: handler is a no-op — always async-signal-safe.
-    unsafe { sigaction(Signal::SIGUSR1, &sa) }
-        .map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
+    unsafe { sigaction(Signal::SIGUSR1, &sa) }.map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
 
     // SAFETY: single-threaded; no mutexes held across fork.
     match unsafe { fork() }.map_err(|e| anyhow::anyhow!("fork: {e}"))? {

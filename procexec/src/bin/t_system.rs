@@ -33,7 +33,11 @@ fn run_system(cmd: &str) -> Result<WaitStatus> {
             let sig = out.signal().unwrap_or(0);
             let signal = nix::sys::signal::Signal::try_from(sig)
                 .unwrap_or(nix::sys::signal::Signal::SIGTERM);
-            Ok(WaitStatus::Signaled(nix::unistd::Pid::from_raw(0), signal, false))
+            Ok(WaitStatus::Signaled(
+                nix::unistd::Pid::from_raw(0),
+                signal,
+                false,
+            ))
         },
         |code| Ok(WaitStatus::Exited(nix::unistd::Pid::from_raw(0), code)),
     )

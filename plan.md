@@ -656,7 +656,7 @@ Crate: `rustix::process`, `std::process`
 - [x] `t_execve` → `t_execve.rs` — `execve(2)` direct syscall
 - [x] `execlp` → `execlp.rs` — exec with PATH demonstration
 - [x] `envargs` → `envargs.rs` — print argv and envp after exec
-- [x] `necho` → `necho.rs` — echo args without trailing newline
+- [x] `necho` → `necho.rs` (binary: `necho_argv`) — print argv in indexed format (renamed to avoid collision with `proc/necho.rs`)
 - [x] `closeonexec` → `closeonexec.rs` — `FD_CLOEXEC` / `O_CLOEXEC` flag
 - [x] `child_status` → `child_status.rs` — decode `waitpid(2)` status with `WIFEXITED` etc.
 - [x] `print_wait_status` → `print_wait_status.rs` — pretty-print wait status
@@ -667,13 +667,13 @@ Crate: `rustix::process`, `std::process`
 - [x] `t_system` → `t_system.rs` — `system(3)` run shell command
 - [x] `simple_system` → `simple_system.rs` — minimal `system(3)` implementation
 - [x] `system` → `system.rs` — full `system(3)` with signal masking
-- [ ] `exit_handlers` → `exit_handlers.rs` — `atexit(3)` / `on_exit(3)` via Rust `Drop`
-- [ ] `footprint` → `footprint.rs` — RSS / virtual size from `/proc/self/status`
-- [ ] `pdeath_signal` → `pdeath_signal.rs` — `prctl(PR_SET_PDEATHSIG)` parent-death signal
+- [x] `exit_handlers` → `exit_handlers.rs` — `atexit(3)` / `on_exit(3)` via Rust `Drop`
+- [x] `footprint` → `footprint.rs` — RSS / virtual size from `/proc/self/status`
+- [x] `pdeath_signal` → `pdeath_signal.rs` — `prctl(PR_SET_PDEATHSIG)` parent-death signal
 - [ ] `acct_on` → `acct_on.rs` — `acct(2)` enable process accounting `[A]`
 - [ ] `acct_view` → `acct_view.rs` — read `acct(5)` record file
 - [ ] `acct_v3_view` → `acct_v3_view.rs` — read `acct_v3(5)` extended record
-- [ ] `demo_clone` → `demo_clone.rs` — `clone(2)` with shared memory stack
+- [x] `demo_clone` → `demo_clone.rs` — `clone(2)` with shared memory stack
 - [ ] `t_clone` → `t_clone.rs` — `clone(2)` with namespace flags `[A]`
 - [x] `vfork_fd_test` → `vfork_fd_test.rs` — fd inheritance through `vfork`
 - [ ] `clone3` → `clone3.rs` — `clone3(2)` extended interface (new) `[A]`

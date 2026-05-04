@@ -25,7 +25,10 @@ fn main() -> Result<()> {
     // SAFETY: single-threaded; no mutexes held across fork.
     let child = match unsafe { fork() }.map_err(|e| anyhow::anyhow!("fork: {e}"))? {
         ForkResult::Child => {
-            println!("Child (PID={}) exiting to become zombie", std::process::id());
+            println!(
+                "Child (PID={}) exiting to become zombie",
+                std::process::id()
+            );
             unsafe { libc::_exit(0) };
         }
         ForkResult::Parent { child } => child,

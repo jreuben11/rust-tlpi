@@ -40,7 +40,10 @@ fn main() {
             unsafe { libc::_exit(0) };
         }
         Ok(ForkResult::Parent { child }) => {
-            println!("[parent] PID={} sleeping {parent_sleep}s, child={child}", std::process::id());
+            println!(
+                "[parent] PID={} sleeping {parent_sleep}s, child={child}",
+                std::process::id()
+            );
             sleep(parent_sleep);
             println!("[parent] exiting — child will be adopted");
             // Parent exits; child is reparented to init/subreaper automatically.

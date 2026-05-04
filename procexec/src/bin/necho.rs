@@ -5,7 +5,7 @@
 //! `execle(path_to_necho, ...)` lets you verify exactly what `argv[0]`, `argv[1]`,
 //! … the exec family passed to the new process image.
 //!
-//! Usage: `necho [args...]`
+//! Usage: `necho_argv [args...]`
 fn main() {
     for (i, arg) in std::env::args().enumerate() {
         println!("argv[{i}] = {arg}");

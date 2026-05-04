@@ -58,7 +58,11 @@ fn my_execlp(filename: &str, argv: &[CString]) -> nix::Result<Infallible> {
     }
 
     // SUSv3: if any attempt got EACCES, that is the error to return.
-    Err(if found_eacces { Errno::EACCES } else { last_err })
+    Err(if found_eacces {
+        Errno::EACCES
+    } else {
+        last_err
+    })
 }
 
 fn main() -> Result<()> {

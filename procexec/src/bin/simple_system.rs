@@ -37,8 +37,7 @@ fn simple_system(command: &str) -> Result<i32> {
             unsafe { libc::_exit(127) };
         }
         ForkResult::Parent { child } => {
-            let status =
-                waitpid(child, None).map_err(|e| anyhow::anyhow!("waitpid: {e}"))?;
+            let status = waitpid(child, None).map_err(|e| anyhow::anyhow!("waitpid: {e}"))?;
             Ok(match status {
                 nix::sys::wait::WaitStatus::Exited(_, code) => code,
                 _ => -1,

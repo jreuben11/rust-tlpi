@@ -34,8 +34,12 @@ fn my_system(command: &str) -> Result<i32> {
     // Block SIGCHLD and ignore SIGINT/SIGQUIT before fork so no race between
     // fork and the signal-manipulation steps below.
     let mut orig_mask = SigSet::empty();
-    sigprocmask(SigmaskHow::SIG_BLOCK, Some(&block_mask), Some(&mut orig_mask))
-        .map_err(|e| anyhow::anyhow!("sigprocmask: {e}"))?;
+    sigprocmask(
+        SigmaskHow::SIG_BLOCK,
+        Some(&block_mask),
+        Some(&mut orig_mask),
+    )
+    .map_err(|e| anyhow::anyhow!("sigprocmask: {e}"))?;
 
     let sa_ign = SigAction::new(SigHandler::SigIgn, SaFlags::empty(), SigSet::empty());
     let sa_dfl = SigAction::new(SigHandler::SigDfl, SaFlags::empty(), SigSet::empty());

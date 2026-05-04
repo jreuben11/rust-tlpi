@@ -19,7 +19,10 @@ fn fork_sig_sync_runs() {
         .expect("fork_sig_sync failed");
     assert!(out.status.success(), "status: {:?}", out.status);
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains("waiting for child signal"), "stdout: {stdout}");
+    assert!(
+        stdout.contains("waiting for child signal"),
+        "stdout: {stdout}"
+    );
     assert!(stdout.contains("got signal from child"), "stdout: {stdout}");
 }
 
@@ -33,11 +36,7 @@ fn fork_stdio_buf_duplicates_buffered_output() {
     // "Ciao" goes via write(2) — appears exactly once.
     assert_eq!(stdout.matches("Ciao").count(), 1, "stdout: {stdout}");
     // "Hello world" sits in a BufWriter — flushed by both parent and child.
-    assert_eq!(
-        stdout.matches("Hello world").count(),
-        2,
-        "stdout: {stdout}"
-    );
+    assert_eq!(stdout.matches("Hello world").count(), 2, "stdout: {stdout}");
 }
 
 #[test]
@@ -84,7 +83,10 @@ fn simple_system_runs() {
         .expect("simple_system failed");
     assert!(out.status.success(), "status: {:?}", out.status);
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains("hello from simple_system"), "stdout: {stdout}");
+    assert!(
+        stdout.contains("hello from simple_system"),
+        "stdout: {stdout}"
+    );
     assert!(stdout.contains("status=0"), "stdout: {stdout}");
 }
 
@@ -132,7 +134,10 @@ fn multi_sigchld_runs() {
         .expect("multi_SIGCHLD failed");
     assert!(out.status.success(), "status: {:?}", out.status);
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains("All 2 children terminated"), "stdout: {stdout}");
+    assert!(
+        stdout.contains("All 2 children terminated"),
+        "stdout: {stdout}"
+    );
 }
 
 #[test]
@@ -202,7 +207,7 @@ fn execlp_path_search() {
 
 #[test]
 fn necho_prints_argv() {
-    let out = Command::new(env!("CARGO_BIN_EXE_necho"))
+    let out = Command::new(env!("CARGO_BIN_EXE_necho_argv"))
         .args(["foo", "bar"])
         .output()
         .expect("necho failed");
@@ -274,4 +279,105 @@ fn fork_file_sharing_runs() {
     assert!(out.status.success(), "fork_file_sharing: {:?}", out.status);
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("confirmed"), "stdout: {stdout}");
+}
+
+#[test]
+fn exit_handlers_normal_drop() {
+    let out = Command::new(env!("CARGO_BIN_EXE_exit_handlers"))
+        .output()
+        .expect("exit_handlers failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    // Handlers are dropped in LIFO order: third, second, first.
+    let pos_third = stdout
+        .find("exit handler 'third' called")
+        .expect("missing third");
+    let pos_second = stdout
+        .find("exit handler 'second' called")
+        .expect("missing second");
+    let pos_first = stdout
+        .find("exit handler 'first' called")
+        .expect("missing first");
+    assert!(
+        pos_third < pos_second && pos_second < pos_first,
+        "wrong LIFO order: {stdout}"
+    );
+}
+
+#[test]
+fn exit_handlers_no_drop_skips_handlers() {
+    let out = Command::new(env!("CARGO_BIN_EXE_exit_handlers"))
+        .arg("--no-drop")
+        .output()
+        .expect("exit_handlers --no-drop failed");
+    // std::process::exit(2) → exit code 2, no Drop runs.
+    assert_eq!(
+        out.status.code(),
+        Some(2),
+        "expected exit code 2: {:?}",
+        out.status
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    // "exit handler 'N' called" messages must NOT appear when Drop is skipped.
+    assert!(
+        !stdout.contains("exit handler 'first' called"),
+        "unexpected handler output: {stdout}"
+    );
+}
+
+#[test]
+fn footprint_isolates_child_allocation() {
+    let out = Command::new(env!("CARGO_BIN_EXE_footprint"))
+        .output()
+        .expect("footprint failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("Parent VmRSS before fork"),
+        "stdout: {stdout}"
+    );
+    assert!(stdout.contains("Child  VmRSS"), "stdout: {stdout}");
+    assert!(
+        stdout.contains("Parent VmRSS after  wait"),
+        "stdout: {stdout}"
+    );
+}
+
+#[test]
+fn pdeath_signal_child_receives_signal() {
+    let out = Command::new(env!("CARGO_BIN_EXE_pdeath_signal"))
+        .output()
+        .expect("pdeath_signal failed");
+    // Parent exits with code 0 (process::exit(0)).
+    assert_eq!(out.status.code(), Some(0), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("[child] received parent-death signal (SIGUSR1)"),
+        "stdout: {stdout}"
+    );
+}
+
+#[test]
+fn demo_clone_no_vm_isolates_write() {
+    let out = Command::new(env!("CARGO_BIN_EXE_demo_clone"))
+        .output()
+        .expect("demo_clone failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("Child:"), "stdout: {stdout}");
+    // Without CLONE_VM, child's store is isolated: parent sees SHARED=0.
+    assert!(stdout.contains("no CLONE_VM"), "stdout: {stdout}");
+}
+
+#[test]
+fn demo_clone_with_vm_shares_write() {
+    let out = Command::new(env!("CARGO_BIN_EXE_demo_clone"))
+        .arg("v")
+        .output()
+        .expect("demo_clone v failed");
+    assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    // With CLONE_VM, child's store is visible: parent sees SHARED=42.
+    assert!(stdout.contains("CLONE_VM"), "stdout: {stdout}");
+    assert!(stdout.contains("SHARED=42"), "stdout: {stdout}");
 }

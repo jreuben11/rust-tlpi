@@ -51,7 +51,10 @@ fn main() -> Result<()> {
         match wait() {
             Ok(status) => {
                 num_reaped += 1;
-                println!("wait() returned child PID={:?} (reaped={num_reaped})", status.pid());
+                println!(
+                    "wait() returned child PID={:?} (reaped={num_reaped})",
+                    status.pid()
+                );
             }
             Err(Errno::ECHILD) => {
                 println!("No more children - bye!");
