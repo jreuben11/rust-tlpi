@@ -1101,7 +1101,7 @@ Remove from `coverage-excludes.txt` once child-logic function is unit-tested.
 - [ ] `multi_SIGCHLD.rs` (`procexec/`) — SIGCHLD handler body; extract handler logic
 - [ ] `make_zombie.rs` (`procexec/`) — trivial child; extract body
 - [ ] `orphan.rs` (`procexec/`) — child sleeps; extract body
-- [ ] `footprint.rs` (`procexec/`) — maps `/proc/self/maps`; extract parser
+- [x] `footprint.rs` (`procexec/`) — extracted `parse_vm_rss_kb(str)`; 4 unit tests; file kept excluded
 - [ ] `pdeath_signal.rs` (`procexec/`) — child waits for parent death; extract wait loop
 
 ### Pattern 3 — Iteration limit + `Write` injection (server/event loops)
@@ -1134,7 +1134,7 @@ Both branches count toward coverage.
 - [ ] `chiflag.rs` (`files/`) — requires `CAP_LINUX_IMMUTABLE`
 - [ ] `t_chown.rs` (`files/`) — requires privilege or matching UID
 - [ ] `demo_sched_fifo.rs` (`procpri/`) — requires `CAP_SYS_NICE` / `RLIMIT_RTPRIO`
-- [ ] `rlimit_nproc.rs` (`procres/`) — modifies `RLIMIT_NPROC`; extract limit-parse logic
+- [x] `rlimit_nproc.rs` (`procres/`) — `format_limit`/`parse_limit` already extracted; 5 unit tests; file kept excluded
 
 ### Pattern 6 — `mockall` trait injection (complex privileged logic)
 
@@ -1142,7 +1142,7 @@ Wrap the privileged syscall layer behind a `#[cfg_attr(test, mockall::automock)]
 trait; inject a `MockXxx` in tests.  Production code injects the real impl.
 
 - [ ] `direct_read.rs` (`fileio/`) — `O_DIRECT` + page-aligned buffer setup; mock the read backend
-- [ ] `rusage_wait.rs` (`procres/`) — forks to burn CPU; extract `format_rusage()` display logic
+- [x] `rusage_wait.rs` (`procres/`) — extracted `format_rusage(msg, user_µs, sys_µs)`; 3 unit tests; file kept excluded
 
 ### Skip — job-control / interactive terminal
 
