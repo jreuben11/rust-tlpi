@@ -6,7 +6,7 @@ fn is_skip_error(stderr: &str) -> bool {
         || stderr.contains("Operation not permitted")
         || stderr.contains("not supported")
         || stderr.contains("os error 1")   // EPERM
-        || stderr.contains("os error 38")  // ENOSYS
+        || stderr.contains("os error 38") // ENOSYS
 }
 
 #[test]

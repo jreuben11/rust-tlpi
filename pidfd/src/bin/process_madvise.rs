@@ -41,7 +41,7 @@ fn run() -> Result<()> {
             std::ptr::addr_of!(iov),
             0usize, // vlen=0 means no specific ranges; just test the syscall
             libc::MADV_COLD,
-            0u32,   // flags (reserved, must be 0)
+            0u32, // flags (reserved, must be 0)
         )
     };
 
@@ -61,7 +61,10 @@ fn run() -> Result<()> {
         }
         return Err(anyhow::anyhow!("process_madvise: {errno}"));
     }
-    println!("process_madvise(MADV_COLD) succeeded for pid {}", pid.as_raw_nonzero());
+    println!(
+        "process_madvise(MADV_COLD) succeeded for pid {}",
+        pid.as_raw_nonzero()
+    );
     Ok(())
 }
 

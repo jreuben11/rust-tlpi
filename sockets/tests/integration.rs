@@ -480,7 +480,12 @@ fn test_us_xfr_v2_server_receives_passcred() {
         .stdin(Stdio::piped())
         .spawn()
         .expect("us_xfr_v2_cl");
-    client.stdin.as_mut().unwrap().write_all(b"v2 test\n").unwrap();
+    client
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(b"v2 test\n")
+        .unwrap();
     drop(client.stdin.take());
     let client_status = client.wait().expect("us_xfr_v2_cl wait");
 
@@ -490,16 +495,21 @@ fn test_us_xfr_v2_server_receives_passcred() {
 
     assert!(client_status.success(), "client exit: {client_status:?}");
     let stdout = String::from_utf8_lossy(&server_out.stdout);
-    assert!(stdout.contains("pid="), "expected credentials in output, got: {stdout:?}");
+    assert!(
+        stdout.contains("pid="),
+        "expected credentials in output, got: {stdout:?}"
+    );
 }
 
 #[test]
 fn test_scm_rights_passes_fd() {
-    use tempfile::NamedTempFile;
     use std::io::Write as _;
 
+    use tempfile::NamedTempFile;
+
     let mut tmp = NamedTempFile::new().expect("tempfile");
-    tmp.write_all(b"scm_rights_test_content").expect("write tempfile");
+    tmp.write_all(b"scm_rights_test_content")
+        .expect("write tempfile");
     let path = tmp.path().to_string_lossy().to_string();
 
     let mut sender = Command::new(exe("scm_rights_send"))
@@ -510,7 +520,9 @@ fn test_scm_rights_passes_fd() {
 
     std::thread::sleep(std::time::Duration::from_millis(100));
 
-    let out = Command::new(exe("scm_rights_recv")).output().expect("scm_rights_recv");
+    let out = Command::new(exe("scm_rights_recv"))
+        .output()
+        .expect("scm_rights_recv");
 
     sender.wait().ok();
 
@@ -521,7 +533,10 @@ fn test_scm_rights_passes_fd() {
         String::from_utf8_lossy(&out.stderr)
     );
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains("scm_rights_test_content"), "got: {stdout:?}");
+    assert!(
+        stdout.contains("scm_rights_test_content"),
+        "got: {stdout:?}"
+    );
 }
 
 #[test]
@@ -533,7 +548,9 @@ fn test_scm_cred_passes_credentials() {
 
     std::thread::sleep(std::time::Duration::from_millis(100));
 
-    let send_out = Command::new(exe("scm_cred_send")).output().expect("scm_cred_send");
+    let send_out = Command::new(exe("scm_cred_send"))
+        .output()
+        .expect("scm_cred_send");
     let recv_out = receiver.wait_with_output().expect("scm_cred_recv output");
 
     assert!(
@@ -555,8 +572,9 @@ fn test_scm_cred_passes_credentials() {
 
 #[test]
 fn test_scm_multi_passes_fd_and_creds() {
-    use tempfile::NamedTempFile;
     use std::io::Write as _;
+
+    use tempfile::NamedTempFile;
 
     let mut tmp = NamedTempFile::new().expect("tempfile");
     tmp.write_all(b"multi_test_data").expect("write tempfile");
@@ -570,7 +588,9 @@ fn test_scm_multi_passes_fd_and_creds() {
 
     std::thread::sleep(std::time::Duration::from_millis(100));
 
-    let out = Command::new(exe("scm_multi_recv")).output().expect("scm_multi_recv");
+    let out = Command::new(exe("scm_multi_recv"))
+        .output()
+        .expect("scm_multi_recv");
 
     sender.wait().ok();
 

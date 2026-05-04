@@ -34,8 +34,7 @@ fn main() -> Result<()> {
     loop {
         let cl_fd = rustix::net::accept(lfd.as_fd()).context("accept")?;
         // SO_PASSCRED on the connected socket makes the kernel supply SCM_CREDENTIALS.
-        rustix::net::sockopt::set_socket_passcred(cl_fd.as_fd(), true)
-            .context("SO_PASSCRED")?;
+        rustix::net::sockopt::set_socket_passcred(cl_fd.as_fd(), true).context("SO_PASSCRED")?;
 
         // First recvmsg: the client sends one message with SCM_CREDENTIALS ancillary data.
         let mut space = [MaybeUninit::uninit(); rustix::cmsg_space!(ScmCredentials(1))];

@@ -70,9 +70,21 @@ fn main() -> Result<()> {
             let flags = ev.events();
             println!(
                 "  fd={fd}; events: {}{}{}",
-                if flags.contains(EpollFlags::EPOLLIN) { "EPOLLIN " } else { "" },
-                if flags.contains(EpollFlags::EPOLLHUP) { "EPOLLHUP " } else { "" },
-                if flags.contains(EpollFlags::EPOLLERR) { "EPOLLERR " } else { "" },
+                if flags.contains(EpollFlags::EPOLLIN) {
+                    "EPOLLIN "
+                } else {
+                    ""
+                },
+                if flags.contains(EpollFlags::EPOLLHUP) {
+                    "EPOLLHUP "
+                } else {
+                    ""
+                },
+                if flags.contains(EpollFlags::EPOLLERR) {
+                    "EPOLLERR "
+                } else {
+                    ""
+                },
             );
 
             if flags.contains(EpollFlags::EPOLLIN) {

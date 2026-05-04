@@ -40,7 +40,8 @@ fn run() -> Result<()> {
         let mut lw = LineWriter::new(f);
 
         // No newline → stays in the LineWriter's internal buffer; no syscall yet.
-        lw.write_all(b"LineWriter: no newline yet").context("lw write1")?;
+        lw.write_all(b"LineWriter: no newline yet")
+            .context("lw write1")?;
         println!("LineWriter: wrote partial line — not yet flushed");
 
         // Writing a `\n` triggers an implicit flush of all pending data in one syscall.
@@ -49,7 +50,8 @@ fn run() -> Result<()> {
 
         // A write that includes a newline is flushed atomically together with any
         // preceding buffered bytes.
-        lw.write_all(b"LineWriter: another line\n").context("lw write2")?;
+        lw.write_all(b"LineWriter: another line\n")
+            .context("lw write2")?;
         println!("LineWriter: second complete line — also auto-flushed");
     }
 

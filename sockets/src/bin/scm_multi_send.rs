@@ -49,8 +49,7 @@ fn main() -> Result<()> {
         uid: rustix::process::getuid(),
         gid: rustix::process::getgid(),
     };
-    let mut space =
-        [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(1), ScmCredentials(1))];
+    let mut space = [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(1), ScmCredentials(1))];
     let mut cmsg_buf = SendAncillaryBuffer::new(&mut space);
     cmsg_buf.push(SendAncillaryMessage::ScmRights(&fds));
     cmsg_buf.push(SendAncillaryMessage::ScmCredentials(creds));

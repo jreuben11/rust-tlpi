@@ -18,7 +18,11 @@ extern "C" fn usr1_handler(_sig: i32) {
 
 fn run() -> Result<()> {
     // Install a real handler first so we can confirm SIG_IGN overrides it.
-    let sa = SigAction::new(SigHandler::Handler(usr1_handler), SaFlags::empty(), SigSet::empty());
+    let sa = SigAction::new(
+        SigHandler::Handler(usr1_handler),
+        SaFlags::empty(),
+        SigSet::empty(),
+    );
     // SAFETY: handler is a simple print — not strictly async-signal-safe, but fine for demo.
     unsafe { sigaction(Signal::SIGUSR1, &sa) }.map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
 

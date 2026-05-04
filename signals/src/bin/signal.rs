@@ -9,9 +9,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::Result;
-use nix::sys::signal::{
-    SaFlags, SigAction, SigHandler, SigSet, Signal, raise, sigaction, signal,
-};
+use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, raise, sigaction, signal};
 
 static GOT_SIGNAL: AtomicBool = AtomicBool::new(false);
 
@@ -33,7 +31,11 @@ fn run() -> Result<()> {
 
     // --- Demo 2: sigaction() API (recommended) ---
     GOT_SIGNAL.store(false, Ordering::Relaxed);
-    let sa = SigAction::new(SigHandler::Handler(handler), SaFlags::SA_RESTART, SigSet::empty());
+    let sa = SigAction::new(
+        SigHandler::Handler(handler),
+        SaFlags::SA_RESTART,
+        SigSet::empty(),
+    );
     // SAFETY: handler only performs an atomic store; SA_RESTART keeps it installed.
     unsafe { sigaction(Signal::SIGUSR1, &sa) }.map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
     raise(Signal::SIGUSR1).map_err(|e| anyhow::anyhow!("raise: {e}"))?;

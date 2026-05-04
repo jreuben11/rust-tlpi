@@ -30,7 +30,10 @@ fn run() -> Result<()> {
     // SAFETY: siginfo_t is 128 bytes; offset 20 is within bounds and 4-byte aligned.
     unsafe {
         std::ptr::write_unaligned(
-            std::ptr::addr_of_mut!(si).cast::<u8>().add(20).cast::<libc::c_int>(),
+            std::ptr::addr_of_mut!(si)
+                .cast::<u8>()
+                .add(20)
+                .cast::<libc::c_int>(),
             data_val,
         );
     }

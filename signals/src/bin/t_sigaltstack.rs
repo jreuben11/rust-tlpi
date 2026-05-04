@@ -46,7 +46,10 @@ fn run() -> Result<()> {
     // SAFETY: stack points to valid memory of the given size; flags=0 means activate.
     let ret = unsafe { libc::sigaltstack(&raw const stack, std::ptr::null_mut()) };
     if ret != 0 {
-        return Err(anyhow::anyhow!("sigaltstack: {}", std::io::Error::last_os_error()));
+        return Err(anyhow::anyhow!(
+            "sigaltstack: {}",
+            std::io::Error::last_os_error()
+        ));
     }
 
     let sa = SigAction::new(

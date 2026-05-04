@@ -37,8 +37,7 @@ fn main() -> Result<()> {
         .context("abstract addr")?;
     rustix::net::connect(fd.as_fd(), &addr).context("connect")?;
 
-    let mut space =
-        [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(1), ScmCredentials(1))];
+    let mut space = [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(1), ScmCredentials(1))];
     let mut cmsg_buf = RecvAncillaryBuffer::new(&mut space);
     let mut byte = [0u8; 1];
     rustix::net::recvmsg(
@@ -54,8 +53,7 @@ fn main() -> Result<()> {
             RecvAncillaryMessage::ScmRights(mut iter) => {
                 if let Some(received_fd) = iter.next() {
                     let mut buf = vec![0u8; 1024];
-                    let n =
-                        rustix::io::read(received_fd.as_fd(), &mut buf).context("read fd")?;
+                    let n = rustix::io::read(received_fd.as_fd(), &mut buf).context("read fd")?;
                     println!(
                         "File content (first {n} bytes): {}",
                         String::from_utf8_lossy(&buf[..n])

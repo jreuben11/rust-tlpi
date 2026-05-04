@@ -348,13 +348,19 @@ pub unsafe fn sockaddr_to_string(addr: *const libc::sockaddr, _addrlen: libc::so
 pub fn send_fd(sock: impl AsFd, fd: BorrowedFd<'_>) -> Result<()> {
     use std::io::IoSlice;
     use std::mem::MaybeUninit;
+
     use rustix::net::{SendAncillaryBuffer, SendAncillaryMessage, SendFlags};
 
     let fds = [fd];
     let mut space = [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(1))];
     let mut cmsg_buf = SendAncillaryBuffer::new(&mut space);
     cmsg_buf.push(SendAncillaryMessage::ScmRights(&fds));
-    rustix::net::sendmsg(sock.as_fd(), &[IoSlice::new(b".")], &mut cmsg_buf, SendFlags::empty())?;
+    rustix::net::sendmsg(
+        sock.as_fd(),
+        &[IoSlice::new(b".")],
+        &mut cmsg_buf,
+        SendFlags::empty(),
+    )?;
     Ok(())
 }
 
@@ -367,6 +373,7 @@ pub fn send_fd(sock: impl AsFd, fd: BorrowedFd<'_>) -> Result<()> {
 pub fn recv_fd(sock: impl AsFd) -> Result<OwnedFd> {
     use std::io::IoSliceMut;
     use std::mem::MaybeUninit;
+
     use rustix::net::{RecvAncillaryBuffer, RecvAncillaryMessage, RecvFlags};
 
     let mut space = [MaybeUninit::uninit(); rustix::cmsg_space!(ScmRights(1))];

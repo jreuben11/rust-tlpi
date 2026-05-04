@@ -22,7 +22,11 @@ extern "C" fn handler(_sig: i32) {
 }
 
 fn install_handler(sig: Signal) -> Result<()> {
-    let sa = SigAction::new(SigHandler::Handler(handler), SaFlags::empty(), SigSet::empty());
+    let sa = SigAction::new(
+        SigHandler::Handler(handler),
+        SaFlags::empty(),
+        SigSet::empty(),
+    );
     // SAFETY: handler is async-signal-safe (volatile write only).
     unsafe { sigaction(sig, &sa) }.map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
     Ok(())
@@ -32,7 +36,9 @@ fn install_handler(sig: Signal) -> Result<()> {
 fn sigsuspend_for(wait_for: Signal) -> Result<()> {
     let mut wait_mask = SigSet::all();
     wait_mask.remove(wait_for);
-    wait_mask.suspend().map_err(|e| anyhow::anyhow!("sigsuspend: {e}"))?;
+    wait_mask
+        .suspend()
+        .map_err(|e| anyhow::anyhow!("sigsuspend: {e}"))?;
     Ok(())
 }
 
@@ -66,8 +72,7 @@ fn run() -> Result<()> {
         ForkResult::Parent { child } => {
             let start = Instant::now();
             for _ in 0..num_sigs {
-                kill(child, Signal::SIGUSR1)
-                    .map_err(|e| anyhow::anyhow!("kill SIGUSR1: {e}"))?;
+                kill(child, Signal::SIGUSR1).map_err(|e| anyhow::anyhow!("kill SIGUSR1: {e}"))?;
                 sigsuspend_for(Signal::SIGUSR2)?;
             }
             let elapsed = start.elapsed();

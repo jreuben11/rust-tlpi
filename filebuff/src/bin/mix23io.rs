@@ -27,7 +27,9 @@ fn run() -> Result<()> {
     let mut reader = BufReader::with_capacity(20, file);
 
     let mut chunk = [0u8; 6];
-    reader.read_exact(&mut chunk).context("BufReader read_exact")?;
+    reader
+        .read_exact(&mut chunk)
+        .context("BufReader read_exact")?;
     println!(
         "BufReader read (6 bytes):        {:?}",
         String::from_utf8_lossy(&chunk)
@@ -35,9 +37,8 @@ fn run() -> Result<()> {
 
     // `lseek(SEEK_CUR, 0)` tells us the kernel's current file offset — which is at
     // the end of BufReader's 20-byte fill, not at byte 6 where our logical cursor is.
-    let fd_pos =
-        rustix::fs::seek(reader.get_ref().as_fd(), rustix::fs::SeekFrom::Current(0))
-            .context("lseek")?;
+    let fd_pos = rustix::fs::seek(reader.get_ref().as_fd(), rustix::fs::SeekFrom::Current(0))
+        .context("lseek")?;
     println!("Underlying fd offset after BufReader read: {fd_pos}");
 
     // A raw `read(2)` starts from the kernel fd offset (e.g. byte 20), completely
@@ -91,9 +92,11 @@ mod tests {
 
         // fd offset should be 20 (BufReader read a full 20-byte buffer).
         let fd_pos =
-            rustix::fs::seek(reader.get_ref().as_fd(), rustix::fs::SeekFrom::Current(0))
-                .unwrap();
-        assert_eq!(fd_pos, 20, "fd offset should be at end of BufReader's initial buffer");
+            rustix::fs::seek(reader.get_ref().as_fd(), rustix::fs::SeekFrom::Current(0)).unwrap();
+        assert_eq!(
+            fd_pos, 20,
+            "fd offset should be at end of BufReader's initial buffer"
+        );
 
         // Raw read sees bytes 20-25 (the region *after* BufReader's buffer).
         let mut raw = [0u8; 6];
