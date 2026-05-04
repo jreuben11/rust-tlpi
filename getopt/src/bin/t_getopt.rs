@@ -52,3 +52,63 @@ fn main() {
         println!("argv[{i}]: {arg}");
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use clap::Parser as _;
+
+    use super::Args;
+
+    #[test]
+    fn test_num_short_flag() {
+        let a = Args::try_parse_from(["t_getopt", "-n", "42"]).unwrap();
+        assert_eq!(a.num, Some(42));
+    }
+
+    #[test]
+    fn test_num_long_flag() {
+        let a = Args::try_parse_from(["t_getopt", "--num", "7"]).unwrap();
+        assert_eq!(a.num, Some(7));
+    }
+
+    #[test]
+    fn test_string_short_flag() {
+        let a = Args::try_parse_from(["t_getopt", "-s", "hello"]).unwrap();
+        assert_eq!(a.string.as_deref(), Some("hello"));
+    }
+
+    #[test]
+    fn test_print_flag() {
+        let a = Args::try_parse_from(["t_getopt", "-p"]).unwrap();
+        assert!(a.print);
+    }
+
+    #[test]
+    fn test_positional_args_collected() {
+        let a = Args::try_parse_from(["t_getopt", "foo", "bar", "baz"]).unwrap();
+        assert_eq!(a.rest, ["foo", "bar", "baz"]);
+    }
+
+    #[test]
+    fn test_all_flags_combined() {
+        let a = Args::try_parse_from(["t_getopt", "-n", "3", "-s", "xyz", "-p", "pos"]).unwrap();
+        assert_eq!(a.num, Some(3));
+        assert_eq!(a.string.as_deref(), Some("xyz"));
+        assert!(a.print);
+        assert_eq!(a.rest, ["pos"]);
+    }
+
+    #[test]
+    fn test_no_args_gives_defaults() {
+        let a = Args::try_parse_from(["t_getopt"]).unwrap();
+        assert_eq!(a.num, None);
+        assert_eq!(a.string, None);
+        assert!(!a.print);
+        assert!(a.rest.is_empty());
+    }
+
+    #[test]
+    fn test_invalid_num_type_is_error() {
+        assert!(Args::try_parse_from(["t_getopt", "-n", "notanumber"]).is_err());
+    }
+}

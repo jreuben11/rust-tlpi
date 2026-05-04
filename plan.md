@@ -1077,11 +1077,11 @@ New dev-dependencies needed (add to workspace `Cargo.toml` as they are used):
 Extract `fn run<R: BufRead>(r: R)` from `main()`; tests pass `Cursor::new(b"...\n")`.
 Remove from `coverage-excludes.txt` once unit-tested.
 
-- [ ] `i_fcntl_locking.rs` (`filelock/`) — blocks on `stdin().read_line()` waiting for user to press Enter
-- [ ] `t_flock.rs` (`filelock/`) — same pattern
-- [ ] `modify_env.rs` (`proc/`) — no tests at all; thin but has loop + env-set logic
-- [ ] `t_getenv.rs` (`proc/`) — no tests at all; trivial but untested
-- [ ] `t_getopt.rs` (`getopt/`) — no tests at all; argument parsing via `clap`
+- [x] `i_fcntl_locking.rs` (`filelock/`) — extracted `lock_range()`; 6 unit tests; `run()` stdin path kept excluded
+- [x] `t_flock.rs` (`filelock/`) — extracted `acquire_flock()`; 6 unit tests; `run()` stdin path kept excluded
+- [x] `modify_env.rs` (`proc/`) — extracted `parse_spec()`; 5 unit tests; `run()` kept excluded (uses process args)
+- [x] `t_getenv.rs` (`proc/`) — extracted `lookup_var()`; 3 unit tests; `main()` kept excluded (thin wrapper)
+- [x] `t_getopt.rs` (`getopt/`) — 8 unit tests via `Args::try_parse_from()`; `main()` kept excluded
 
 ### Pattern 2 — Extract child logic (fork/exec files)
 

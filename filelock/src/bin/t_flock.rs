@@ -18,18 +18,10 @@
 use anyhow::{Context, Result};
 use nix::fcntl::{Flock, FlockArg};
 
-fn run() -> Result<()> {
-    let args: Vec<String> = std::env::args().collect();
-    anyhow::ensure!(
-        args.len() == 3 || args.len() == 4,
-        "Usage: {} file {{s|x|u}} [nb]",
-        args[0]
-    );
-
-    let path = &args[1];
-    let lock_type = args[2].as_str();
-    let nonblocking = args.get(3).is_some_and(|s| s == "nb");
-
+/// Acquire a `flock(2)` whole-file lock on `path`.
+///
+/// Returns the RAII `Flock` guard; the lock is released when it is dropped.
+fn acquire_flock(path: &str, lock_type: &str, nonblocking: bool) -> Result<Flock<std::fs::File>> {
     let file = std::fs::OpenOptions::new()
         .read(true)
         .write(true)
@@ -51,8 +43,21 @@ fn run() -> Result<()> {
     };
 
     // `Flock::lock` acquires the lock and wraps the file in a RAII guard; calling
-    // `.unlock()` or dropping `_lock` releases the lock via a closing `flock(LOCK_UN)`.
-    let _lock = Flock::lock(file, arg).map_err(|(_, e)| anyhow::anyhow!("flock: {e}"))?;
+    // `.unlock()` or dropping the guard releases the lock via `flock(LOCK_UN)`.
+    Flock::lock(file, arg).map_err(|(_, e)| anyhow::anyhow!("flock: {e}"))
+}
+
+fn run() -> Result<()> {
+    let args: Vec<String> = std::env::args().collect();
+    anyhow::ensure!(
+        args.len() == 3 || args.len() == 4,
+        "Usage: {} file {{s|x|u}} [nb]",
+        args[0]
+    );
+
+    let lock_type = args[2].as_str();
+    let nonblocking = args.get(3).is_some_and(|s| s == "nb");
+    let _lock = acquire_flock(&args[1], lock_type, nonblocking)?;
 
     let label = match lock_type {
         "s" => "shared",
@@ -60,12 +65,12 @@ fn run() -> Result<()> {
         _ => "unlock",
     };
     println!(
-        "PID {} acquired {label} lock on {path:?} — press Enter to release",
-        std::process::id()
+        "PID {} acquired {label} lock on {:?} — press Enter to release",
+        std::process::id(),
+        args[1],
     );
     let mut line = String::new();
     std::io::stdin().read_line(&mut line).ok();
-
     Ok(())
 }
 
@@ -73,5 +78,56 @@ fn main() {
     if let Err(e) = run() {
         eprintln!("{}: {e}", std::env::args().next().unwrap_or_default());
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use tempfile::tempdir;
+
+    use super::acquire_flock;
+
+    #[test]
+    fn test_acquire_flock_shared_lock() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("sh.dat").to_str().unwrap().to_owned();
+        let _g = acquire_flock(&path, "s", false).expect("shared lock");
+    }
+
+    #[test]
+    fn test_acquire_flock_exclusive_lock() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("ex.dat").to_str().unwrap().to_owned();
+        let _g = acquire_flock(&path, "x", false).expect("exclusive lock");
+    }
+
+    #[test]
+    fn test_acquire_flock_nonblocking_flag() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("nb.dat").to_str().unwrap().to_owned();
+        // Nonblocking exclusive lock on an uncontested file succeeds immediately.
+        let _g = acquire_flock(&path, "x", true).expect("nonblocking exclusive lock");
+    }
+
+    #[test]
+    fn test_acquire_flock_lock_releases_on_drop() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("drop.dat").to_str().unwrap().to_owned();
+        let guard = acquire_flock(&path, "x", false).expect("first exclusive lock");
+        drop(guard);
+        // After the guard is dropped the lock is released; a second acquisition must succeed.
+        let _g2 = acquire_flock(&path, "x", false).expect("second exclusive lock after drop");
+    }
+
+    #[test]
+    fn test_acquire_flock_rejects_unknown_type() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("bad.dat").to_str().unwrap().to_owned();
+        assert!(acquire_flock(&path, "z", false).is_err());
+    }
+
+    #[test]
+    fn test_acquire_flock_errors_on_nonexistent_parent() {
+        assert!(acquire_flock("/no/such/dir/file.dat", "x", false).is_err());
     }
 }

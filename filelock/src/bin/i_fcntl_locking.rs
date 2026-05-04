@@ -23,20 +23,16 @@ use anyhow::{Context, Result};
 use nix::fcntl::{FcntlArg, fcntl};
 use rustix::fs::{Mode, OFlags, open};
 
-fn run() -> Result<()> {
-    let args: Vec<String> = std::env::args().collect();
-    anyhow::ensure!(
-        args.len() >= 5,
-        "Usage: {} file {{r|w|u}} start length [wait]",
-        args[0]
-    );
-
-    let path = &args[1];
-    let lock_type = args[2].as_str();
-    let start: i64 = args[3].parse().context("start must be an integer")?;
-    let length: i64 = args[4].parse().context("length must be an integer")?;
-    let wait = args.get(5).is_some_and(|s| s == "wait");
-
+/// Acquire (or release) a POSIX byte-range lock on `path`.
+///
+/// Returns the open `OwnedFd`; the lock is held until that fd is dropped.
+fn lock_range(
+    path: &str,
+    lock_type: &str,
+    start: i64,
+    length: i64,
+    wait: bool,
+) -> Result<rustix::fd::OwnedFd> {
     let fd = open(
         path,
         OFlags::RDWR | OFlags::CREATE,
@@ -67,6 +63,23 @@ fn run() -> Result<()> {
         FcntlArg::F_SETLK(&flock)
     };
     fcntl(fd.as_raw_fd(), cmd).context("fcntl F_SETLK")?;
+    Ok(fd)
+}
+
+fn run() -> Result<()> {
+    let args: Vec<String> = std::env::args().collect();
+    anyhow::ensure!(
+        args.len() >= 5,
+        "Usage: {} file {{r|w|u}} start length [wait]",
+        args[0]
+    );
+
+    let lock_type = args[2].as_str();
+    let start: i64 = args[3].parse().context("start must be an integer")?;
+    let length: i64 = args[4].parse().context("length must be an integer")?;
+    let wait = args.get(5).is_some_and(|s| s == "wait");
+
+    let _fd = lock_range(&args[1], lock_type, start, length, wait)?;
 
     let label = match lock_type {
         "r" => "read",
@@ -74,12 +87,12 @@ fn run() -> Result<()> {
         _ => "unlock",
     };
     println!(
-        "PID {} {label} lock: start={start} len={length} on {path:?} — press Enter to release",
-        std::process::id()
+        "PID {} {label} lock: start={start} len={length} on {:?} — press Enter to release",
+        std::process::id(),
+        args[1],
     );
     let mut line = String::new();
     std::io::stdin().read_line(&mut line).ok();
-
     Ok(())
 }
 
@@ -87,5 +100,54 @@ fn main() {
     if let Err(e) = run() {
         eprintln!("{}: {e}", std::env::args().next().unwrap_or_default());
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use tempfile::tempdir;
+
+    use super::lock_range;
+
+    #[test]
+    fn test_lock_range_write_lock_succeeds() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("wlock.dat").to_str().unwrap().to_owned();
+        let _fd = lock_range(&path, "w", 0, 0, false).expect("write lock");
+    }
+
+    #[test]
+    fn test_lock_range_read_lock_succeeds() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("rlock.dat").to_str().unwrap().to_owned();
+        let _fd = lock_range(&path, "r", 0, 0, false).expect("read lock");
+    }
+
+    #[test]
+    fn test_lock_range_partial_range() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("partial.dat").to_str().unwrap().to_owned();
+        // Lock only bytes 10–20 (length=10).
+        let _fd = lock_range(&path, "w", 10, 10, false).expect("partial range lock");
+    }
+
+    #[test]
+    fn test_lock_range_unlock_on_unlocked_file_is_no_op() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("unlock.dat").to_str().unwrap().to_owned();
+        // F_UNLCK on a file with no prior lock is always successful.
+        let _fd = lock_range(&path, "u", 0, 0, false).expect("unlock no-op");
+    }
+
+    #[test]
+    fn test_lock_range_rejects_unknown_lock_type() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("bad.dat").to_str().unwrap().to_owned();
+        assert!(lock_range(&path, "z", 0, 0, false).is_err());
+    }
+
+    #[test]
+    fn test_lock_range_errors_on_nonexistent_parent() {
+        assert!(lock_range("/no/such/dir/file.dat", "w", 0, 0, false).is_err());
     }
 }

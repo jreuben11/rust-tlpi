@@ -100,6 +100,7 @@ fanotify_rename\.rs
 # --- misc untestable ----------------------------------------------------------
 rusage_wait\.rs
 select_mq\.rs
+# run() / main() use blocking stdin or process args; extracted logic is unit-tested separately
 i_fcntl_locking\.rs
 t_flock\.rs
 modify_env\.rs
