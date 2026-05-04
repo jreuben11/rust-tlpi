@@ -1091,8 +1091,8 @@ stays in `main()`; only the child's *logic* needs to be extracted and tested.
 Remove from `coverage-excludes.txt` once child-logic function is unit-tested.
 
 - [ ] `simple_pipe.rs` (`pipes/`) — child reads from pipe; extract reader loop
-- [ ] `change_case.rs` (`pipes/`) — child converts case; extract transform logic
-- [ ] `print_wait_status.rs` (`procexec/`) — `wait_status_string()` already extracted; add unit tests
+- [x] `change_case.rs` (`pipes/`) — extracted `to_uppercase_bytes()`; 5 unit tests; file kept excluded
+- [x] `print_wait_status.rs` (`procexec/`) — refactored to `format_status() -> String`; 7 unit tests; file kept excluded
 - [ ] `pipe_sync.rs` (`pipes/`) — child signals via pipe close; extract child body
 - [ ] `fork_sig_sync.rs` (`procexec/`) — child sends SIGUSR1; extract child body
 - [ ] `fork_stdio_buf.rs` (`procexec/`) — child writes to stdout; extract write logic

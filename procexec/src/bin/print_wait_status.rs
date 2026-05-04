@@ -18,19 +18,23 @@ use nix::sys::signal::Signal;
 use nix::sys::wait::{WaitPidFlag, WaitStatus, waitpid};
 use nix::unistd::{ForkResult, fork, getpid};
 
-fn print_status(msg: &str, status: WaitStatus) {
-    print!("{msg}");
+/// Format a `WaitStatus` into a human-readable description.
+fn format_status(status: WaitStatus) -> String {
     match status {
-        WaitStatus::Exited(pid, code) => println!("child {pid} exited, status={code}"),
-        WaitStatus::Signaled(pid, sig, core) => println!(
+        WaitStatus::Exited(pid, code) => format!("child {pid} exited, status={code}"),
+        WaitStatus::Signaled(pid, sig, core) => format!(
             "child {pid} killed by signal {sig:?}{}",
             if core { " (core dumped)" } else { "" }
         ),
-        WaitStatus::Stopped(pid, sig) => println!("child {pid} stopped by signal {sig:?}"),
-        WaitStatus::Continued(pid) => println!("child {pid} continued"),
-        WaitStatus::StillAlive => println!("child still alive (WNOHANG, no change yet)"),
-        _ => println!("unexpected wait status"),
+        WaitStatus::Stopped(pid, sig) => format!("child {pid} stopped by signal {sig:?}"),
+        WaitStatus::Continued(pid) => format!("child {pid} continued"),
+        WaitStatus::StillAlive => "child still alive (WNOHANG, no change yet)".to_owned(),
+        _ => "unexpected wait status".to_owned(),
     }
+}
+
+fn print_status(msg: &str, status: WaitStatus) {
+    println!("{msg}{}", format_status(status));
 }
 
 fn main() -> Result<()> {
@@ -72,16 +76,14 @@ fn main() -> Result<()> {
                 .map_err(|e| anyhow::anyhow!("kill SIGSTOP: {e}"))?;
             let s = waitpid(child, Some(WaitPidFlag::WUNTRACED))
                 .map_err(|e| anyhow::anyhow!("waitpid WUNTRACED: {e}"))?;
-            print!("SIGSTOP ({parent_pid}→{child}): ");
-            print_status("", s);
+            print_status(&format!("SIGSTOP ({parent_pid}→{child}): "), s);
 
             // Resume child and observe WIFCONTINUED.
             nix::sys::signal::kill(child, Signal::SIGCONT)
                 .map_err(|e| anyhow::anyhow!("kill SIGCONT: {e}"))?;
             let s = waitpid(child, Some(WaitPidFlag::WCONTINUED))
                 .map_err(|e| anyhow::anyhow!("waitpid WCONTINUED: {e}"))?;
-            print!("SIGCONT ({parent_pid}→{child}): ");
-            print_status("", s);
+            print_status(&format!("SIGCONT ({parent_pid}→{child}): "), s);
 
             // Now terminate and reap the child.
             nix::sys::signal::kill(child, Signal::SIGTERM)
@@ -90,4 +92,59 @@ fn main() -> Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use nix::sys::signal::Signal;
+    use nix::sys::wait::WaitStatus;
+    use nix::unistd::Pid;
+
+    use super::format_status;
+
+    fn pid(n: i32) -> Pid {
+        Pid::from_raw(n)
+    }
+
+    #[test]
+    fn test_format_status_exited() {
+        let s = format_status(WaitStatus::Exited(pid(42), 0));
+        assert_eq!(s, "child 42 exited, status=0");
+    }
+
+    #[test]
+    fn test_format_status_exited_nonzero() {
+        let s = format_status(WaitStatus::Exited(pid(7), 127));
+        assert_eq!(s, "child 7 exited, status=127");
+    }
+
+    #[test]
+    fn test_format_status_signaled_no_core() {
+        let s = format_status(WaitStatus::Signaled(pid(99), Signal::SIGKILL, false));
+        assert_eq!(s, "child 99 killed by signal SIGKILL");
+    }
+
+    #[test]
+    fn test_format_status_signaled_with_core() {
+        let s = format_status(WaitStatus::Signaled(pid(5), Signal::SIGABRT, true));
+        assert_eq!(s, "child 5 killed by signal SIGABRT (core dumped)");
+    }
+
+    #[test]
+    fn test_format_status_stopped() {
+        let s = format_status(WaitStatus::Stopped(pid(3), Signal::SIGSTOP));
+        assert_eq!(s, "child 3 stopped by signal SIGSTOP");
+    }
+
+    #[test]
+    fn test_format_status_continued() {
+        let s = format_status(WaitStatus::Continued(pid(3)));
+        assert_eq!(s, "child 3 continued");
+    }
+
+    #[test]
+    fn test_format_status_still_alive() {
+        let s = format_status(WaitStatus::StillAlive);
+        assert_eq!(s, "child still alive (WNOHANG, no change yet)");
+    }
 }

@@ -20,6 +20,11 @@ use anyhow::{Context, Result};
 use nix::unistd::{ForkResult, fork};
 use rustix::pipe::pipe;
 
+/// Convert each byte in `input` to its ASCII uppercase equivalent.
+fn to_uppercase_bytes(input: &[u8]) -> Vec<u8> {
+    input.iter().map(u8::to_ascii_uppercase).collect()
+}
+
 #[allow(clippy::similar_names)] // out_rfd/out_wfd and in_rfd/in_wfd are inherently similar (pipe ends)
 fn main() -> Result<()> {
     // outbound: parent writes, child reads (parent→child direction)
@@ -65,10 +70,8 @@ fn main() -> Result<()> {
                 if n == 0 {
                     break;
                 }
-                buf[..n]
-                    .iter_mut()
-                    .for_each(|b| *b = b.to_ascii_uppercase());
-                writer.write_all(&buf[..n]).expect("write inbound");
+                let upper = to_uppercase_bytes(&buf[..n]);
+                writer.write_all(&upper).expect("write inbound");
             }
             // SAFETY: _exit avoids running atexit handlers in the child.
             unsafe { libc::_exit(libc::EXIT_SUCCESS) };
@@ -98,5 +101,35 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::to_uppercase_bytes;
+
+    #[test]
+    fn test_to_uppercase_bytes_all_lower() {
+        assert_eq!(to_uppercase_bytes(b"hello world"), b"HELLO WORLD");
+    }
+
+    #[test]
+    fn test_to_uppercase_bytes_already_upper() {
+        assert_eq!(to_uppercase_bytes(b"HELLO"), b"HELLO");
+    }
+
+    #[test]
+    fn test_to_uppercase_bytes_mixed() {
+        assert_eq!(to_uppercase_bytes(b"Hello World"), b"HELLO WORLD");
+    }
+
+    #[test]
+    fn test_to_uppercase_bytes_non_alpha_unchanged() {
+        assert_eq!(to_uppercase_bytes(b"abc123!@#"), b"ABC123!@#");
+    }
+
+    #[test]
+    fn test_to_uppercase_bytes_empty() {
+        assert_eq!(to_uppercase_bytes(b""), b"");
     }
 }
