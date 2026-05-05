@@ -6,8 +6,9 @@
 //! fields remain `comp_t` encoded.
 //!
 //! Usage: `acct_v3_view <acctfile>`
-use anyhow::{Context, Result, bail};
 use std::io::Read;
+
+use anyhow::{Context, Result, bail};
 
 const ACCT_COMM: usize = 16;
 
@@ -48,12 +49,24 @@ fn decode_comp_t(c: u16) -> u64 {
 
 fn flag_str(flag: u8) -> String {
     let mut s = String::new();
-    if flag & 0x01 != 0 { s.push_str("FORK "); }
-    if flag & 0x02 != 0 { s.push_str("SU "); }
-    if flag & 0x08 != 0 { s.push_str("CORE "); }
-    if flag & 0x10 != 0 { s.push_str("XSIG "); }
-    if flag & 0x20 != 0 { s.push_str("GROUP "); }
-    if s.is_empty() { s.push('-'); }
+    if flag & 0x01 != 0 {
+        s.push_str("FORK ");
+    }
+    if flag & 0x02 != 0 {
+        s.push_str("SU ");
+    }
+    if flag & 0x08 != 0 {
+        s.push_str("CORE ");
+    }
+    if flag & 0x10 != 0 {
+        s.push_str("XSIG ");
+    }
+    if flag & 0x20 != 0 {
+        s.push_str("GROUP ");
+    }
+    if s.is_empty() {
+        s.push('-');
+    }
     s.trim_end().to_string()
 }
 
@@ -83,7 +96,11 @@ fn run() -> Result<()> {
         // SAFETY: buf has exactly rec_size bytes; AcctV3 is repr(C) with no padding.
         let rec: AcctV3 = unsafe { std::ptr::read_unaligned(buf.as_ptr().cast()) };
 
-        let name_end = rec.ac_comm.iter().position(|&b| b == 0).unwrap_or(ACCT_COMM);
+        let name_end = rec
+            .ac_comm
+            .iter()
+            .position(|&b| b == 0)
+            .unwrap_or(ACCT_COMM);
         let name = String::from_utf8_lossy(&rec.ac_comm[..name_end]);
 
         println!(

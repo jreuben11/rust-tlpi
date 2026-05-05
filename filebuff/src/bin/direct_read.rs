@@ -21,6 +21,20 @@ use rustix::io::read;
 
 const ALIGN: usize = 4096;
 
+/// Round `num_bytes` up to the next multiple of `ALIGN` for `O_DIRECT` compliance.
+const fn aligned_size(num_bytes: usize) -> usize {
+    num_bytes.next_multiple_of(ALIGN)
+}
+
+/// Format the first `n` bytes of `buf` as space-separated hex (up to 32 bytes shown).
+fn format_hex_preview(buf: &[u8], n: usize) -> String {
+    buf[..n.min(32)].iter().fold(String::new(), |mut s, b| {
+        use std::fmt::Write as _;
+        let _ = write!(s, "{b:02x} ");
+        s
+    })
+}
+
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     anyhow::ensure!(args.len() == 3, "Usage: {} file num-bytes", args[0]);
@@ -28,9 +42,8 @@ fn run() -> Result<()> {
     let num: usize = args[2]
         .parse()
         .context("num-bytes must be a positive integer")?;
-    // O_DIRECT requires the transfer length to be a multiple of the block size;
-    // round up so we satisfy the kernel's alignment check even for odd requests.
-    let size = num.next_multiple_of(ALIGN);
+    // O_DIRECT requires the transfer length to be a multiple of the block size.
+    let size = aligned_size(num);
 
     // Opening with `O_DIRECT` tells the kernel to bypass the page cache for all
     // I/O on this file descriptor.
@@ -49,12 +62,7 @@ fn run() -> Result<()> {
 
     println!("Read {n} bytes via O_DIRECT");
     if n > 0 {
-        let hex: String = buf[..n.min(32)].iter().fold(String::new(), |mut s, b| {
-            use std::fmt::Write as _;
-            let _ = write!(s, "{b:02x} ");
-            s
-        });
-        println!("First bytes: {hex}");
+        println!("First bytes: {}", format_hex_preview(buf, n));
     }
 
     // SAFETY: ptr was allocated with this layout above.
@@ -67,5 +75,44 @@ fn main() {
     if let Err(e) = run() {
         eprintln!("{}: {e}", std::env::args().next().unwrap_or_default());
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ALIGN, aligned_size, format_hex_preview};
+
+    #[test]
+    fn test_aligned_size_already_aligned() {
+        assert_eq!(aligned_size(4096), 4096);
+        assert_eq!(aligned_size(8192), 8192);
+    }
+
+    #[test]
+    fn test_aligned_size_rounds_up() {
+        assert_eq!(aligned_size(1), ALIGN);
+        assert_eq!(aligned_size(4095), ALIGN);
+        assert_eq!(aligned_size(4097), 2 * ALIGN);
+    }
+
+    #[test]
+    fn test_aligned_size_zero() {
+        // next_multiple_of(n) on 0 returns 0 for nonzero n.
+        assert_eq!(aligned_size(0), 0);
+    }
+
+    #[test]
+    fn test_format_hex_preview_basic() {
+        let s = format_hex_preview(&[0xde, 0xad, 0xbe, 0xef], 4);
+        assert_eq!(s, "de ad be ef ");
+    }
+
+    #[test]
+    fn test_format_hex_preview_truncates_at_32() {
+        let data: Vec<u8> = (0u8..64).collect();
+        let s = format_hex_preview(&data, 64);
+        // Should only show 32 bytes (32 * 3 chars = 96 chars)
+        assert_eq!(s.len(), 32 * 3);
+        assert!(s.starts_with("00 01 02 "));
     }
 }

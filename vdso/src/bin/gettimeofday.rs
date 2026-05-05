@@ -19,14 +19,19 @@ fn run() -> Result<()> {
         bail!("Usage: {} [<iterations>]", args[0]);
     }
     let iters: u64 = if args.len() == 2 {
-        args[1].parse().map_err(|_| anyhow::anyhow!("invalid iterations"))?
+        args[1]
+            .parse()
+            .map_err(|_| anyhow::anyhow!("invalid iterations"))?
     } else {
         1_000_000
     };
 
     let start = std::time::Instant::now();
 
-    let mut tv = libc::timeval { tv_sec: 0, tv_usec: 0 };
+    let mut tv = libc::timeval {
+        tv_sec: 0,
+        tv_usec: 0,
+    };
     for _ in 0..iters {
         // SAFETY: &raw mut tv is a valid pointer to a zeroed timeval; timezone arg is NULL.
         let ret = unsafe { libc::gettimeofday(&raw mut tv, std::ptr::null_mut()) };
@@ -58,7 +63,10 @@ fn main() {
 mod tests {
     #[test]
     fn test_gettimeofday_returns_nonzero_time() {
-        let mut tv = libc::timeval { tv_sec: 0, tv_usec: 0 };
+        let mut tv = libc::timeval {
+            tv_sec: 0,
+            tv_usec: 0,
+        };
         // SAFETY: valid timeval pointer; NULL timezone.
         let ret = unsafe { libc::gettimeofday(&raw mut tv, std::ptr::null_mut()) };
         assert_eq!(ret, 0);
@@ -67,8 +75,14 @@ mod tests {
 
     #[test]
     fn test_gettimeofday_advances() {
-        let mut t1 = libc::timeval { tv_sec: 0, tv_usec: 0 };
-        let mut t2 = libc::timeval { tv_sec: 0, tv_usec: 0 };
+        let mut t1 = libc::timeval {
+            tv_sec: 0,
+            tv_usec: 0,
+        };
+        let mut t2 = libc::timeval {
+            tv_sec: 0,
+            tv_usec: 0,
+        };
         // SAFETY: valid pointers; NULL timezone.
         unsafe {
             libc::gettimeofday(&raw mut t1, std::ptr::null_mut());

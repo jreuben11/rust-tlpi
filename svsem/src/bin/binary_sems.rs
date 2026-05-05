@@ -24,7 +24,10 @@ fn semop1(semid: libc::c_int, semnum: u16, op: libc::c_short) -> Result<()> {
     // SAFETY: sop is a valid sembuf; semop(2) blocks until the operation can proceed.
     let rc = unsafe { libc::semop(semid, &raw mut sop, 1) };
     if rc == -1 {
-        return Err(anyhow::anyhow!("semop: {}", std::io::Error::last_os_error()));
+        return Err(anyhow::anyhow!(
+            "semop: {}",
+            std::io::Error::last_os_error()
+        ));
     }
     Ok(())
 }
@@ -47,7 +50,11 @@ fn bs_create(nsems: libc::c_int) -> Result<libc::c_int> {
     for i in 0..nsems {
         // SAFETY: SETVAL initializes semaphore i to 1 (released state).
         let rc = unsafe { libc::semctl(semid, i, SETVAL, 1 as libc::c_int) };
-        anyhow::ensure!(rc != -1, "semctl SETVAL: {}", std::io::Error::last_os_error());
+        anyhow::ensure!(
+            rc != -1,
+            "semctl SETVAL: {}",
+            std::io::Error::last_os_error()
+        );
     }
     Ok(semid)
 }

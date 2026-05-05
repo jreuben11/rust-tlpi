@@ -77,3 +77,42 @@ fn main() -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, sigaction};
+    use nix::sys::wait::WaitStatus;
+    use nix::unistd::{ForkResult, fork};
+
+    #[test]
+    fn test_handler_is_installed_and_signal_delivered() {
+        // Install handler, raise SIGUSR1 to self, verify it was received.
+        static RECEIVED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+        extern "C" fn set_flag(_: libc::c_int) {
+            RECEIVED.store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+
+        let sa = SigAction::new(
+            SigHandler::Handler(set_flag),
+            SaFlags::empty(),
+            SigSet::empty(),
+        );
+        // SAFETY: handler only sets an atomic flag — async-signal-safe.
+        unsafe { sigaction(Signal::SIGUSR1, &sa) }.unwrap();
+        nix::sys::signal::raise(Signal::SIGUSR1).unwrap();
+        assert!(RECEIVED.load(std::sync::atomic::Ordering::SeqCst));
+    }
+
+    #[test]
+    fn test_fork_child_exits_zero() {
+        // Verify fork/exit pattern: child exits with status 0.
+        // SAFETY: single-threaded test; no mutexes held across fork.
+        let child = match unsafe { fork() }.unwrap() {
+            ForkResult::Child => unsafe { libc::_exit(0) },
+            ForkResult::Parent { child } => child,
+        };
+        let status = nix::sys::wait::waitpid(child, None).unwrap();
+        assert!(matches!(status, WaitStatus::Exited(_, 0)));
+    }
+}

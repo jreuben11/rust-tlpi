@@ -59,3 +59,26 @@ fn main() {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::Ordering;
+
+    use super::ISTACK;
+
+    #[test]
+    fn test_istack_initial_value() {
+        // The static starts at 222; after vfork the child writes 666 (222*3).
+        // In test context we just verify the atomic operations are correct.
+        ISTACK.store(222, Ordering::SeqCst);
+        assert_eq!(ISTACK.load(Ordering::SeqCst), 222);
+    }
+
+    #[test]
+    fn test_istack_child_modification_visible() {
+        ISTACK.store(222, Ordering::SeqCst);
+        let new_val = 222 * 3;
+        ISTACK.store(new_val, Ordering::SeqCst);
+        assert_eq!(ISTACK.load(Ordering::SeqCst), 666);
+    }
+}

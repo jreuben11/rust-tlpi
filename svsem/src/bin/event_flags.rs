@@ -21,7 +21,11 @@ fn ef_create() -> Result<libc::c_int> {
     anyhow::ensure!(semid != -1, "semget: {}", std::io::Error::last_os_error());
     // SAFETY: SETVAL initialises the flag to 0 — "not yet signalled".
     let rc = unsafe { libc::semctl(semid, 0, SETVAL, 0 as libc::c_int) };
-    anyhow::ensure!(rc != -1, "semctl SETVAL: {}", std::io::Error::last_os_error());
+    anyhow::ensure!(
+        rc != -1,
+        "semctl SETVAL: {}",
+        std::io::Error::last_os_error()
+    );
     Ok(semid)
 }
 
@@ -58,7 +62,11 @@ fn ef_signal(semid: libc::c_int) -> Result<()> {
     };
     // SAFETY: semop(2) increments the semaphore atomically.
     let rc = unsafe { libc::semop(semid, &raw mut sop, 1) };
-    anyhow::ensure!(rc != -1, "semop signal: {}", std::io::Error::last_os_error());
+    anyhow::ensure!(
+        rc != -1,
+        "semop signal: {}",
+        std::io::Error::last_os_error()
+    );
     Ok(())
 }
 

@@ -38,11 +38,7 @@ fn run() -> Result<()> {
     } else {
         // SAFETY: acct(NULL) disables accounting; requires CAP_SYS_PACCT.
         let ret = unsafe { libc::acct(std::ptr::null()) };
-        anyhow::ensure!(
-            ret == 0,
-            "acct(NULL): {}",
-            std::io::Error::last_os_error()
-        );
+        anyhow::ensure!(ret == 0, "acct(NULL): {}", std::io::Error::last_os_error());
         println!("Process accounting disabled");
     }
 

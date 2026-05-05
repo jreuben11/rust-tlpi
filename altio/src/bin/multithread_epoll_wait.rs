@@ -22,7 +22,11 @@ const MAX_EVENTS: usize = 5;
 
 /// Summarize the count of ready events from a single `epoll_wait` call.
 fn describe_ready_count(n: usize, use_epollet: bool) -> String {
-    let mode = if use_epollet { "EPOLLET" } else { "level-triggered" };
+    let mode = if use_epollet {
+        "EPOLLET"
+    } else {
+        "level-triggered"
+    };
     format!("{n} event(s) ready (mode={mode})")
 }
 
@@ -57,7 +61,10 @@ fn main() -> Result<()> {
                 let mut events = Vec::with_capacity(MAX_EVENTS);
                 ep.wait(&mut events, EpollTimeout::NONE)
                     .expect("epoll_wait");
-                println!("Thread {tnum}: {}", describe_ready_count(events.len(), use_epollet));
+                println!(
+                    "Thread {tnum}: {}",
+                    describe_ready_count(events.len(), use_epollet)
+                );
             })
         })
         .collect();

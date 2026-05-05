@@ -100,7 +100,10 @@ mod tests {
         let t = curr_time();
         // All non-colon characters must be ASCII digits.
         for c in t.chars() {
-            assert!(c == ':' || c.is_ascii_digit(), "unexpected char {c:?} in {t:?}");
+            assert!(
+                c == ':' || c.is_ascii_digit(),
+                "unexpected char {c:?} in {t:?}"
+            );
         }
     }
 

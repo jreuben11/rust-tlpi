@@ -92,12 +92,18 @@ mod tests {
 
     #[test]
     fn test_format_status_exited_zero() {
-        assert_eq!(format_status(WaitStatus::Exited(pid(1), 0)), "child 1 exited, status=0");
+        assert_eq!(
+            format_status(WaitStatus::Exited(pid(1), 0)),
+            "child 1 exited, status=0"
+        );
     }
 
     #[test]
     fn test_format_status_exited_nonzero() {
-        assert_eq!(format_status(WaitStatus::Exited(pid(5), 42)), "child 5 exited, status=42");
+        assert_eq!(
+            format_status(WaitStatus::Exited(pid(5), 42)),
+            "child 5 exited, status=42"
+        );
     }
 
     #[test]
