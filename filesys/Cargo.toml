@@ -38,3 +38,6 @@ path = "src/bin/fsopen_fsmount.rs"
 rustix  = { workspace = true }
 libc    = { workspace = true }
 anyhow  = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

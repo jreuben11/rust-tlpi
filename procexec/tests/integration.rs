@@ -1,5 +1,7 @@
 use std::process::Command;
 
+use tempfile::tempdir;
+
 #[test]
 fn fork_whos_on_first_runs() {
     let out = Command::new(env!("CARGO_BIN_EXE_fork_whos_on_first"))
@@ -381,4 +383,49 @@ fn demo_clone_with_vm_shares_write() {
     // With CLONE_VM, child's store is visible: parent sees SHARED=42.
     assert!(stdout.contains("CLONE_VM"), "stdout: {stdout}");
     assert!(stdout.contains("SHARED=42"), "stdout: {stdout}");
+}
+
+// ── acct_on ───────────────────────────────────────────────────────────────────
+
+#[test]
+#[ignore = "requires CAP_SYS_PACCT; run with TLPI_ALLOW_DESTRUCTIVE=1 in a privileged container"]
+fn test_acct_on_enable_then_disable() {
+    assert!(
+        std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok(),
+        "set TLPI_ALLOW_DESTRUCTIVE=1 and run with CAP_SYS_PACCT"
+    );
+
+    let dir = tempdir().unwrap();
+    let log = dir.path().join("acct.log");
+
+    // Enable process accounting to the temp file.
+    let out = Command::new(env!("CARGO_BIN_EXE_acct_on"))
+        .arg(log.to_str().unwrap())
+        .output()
+        .expect("acct_on enable");
+    assert!(
+        out.status.success(),
+        "enable: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&out.stdout).contains("Process accounting enabled"),
+        "stdout: {}",
+        String::from_utf8_lossy(&out.stdout)
+    );
+
+    // Disable process accounting.
+    let out = Command::new(env!("CARGO_BIN_EXE_acct_on"))
+        .output()
+        .expect("acct_on disable");
+    assert!(
+        out.status.success(),
+        "disable: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&out.stdout).contains("Process accounting disabled"),
+        "stdout: {}",
+        String::from_utf8_lossy(&out.stdout)
+    );
 }

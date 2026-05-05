@@ -82,3 +82,28 @@ fn test_t_sched_setaffinity_self() {
         .expect("spawn t_sched_setaffinity");
     assert!(status.success());
 }
+
+// ── demo_sched_fifo ───────────────────────────────────────────────────────────
+
+#[test]
+#[ignore = "requires CAP_SYS_NICE; run with TLPI_ALLOW_DESTRUCTIVE=1 in a privileged container"]
+fn test_demo_sched_fifo_runs_and_produces_output() {
+    assert!(
+        std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok(),
+        "set TLPI_ALLOW_DESTRUCTIVE=1 and run with CAP_SYS_NICE"
+    );
+
+    // demo_sched_fifo forks a child; both run ~3 CPU seconds then exit.
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_demo_sched_fifo"))
+        .output()
+        .expect("demo_sched_fifo");
+    assert!(
+        out.status.success(),
+        "exit: {:?}\nstderr: {}",
+        out.status,
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8_lossy(&out.stdout);
+    // Both parent and child print periodic cpu= status lines.
+    assert!(s.contains("cpu="), "expected cpu= lines, stdout: {s}");
+}

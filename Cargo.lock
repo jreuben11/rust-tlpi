@@ -341,6 +341,7 @@ dependencies = [
  "anyhow",
  "libc",
  "rustix",
+ "tempfile",
 ]
 
 [[package]]

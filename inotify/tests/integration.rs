@@ -85,6 +85,39 @@ fn test_dnotify_exits_with_usage_when_no_args() {
     assert!(!out.status.success(), "expected failure without args");
 }
 
+#[test]
+fn test_dnotify_receives_directory_change_event() {
+    let dir = tempdir().unwrap();
+    let dir_path = dir.path().to_str().unwrap().to_string();
+
+    // Spawn dnotify watching the temp dir; it loops indefinitely on pause().
+    let mut child = Command::new(env!("CARGO_BIN_EXE_dnotify"))
+        .arg(&dir_path)
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .expect("spawn dnotify");
+
+    // Give dnotify time to open the dir fd and install the F_NOTIFY watch.
+    std::thread::sleep(Duration::from_millis(150));
+
+    // Trigger DN_CREATE → SIGIO in the watched directory.
+    std::fs::write(dir.path().join("trigger.txt"), b"x").unwrap();
+
+    // Wait for SIGIO to be delivered and printed before we kill the process.
+    std::thread::sleep(Duration::from_millis(300));
+
+    // SIGKILL terminates the infinite pause() loop; stdout already has our lines.
+    child.kill().expect("kill dnotify");
+    let out = child.wait_with_output().expect("wait_with_output");
+
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("Watching"), "expected 'Watching' in stdout: {s}");
+    assert!(
+        s.contains("directory change event received"),
+        "expected dnotify event in stdout: {s}"
+    );
+}
+
 // ── fanotify ─────────────────────────────────────────────────────────────────
 
 #[test]

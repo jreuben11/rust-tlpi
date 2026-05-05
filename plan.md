@@ -1222,8 +1222,7 @@ The Dockerfile and justfile targets already exist; the image has NOT yet been bu
 - [x] `test_oom_group_destructive` — sets memory.oom.group and triggers OOM
 
 #### filesys (`filesys/`)
-- [x] `test_t_mount_destructive` — bind-mount requires CAP_SYS_ADMIN
-- [x] `test_t_umount_destructive` — umount2 requires CAP_SYS_ADMIN
+- [x] `test_t_mount_bind_and_umount` — bind-mount + umount2 --detach; requires CAP_SYS_ADMIN
 
 #### namespaces (`namespaces/`)
 - [x] `test_demo_uts_namespaces_destructive` — CLONE_NEWUTS namespace
@@ -1261,7 +1260,7 @@ sending the signal/fd operation, and asserting the exit status or output.
 - [x] `t_sigqueue.rs` (`signals/`) — spawns sig_receiver 1, queues SIGUSR1 with data=42, asserts "sigqueue succeeded"
 - [x] `t_kill.rs` (`signals/`) — spawns sig_receiver 60, sends SIGTERM, asserts t_kill exits 0; SIGKILL for cleanup
 - [x] `pidfd_send_signal.rs` (`pidfd/`) — spawns `sleep 60`, sends SIGTERM via pidfd; skips on Linux < 5.1
-- [ ] `dnotify.rs` (`inotify/`) — set DN_MODIFY on a tmpdir, create a file in it, verify SIGIO (excluded from coverage; SIGIO delivery in a test process is non-trivial)
+- [x] `dnotify.rs` (`inotify/`) — `test_dnotify_receives_directory_change_event`: spawn binary, sleep 150ms, create file, sleep 300ms, kill, assert "directory change event received" in stdout
 
 #### Server-loop binaries
 
@@ -1299,13 +1298,13 @@ the binary, sending a message via `mq_send`, and asserting the binary exits.
 
 #### Privileged binaries (run fine in container with CAP_* or root)
 
-- [ ] `acct_on.rs` (`misc/`) — enables BSD process accounting (CAP_SYS_PACCT)
-- [ ] `demo_sched_fifo.rs` (`procpri/`) — SCHED_FIFO policy (CAP_SYS_NICE)
-- [ ] `fanotify_basic.rs` / `fanotify_pidfd.rs` / `fanotify_errors.rs` / `fanotify_rename.rs` (`inotify/`) — fanotify mark (CAP_SYS_ADMIN)
-- [ ] `t_mount.rs` / `t_umount.rs` (`filesys/`) — mount/umount2 (CAP_SYS_ADMIN)
-- [ ] `mseal.rs` — kernel ≥ 6.10 required; **skip** (host kernel is 6.8; container shares kernel)
-- [ ] `check_password.rs` — reads `/etc/shadow` directly; either add shadow entry in container or mock
-- [ ] `check_password_caps.rs` (`cap/`) — CAP_DAC_READ_SEARCH path
+- [x] `acct_on.rs` (`procexec/`) — `#[ignore]` test: enable to tempfile (asserts "Process accounting enabled"), disable (asserts "Process accounting disabled"); CAP_SYS_PACCT
+- [x] `demo_sched_fifo.rs` (`procpri/`) — `#[ignore]` test: runs binary, asserts "cpu=" in output; CAP_SYS_NICE
+- [x] `fanotify_basic.rs` / `fanotify_pidfd.rs` / `fanotify_errors.rs` / `fanotify_rename.rs` (`inotify/`) — `#[ignore]` tests in `inotify/tests/integration.rs`; CAP_SYS_ADMIN
+- [x] `t_mount.rs` / `t_umount.rs` (`filesys/`) — `#[ignore]` test in `filesys/tests/integration.rs`: bind-mount tmpdir → assert "Mount succeeded", umount --detach → assert "Unmount succeeded"; CAP_SYS_ADMIN
+- [ ] `mseal.rs` — kernel ≥ 6.10 required; **permanently blocked** (host kernel is 6.8; container shares kernel)
+- [ ] `check_password.rs` — **permanently blocked**: `getpass(3)` opens `/dev/tty` directly; cannot be driven via stdin pipe even in privileged container
+- [ ] `check_password_caps.rs` (`cap/`) — **permanently blocked**: same `getpass(3)` constraint as check_password; inline unit test exists in the file
 
 #### SysV IPC create/rm utilities
 
@@ -1340,7 +1339,7 @@ Full exercising needs a running IPC namespace and proper create/use/rm sequencin
 #### shlibs (dlopen from built .so)
 
 - [x] `dynload.rs` / `elf_inspect.rs` / `sym_versions.rs` (`shlibs/`) — integration tests added to `shlibs/tests/integration.rs`; skips gracefully if libm not at expected path
-- [ ] `prog.rs` (`shlibs/`) — requires pre-built `libsimple.so`; add `container-test` step that pre-builds and exercises full run
+- [x] `prog.rs` (`shlibs/`) — integration test added: locates `libmod1.so`/`libmod2.so` from `env!("CARGO_BIN_EXE_prog")` parent dir; skips gracefully if .so not built; asserts "Calling x1", "Calling x2", "Libraries unloaded."
 
 ---
 
