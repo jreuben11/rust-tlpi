@@ -1261,7 +1261,7 @@ sending the signal/fd operation, and asserting the exit status or output.
 - [x] `t_sigqueue.rs` (`signals/`) — spawns sig_receiver 1, queues SIGUSR1 with data=42, asserts "sigqueue succeeded"
 - [x] `t_kill.rs` (`signals/`) — spawns sig_receiver 60, sends SIGTERM, asserts t_kill exits 0; SIGKILL for cleanup
 - [x] `pidfd_send_signal.rs` (`pidfd/`) — spawns `sleep 60`, sends SIGTERM via pidfd; skips on Linux < 5.1
-- [ ] `dnotify.rs` (`inotify/`) — set DN_MODIFY on a tmpdir, create a file in it, verify SIGIO
+- [ ] `dnotify.rs` (`inotify/`) — set DN_MODIFY on a tmpdir, create a file in it, verify SIGIO (excluded from coverage; SIGIO delivery in a test process is non-trivial)
 
 #### Server-loop binaries
 
@@ -1280,9 +1280,9 @@ client logic, assert expected output, then kill the server.
 - [ ] `i6d_ucase_sv` / `i6d_ucase_cl` (`sockets/`) — IPv6 datagram uppercase
 - [x] `epoll_flags_fork.rs` (`altio/`) — spawn binary, write to FIFO, assert "Child 0" wakeup text; fixed binary bug (Vec::new() → array with len>0)
 - [x] `multithread_epoll_wait.rs` (`altio/`) — spawn binary, assert "about to write" + "about to terminate" (exits 0 despite EINVAL threads caught by join handles)
-- [ ] `svmsg_file_client` / `svmsg_file_server` (`svmsg/`) — SysV msgq file-transfer pair
-- [ ] `svshm_xfr_reader` / `svshm_xfr_writer` (`svshm/`) — SysV shm transfer pair
-- [ ] `svmsg_demo_server.rs` (`svmsg/`) — spawn server, send message via `svmsg_demo_client`, assert response
+- [x] `svmsg_file_client` / `svmsg_file_server` (`svmsg/`) — `#[ignore]` test: server loops, client requests a tmpfile, asserts content; TLPI_ALLOW_DESTRUCTIVE guarded
+- [x] `svshm_xfr_reader` / `svshm_xfr_writer` (`svshm/`) — `#[ignore]` test: writer reads stdin, reader writes stdout, asserts roundtrip; TLPI_ALLOW_DESTRUCTIVE guarded
+- [x] `svmsg_demo_server.rs` (`svipc/`) — `#[ignore]` test: creates queue from key file, asserts "Queue created"; TLPI_ALLOW_DESTRUCTIVE guarded
 
 #### pmsg notify (blocking signal/thread notification)
 

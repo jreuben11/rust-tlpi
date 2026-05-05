@@ -49,3 +49,19 @@ fn test_procfs_user_exe_no_args_reads_own_pid() {
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("exe ->"), "stdout: {s}");
 }
+
+// ── procfs_pidmax ─────────────────────────────────────────────────────────────
+
+#[test]
+fn test_procfs_pidmax_prints_value() {
+    let out = Command::new(env!("CARGO_BIN_EXE_procfs_pidmax"))
+        .output()
+        .expect("procfs_pidmax failed");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("pid_max ="), "stdout: {s}");
+}

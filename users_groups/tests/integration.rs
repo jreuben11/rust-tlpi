@@ -12,6 +12,18 @@ fn ugid_functions_known_user() {
 }
 
 #[test]
+fn ugid_functions_with_groupname() {
+    let out = Command::new(env!("CARGO_BIN_EXE_ugid_functions"))
+        .args(["root", "root"])
+        .output()
+        .expect("ugid_functions failed");
+    assert!(out.status.success(), "ugid_functions: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("UID 0"), "stdout: {stdout}");
+    assert!(stdout.contains("GID"), "stdout: {stdout}");
+}
+
+#[test]
 fn ugid_functions_unknown_user() {
     let out = Command::new(env!("CARGO_BIN_EXE_ugid_functions"))
         .arg("__tlpi_no_such_user__")

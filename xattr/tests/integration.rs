@@ -39,3 +39,44 @@ fn test_xattr_view_empty() {
         String::from_utf8_lossy(&out.stderr)
     );
 }
+
+#[test]
+fn test_xattr_view_with_attribute() {
+    let dir = tempdir().unwrap();
+    let f = dir.path().join("xattr_view_test.txt");
+    std::fs::write(&f, b"data").unwrap();
+
+    // Set an xattr using t_setxattr; skip if filesystem doesn't support xattrs.
+    let set = std::process::Command::new(env!("CARGO_BIN_EXE_t_setxattr"))
+        .args([f.to_str().unwrap(), "user.tlpi_test", "viewme"])
+        .output()
+        .unwrap();
+    if !set.status.success() {
+        let err = String::from_utf8_lossy(&set.stderr);
+        if err.contains("EOPNOTSUPP") || err.contains("not supported") {
+            return;
+        }
+        panic!("t_setxattr: {err}");
+    }
+
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_xattr_view"))
+        .arg(f.to_str().unwrap())
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("user.tlpi_test"), "stdout: {s}");
+    assert!(s.contains("viewme"), "stdout: {s}");
+}
+
+#[test]
+fn test_xattr_view_no_args_fails() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_xattr_view"))
+        .output()
+        .unwrap();
+    assert!(!out.status.success(), "expected failure without args");
+}
