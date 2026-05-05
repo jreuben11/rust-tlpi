@@ -17,7 +17,6 @@ allow = [
     "Unicode-3.0",
     "Zlib",
 ]
-deny = []
 
 [bans]
 multiple-versions = "warn"
