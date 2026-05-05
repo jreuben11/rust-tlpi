@@ -48,6 +48,7 @@ members  = [
     "seccomp",
     "namespaces",
     "cgroups",
+    "filesys",
 ]
 resolver = "2"
 

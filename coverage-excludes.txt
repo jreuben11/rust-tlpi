@@ -140,6 +140,10 @@ t_cap_set_file\.rs
 cap_launcher\.rs
 demo_file_caps\.rs
 
+# --- filesys (mount/umount require CAP_SYS_ADMIN) ----------------------------
+t_mount\.rs
+t_umount\.rs
+
 # --- cgroups (infinite loop / OOM / destructive writes to /sys/fs/cgroup) -----
 alloc_mem\.rs
 cgroup_kill\.rs

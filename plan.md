@@ -451,11 +451,11 @@ Crate: `rustix::fs`, `rustix::mount`
 
 - [x] `t_statfs` → `t_statfs.rs` — `statfs(2)` filesystem info
 - [x] `t_statvfs` → `t_statvfs.rs` — `statvfs(2)` POSIX filesystem info
-- [ ] `t_mount` → `t_mount.rs` — legacy `mount(2)` with MS_* flags `[A]`
-- [ ] `t_umount` → `t_umount.rs` — `umount2(2)` with MNT_DETACH `[A]`
-- [ ] `open_tree` → `open_tree.rs` — new mount API: `open_tree(2)` `[A]` (new)
-- [ ] `move_mount` → `move_mount.rs` — new mount API: `move_mount(2)` `[A]` (new)
-- [ ] `fsopen_fsmount` → `fsopen_fsmount.rs` — `fsopen`/`fsconfig`/`fsmount` sequence `[A]` (new)
+- [x] `t_mount` → `t_mount.rs` — legacy `mount(2)` with MS_* flags `[A]`
+- [x] `t_umount` → `t_umount.rs` — `umount2(2)` with MNT_DETACH `[A]`
+- [ ] `open_tree` → `open_tree.rs` — new mount API: `open_tree(2)` `[A]` (new) (deferred: needs kernel 5.2)
+- [ ] `move_mount` → `move_mount.rs` — new mount API: `move_mount(2)` `[A]` (new) (deferred: needs kernel 5.2)
+- [ ] `fsopen_fsmount` → `fsopen_fsmount.rs` — `fsopen`/`fsconfig`/`fsmount` sequence `[A]` (new) (deferred: needs kernel 5.2)
 
 ---
 
