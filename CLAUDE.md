@@ -245,6 +245,8 @@ Do not reach for `libc` when rustix or nix already wraps the call. Check `nix` f
 - `__errno_location()` — direct errno save/restore in signal handlers
 - `clone3(2)` with `clone_args` — not in any stable Rust crate (use `libc::syscall(SYS_clone3)`)
 - `process_madvise(2)` — Linux 5.10+; not in rustix/nix (use `libc::syscall`)
+- **fanotify `FAN_FS_ERROR` / `FAN_RENAME` init flags** — nix 0.29 `InitFlags` omits `FAN_REPORT_FID`, `FAN_REPORT_DIR_FID`, and `FAN_REPORT_NAME`; use `InitFlags::from_bits_retain(libc::FAN_REPORT_FID | ...)`. `FAN_RENAME` specifically requires all three (`FAN_REPORT_FID | FAN_REPORT_DIR_FID | FAN_REPORT_NAME`) — the kernel returns `EINVAL` if `FAN_REPORT_NAME` is absent.
+- **fanotify on overlayfs** — Docker's default storage driver (overlayfs) does not support `FAN_FS_ERROR` or `FAN_RENAME` marks; the `fanotify_mark` call returns `EOPNOTSUPP`. Tests must pass a tmpfs path (e.g. `/dev/shm`) as the mount point, not `/tmp` or `/`.
 
 **io-uring crate constraint:**
 `io_uring::Submitter::register_buffers` takes `&[libc::iovec]` — cannot use `std::io::IoSliceMut`.

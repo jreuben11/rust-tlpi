@@ -32,12 +32,16 @@ fn main() -> Result<()> {
         .next()
         .context("Usage: fanotify_rename [-n loops] mount-point")?;
 
-    // FAN_RENAME requires FAN_REPORT_DFID_NAME_TARGET (Linux 5.17+).
-    let fan = Fanotify::init(
-        InitFlags::FAN_CLOEXEC | InitFlags::FAN_CLASS_NOTIF,
-        EventFFlags::O_RDONLY | EventFFlags::O_LARGEFILE,
-    )
-    .context("fanotify_init (requires CAP_SYS_ADMIN)")?;
+    // FAN_RENAME requires FAN_REPORT_FID | FAN_REPORT_DIR_FID | FAN_REPORT_NAME (Linux 5.17+);
+    // the kernel returns EINVAL if FAN_REPORT_NAME is absent. nix 0.29 InitFlags omits these
+    // constants — use from_bits_retain.
+    let init_flags = InitFlags::FAN_CLOEXEC
+        | InitFlags::FAN_CLASS_NOTIF
+        | InitFlags::from_bits_retain(
+            libc::FAN_REPORT_FID | libc::FAN_REPORT_DIR_FID | libc::FAN_REPORT_NAME,
+        );
+    let fan = Fanotify::init(init_flags, EventFFlags::O_RDONLY | EventFFlags::O_LARGEFILE)
+        .context("fanotify_init (requires CAP_SYS_ADMIN; FAN_REPORT_FID)")?;
 
     fan.mark(
         MarkFlags::FAN_MARK_ADD | MarkFlags::FAN_MARK_MOUNT,

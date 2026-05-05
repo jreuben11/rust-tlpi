@@ -70,8 +70,7 @@ container-test-privileged: container-build
         -v rust-tlpi-results:/workspace/test-results \
         -p 9000:9000 \
         rust-tlpi-test:latest \
-        cargo nextest run --workspace --include-ignored --profile container \
-            --junit-path /workspace/test-results/junit.xml
+        cargo nextest run --workspace --run-ignored=all --profile container
 
 # Coverage inside Docker (generates lcov.info + HTML report in test-results/)
 container-cov: container-build

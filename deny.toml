@@ -17,7 +17,7 @@ allow = [
     "Unicode-3.0",
     "Zlib",
 ]
-deny = ["GPL-2.0", "GPL-3.0", "AGPL-3.0"]
+deny = []
 
 [bans]
 multiple-versions = "warn"

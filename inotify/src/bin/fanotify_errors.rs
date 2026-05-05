@@ -37,12 +37,14 @@ fn main() -> Result<()> {
         .next()
         .context("Usage: fanotify_errors [-n loops] mount-point")?;
 
-    // FAN_REPORT_FID is required for FAN_FS_ERROR events (Linux 5.16+).
-    let fan = Fanotify::init(
-        InitFlags::FAN_CLOEXEC | InitFlags::FAN_CLASS_NOTIF,
-        EventFFlags::O_RDONLY | EventFFlags::O_LARGEFILE,
-    )
-    .context("fanotify_init (requires CAP_SYS_ADMIN)")?;
+    // FAN_REPORT_FID is required for FAN_FS_ERROR (Linux 5.16+) so the kernel
+    // can report inode info for errors that have no associated open fd.
+    // nix 0.29 InitFlags does not include FAN_REPORT_FID; use from_bits_retain.
+    let init_flags = InitFlags::FAN_CLOEXEC
+        | InitFlags::FAN_CLASS_NOTIF
+        | InitFlags::from_bits_retain(libc::FAN_REPORT_FID);
+    let fan = Fanotify::init(init_flags, EventFFlags::O_RDONLY | EventFFlags::O_LARGEFILE)
+        .context("fanotify_init (requires CAP_SYS_ADMIN; FAN_REPORT_FID)")?;
 
     // FAN_FS_ERROR: filesystem error notifications.
     fan.mark(

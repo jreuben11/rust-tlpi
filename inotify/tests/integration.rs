@@ -128,18 +128,24 @@ fn test_fanotify_pidfd_monitors_mount() {
 #[ignore = "requires CAP_SYS_ADMIN + kernel 5.16; run with TLPI_ALLOW_DESTRUCTIVE=1"]
 fn test_fanotify_errors_monitors_mount() {
     assert!(std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok());
+    // overlayfs (Docker's default) doesn't support FAN_FS_ERROR; use /dev/shm (tmpfs).
     let out = Command::new(env!("CARGO_BIN_EXE_fanotify_errors"))
-        .args(["-n", "1", "/"])
+        .args(["-n", "1", "/dev/shm"])
         .output()
         .expect("fanotify_errors");
-    assert!(out.status.success());
+    assert!(
+        out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
 #[ignore = "requires CAP_SYS_ADMIN + kernel 5.17; run with TLPI_ALLOW_DESTRUCTIVE=1"]
 fn test_fanotify_rename_monitors_mount() {
     assert!(std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok());
-    let dir = tempdir().unwrap();
+    // overlayfs (Docker's default) doesn't support FAN_RENAME; use a tmpfs dir under /dev/shm.
+    let dir = tempfile::Builder::new().tempdir_in("/dev/shm").unwrap();
     let child = Command::new(env!("CARGO_BIN_EXE_fanotify_rename"))
         .args(["-n", "1", dir.path().to_str().unwrap()])
         .stdout(std::process::Stdio::piped())
