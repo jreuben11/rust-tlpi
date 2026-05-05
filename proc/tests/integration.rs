@@ -114,3 +114,61 @@ fn test_setjmp_vars_no_clobbering() {
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("No clobbering"));
 }
+
+// ── modify_env ────────────────────────────────────────────────────────────────
+
+#[test]
+fn test_modify_env_sets_and_prints() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_modify_env"))
+        .args(["FOO=bar", "BAZ=qux"])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("set FOO=bar"), "stdout: {s}");
+    assert!(s.contains("set BAZ=qux"), "stdout: {s}");
+    assert!(s.contains("FOO=bar"), "stdout: {s}");
+}
+
+#[test]
+fn test_modify_env_usage_on_no_args() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_modify_env"))
+        .output()
+        .unwrap();
+    // No KEY=VALUE args → exits with error (usage message).
+    assert!(!out.status.success());
+}
+
+// ── t_getenv ──────────────────────────────────────────────────────────────────
+
+#[test]
+fn test_t_getenv_found_variable() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_t_getenv"))
+        .args(["PATH"])
+        .env("PATH", "/usr/bin:/bin")
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("PATH="), "stdout: {s}");
+}
+
+#[test]
+fn test_t_getenv_missing_variable() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_t_getenv"))
+        .args(["TLPI_NONEXISTENT_VAR_XYZ"])
+        .env_remove("TLPI_NONEXISTENT_VAR_XYZ")
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("is not set"), "stdout: {s}");
+}

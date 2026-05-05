@@ -1289,12 +1289,13 @@ client logic, assert expected output, then kill the server.
 Each `mq_notify_*` binary blocks waiting for a message arrival event. Test by spawning
 the binary, sending a message via `mq_send`, and asserting the binary exits.
 
-- [ ] `mq_notify_sig.rs` — SIGEV_SIGNAL notification
+- [ ] `mq_notify_sig.rs` — SIGEV_SIGNAL notification (blocking; send msg from test, assert exit)
 - [ ] `mq_notify_siginfo.rs` — SIGEV_SIGNAL with SI_MESGQ siginfo
 - [ ] `mq_notify_sigwaitinfo.rs` — sigwaitinfo-based notification
 - [ ] `mq_notify_thread.rs` — SIGEV_THREAD notification
 - [ ] `mq_notify_via_signal.rs` — signal-driven variant
 - [ ] `mq_notify_via_thread.rs` — thread-pool variant
+- [x] `pmsg_create` / `pmsg_send` / `pmsg_receive` / `pmsg_getattr` / `pmsg_unlink` (`pmsg/`) — lifecycle integration tests in `pmsg/tests/integration.rs`
 
 #### Privileged binaries (run fine in container with CAP_* or root)
 
@@ -1311,26 +1312,27 @@ the binary, sending a message via `mq_send`, and asserting the binary exits.
 These are excluded because tests only cover the trivial "print usage" branch (~25-32%).
 Full exercising needs a running IPC namespace and proper create/use/rm sequencing.
 
-- [ ] `svsem_create` / `svsem_rm` / `svsem_bad_init` (`svsem/`) — integration test: create, manipulate, delete
-- [ ] `svmsg_create` / `svmsg_rm` (`svmsg/`) — integration test: create, send, receive, delete
-- [ ] `svshm_create` / `svshm_rm` / `svshm_lock` / `svshm_unlock` (`svshm/`) — integration test with attach/detach
+- [x] `svsem_create` / `svsem_rm` (`svsem/`) — integration test: create (IPC_PRIVATE), rm; `#[ignore]` guarded
+- [x] `svmsg_create` / `svmsg_rm` (`svmsg/`) — integration test: create, send, receive, rm; `#[ignore]` guarded
+- [x] `svshm_create` / `svshm_rm` (`svshm/`) — integration test: create (IPC_PRIVATE 4096 bytes), rm; `#[ignore]` guarded
 
 #### Misc blocking / procfs-dependent
 
 - [ ] `i_fcntl_locking.rs` (`fileio/`) — spawn two processes with conflicting locks, assert EAGAIN
 - [ ] `t_flock.rs` (`fileio/`) — spawn two processes, assert flock contention
-- [ ] `modify_env.rs` / `t_getenv.rs` / `t_getopt.rs` (`env/`) — these are simple; consider removing exclusion entirely
+- [x] `modify_env.rs` / `t_getenv.rs` (`proc/`) — integration tests added to `proc/tests/integration.rs`
+- [x] `t_getopt.rs` (`getopt/`) — integration tests added to `getopt/tests/integration.rs`
 - [ ] `thread_incr.rs` / `thread_lock_speed.rs` (`threads/`) — spawn threads, assert final count / latency
 - [ ] `futex_waitv.rs` (`threads/`) — spawn waiter + waker threads, assert wakeup
 - [ ] `prod_no_condvar.rs` (`threads/`) — producer/consumer without condvar, assert termination
-- [ ] `t_uname.rs` / `procfs_user_exe.rs` (`sysinfo/`) — already minimal; consider removing exclusion
-- [ ] `t_fpathconf.rs` / `t_sysconf.rs` (`syslim/`) — `sysconf` returns kernel constants; extract tested
-- [ ] `psi_monitor.rs` (`cgroups/`) — opens `/proc/pressure/cpu`; spawn + send close signal after read
+- [x] `t_uname.rs` / `procfs_user_exe.rs` (`sysinfo/`) — integration tests added to `sysinfo/tests/integration.rs`
+- [x] `t_fpathconf.rs` / `t_sysconf.rs` (`syslim/`) — integration tests added to `syslim/tests/integration.rs`
+- [x] `psi_monitor.rs` (`cgroups/`) — integration test added to `cgroups/tests/integration.rs` (skips if PSI not available)
 
 #### shlibs (dlopen from built .so)
 
-- [ ] `dynload.rs` / `elf_inspect.rs` (`shlibs/`) — already produce `.so` in `target/debug/`; pass libdir as arg; remove exclusion once container test confirmed
-- [ ] `prog.rs` (`shlibs/`) — same; already has skip-if-not-built test; add `container-test` step that pre-builds and exercises full run
+- [x] `dynload.rs` / `elf_inspect.rs` / `sym_versions.rs` (`shlibs/`) — integration tests added to `shlibs/tests/integration.rs`; skips gracefully if libm not at expected path
+- [ ] `prog.rs` (`shlibs/`) — requires pre-built `libsimple.so`; add `container-test` step that pre-builds and exercises full run
 
 ---
 
