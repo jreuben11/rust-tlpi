@@ -110,3 +110,19 @@ thread_incr\.rs
 thread_lock_speed\.rs
 futex_waitv\.rs
 prod_no_condvar\.rs
+
+# --- interactive / terminal-dependent ----------------------------------------
+# require a controlling terminal; tested interactively only
+test_tty_functions\.rs
+no_echo\.rs
+new_intr\.rs
+demo_SIGWINCH\.rs
+tty_functions\.rs
+# tty library: tty_set_cbreak/tty_set_raw require tcgetattr on a real tty fd
+tty/src/lib
+
+# --- login accounting ---------------------------------------------------------
+# require privileges or system files (utmp/wtmp/lastlog); extracted logic is tested
+utmpx_login\.rs
+dump_utmpx\.rs
+view_lastlog\.rs

@@ -1,0 +1,26 @@
+[package]
+name = "loginacct"
+version = "0.1.0"
+edition.workspace = true
+
+[[bin]]
+name = "dump_utmpx"
+path = "src/bin/dump_utmpx.rs"
+
+[[bin]]
+name = "utmpx_login"
+path = "src/bin/utmpx_login.rs"
+
+[[bin]]
+name = "view_lastlog"
+path = "src/bin/view_lastlog.rs"
+
+[dependencies]
+libc.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

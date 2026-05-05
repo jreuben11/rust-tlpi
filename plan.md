@@ -723,9 +723,9 @@ Crate: `rustix::process`, `rustix::fs`, `rustix::io`
 ### `loginacct/` — Login accounting
 Crate: `libc` (utmpx/wtmpx structures)
 
-- [ ] `dump_utmpx` → `dump_utmpx.rs` — read `/var/run/utmp` and `/var/log/wtmp` records
-- [ ] `utmpx_login` → `utmpx_login.rs` — write `utmpx` login record via `pututxline`
-- [ ] `view_lastlog` → `view_lastlog.rs` — read `/var/log/lastlog` per-user records
+- [x] `dump_utmpx` → `dump_utmpx.rs` — read `/var/run/utmp` and `/var/log/wtmp` records
+- [x] `utmpx_login` → `utmpx_login.rs` — write `utmpx` login record via `pututxline`
+- [x] `view_lastlog` → `view_lastlog.rs` — read `/var/log/lastlog` per-user records
 
 ---
 
@@ -934,12 +934,12 @@ Crate: `std::thread`, `std::sync`
 ### `tty/` — Terminals
 Crate: `rustix::termios`
 
-- [ ] `tty_functions` → `tty_functions.rs` — `tcgetattr`/`tcsetattr` helper wrappers
-- [ ] `test_tty_functions` → `test_tty_functions.rs` — raw mode / cooked mode toggle
-- [ ] `no_echo` → `no_echo.rs` — disable `ECHO` flag for password input
-- [ ] `new_intr` → `new_intr.rs` — change interrupt character (`VINTR`)
-- [ ] `ttyname` → `ttyname.rs` — `ttyname(3)` via `/proc/self/fd/<n>` symlink
-- [ ] `demo_SIGWINCH` → `demo_SIGWINCH.rs` — `SIGWINCH` + `TIOCGWINSZ` terminal resize `[C]`
+- [x] `tty_functions` → `tty_functions.rs` + `src/lib.rs` — `tcgetattr`/`tcsetattr` helper wrappers (lib crate)
+- [x] `test_tty_functions` → `test_tty_functions.rs` — raw mode / cooked mode toggle
+- [x] `no_echo` → `no_echo.rs` — disable `ECHO` flag for password input
+- [x] `new_intr` → `new_intr.rs` — change interrupt character (`VINTR`)
+- [x] `ttyname` → `ttyname.rs` — `ttyname(3)` via `/proc/self/fd/<n>` symlink
+- [x] `demo_SIGWINCH` → `demo_SIGWINCH.rs` — `SIGWINCH` + `TIOCGWINSZ` terminal resize `[C]`
 
 ---
 
@@ -970,7 +970,7 @@ Crate: `caps`
 ---
 
 ### `seccomp/` — Seccomp and sandboxing
-Crate: `libseccomp`, `libc` (raw BPF), `landlock`
+Crate: `libseccomp`, PREFER `aya` over `libc` raw BPF, `landlock`
 
 - [ ] `seccomp_deny_open` → `seccomp_deny_open.rs` — deny `open(2)` with `SECCOMP_RET_ERRNO`
 - [ ] `seccomp_control_open` → `seccomp_control_open.rs` — conditionally allow `open` by flags

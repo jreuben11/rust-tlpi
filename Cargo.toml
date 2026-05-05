@@ -40,6 +40,8 @@ members  = [
     "pmsg",
     "psem",
     "pshm",
+    "loginacct",
+    "tty",
 ]
 resolver = "2"
 
