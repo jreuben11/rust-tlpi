@@ -112,14 +112,44 @@ fn test_pipe_sync_waits_for_all_children() {
 }
 
 #[test]
-#[ignore = "requires fifo_seqnum_server running in background — run manually"]
 fn test_fifo_seqnum_client_gets_sequence() {
-    // This test requires a server to already be running.
+    use std::time::Duration;
+
+    // Clean up any stale FIFO from a previous interrupted run.
+    let _ = std::fs::remove_file("/tmp/seqnum_sv");
+
+    // Spawn the server in the background.
+    let mut server = Command::new(exe("fifo_seqnum_server"))
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn fifo_seqnum_server");
+
+    // Wait for the server FIFO to appear (server creates it on startup).
+    let fifo_path = std::path::Path::new("/tmp/seqnum_sv");
+    for _ in 0..50 {
+        if fifo_path.exists() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    assert!(fifo_path.exists(), "server FIFO did not appear in 5s");
+
+    // Run the client requesting 1 sequence number.
     let out = Command::new(exe("fifo_seqnum_client"))
         .arg("1")
         .output()
         .expect("fifo_seqnum_client");
-    assert!(out.status.success());
+
+    // Tear down the server before asserting (so cleanup always runs).
+    server.kill().ok();
+    server.wait().ok();
+    let _ = std::fs::remove_file("/tmp/seqnum_sv");
+
+    assert!(out.status.success(), "client exit: {:?}", out.status);
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.trim().parse::<i32>().is_ok());
+    assert!(
+        stdout.trim().parse::<i32>().is_ok(),
+        "expected a sequence number, got: {stdout:?}"
+    );
 }
