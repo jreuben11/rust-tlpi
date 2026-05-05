@@ -1257,10 +1257,10 @@ in a container but no test currently exercises the `run()` function end-to-end.
 Each of these can be tested by spawning the target binary as a child, letting it wait,
 sending the signal/fd operation, and asserting the exit status or output.
 
-- [ ] `sig_sender.rs` (`signals/`) — spawn a sleep child, call `send_signals(child_pid, signal, count)`, verify delivery
-- [ ] `t_sigqueue.rs` (`signals/`) — spawn a signal-catching child, sigqueue to it, assert rt data received
-- [ ] `t_kill.rs` (`signals/`) — spawn child, send kill, assert WIFSIGNALED
-- [ ] `pidfd_send_signal.rs` (`pidfd/`) — open pidfd on child, send signal through it, verify delivery
+- [x] `sig_sender.rs` (`signals/`) — spawns sig_receiver 1, sends 3×SIGUSR1+SIGTERM, asserts "Done. Sent SIGTERM."
+- [x] `t_sigqueue.rs` (`signals/`) — spawns sig_receiver 1, queues SIGUSR1 with data=42, asserts "sigqueue succeeded"
+- [x] `t_kill.rs` (`signals/`) — spawns sig_receiver 60, sends SIGTERM, asserts t_kill exits 0; SIGKILL for cleanup
+- [x] `pidfd_send_signal.rs` (`pidfd/`) — spawns `sleep 60`, sends SIGTERM via pidfd; skips on Linux < 5.1
 - [ ] `dnotify.rs` (`inotify/`) — set DN_MODIFY on a tmpdir, create a file in it, verify SIGIO
 
 #### Server-loop binaries
@@ -1289,12 +1289,12 @@ client logic, assert expected output, then kill the server.
 Each `mq_notify_*` binary blocks waiting for a message arrival event. Test by spawning
 the binary, sending a message via `mq_send`, and asserting the binary exits.
 
-- [ ] `mq_notify_sig.rs` — SIGEV_SIGNAL notification (blocking; send msg from test, assert exit)
-- [ ] `mq_notify_siginfo.rs` — SIGEV_SIGNAL with SI_MESGQ siginfo
-- [ ] `mq_notify_sigwaitinfo.rs` — sigwaitinfo-based notification
-- [ ] `mq_notify_thread.rs` — SIGEV_THREAD notification
-- [ ] `mq_notify_via_signal.rs` — signal-driven variant
-- [ ] `mq_notify_via_thread.rs` — thread-pool variant
+- [x] `mq_notify_sig.rs` — spawns binary, sends "hello", kills after 500ms, asserts stdout contains "hello"
+- [x] `mq_notify_siginfo.rs` — same pattern
+- [x] `mq_notify_sigwaitinfo.rs` — same pattern
+- [x] `mq_notify_thread.rs` — same pattern
+- [x] `mq_notify_via_signal.rs` — raw write() to stdout; same pattern (no "priority=" prefix)
+- [x] `mq_notify_via_thread.rs` — same pattern
 - [x] `pmsg_create` / `pmsg_send` / `pmsg_receive` / `pmsg_getattr` / `pmsg_unlink` (`pmsg/`) — lifecycle integration tests in `pmsg/tests/integration.rs`
 
 #### Privileged binaries (run fine in container with CAP_* or root)
