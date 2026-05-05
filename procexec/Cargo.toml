@@ -124,5 +124,17 @@ path = "src/bin/pdeath_signal.rs"
 name = "demo_clone"
 path = "src/bin/demo_clone.rs"
 
+[[bin]]
+name = "acct_on"
+path = "src/bin/acct_on.rs"
+
+[[bin]]
+name = "acct_view"
+path = "src/bin/acct_view.rs"
+
+[[bin]]
+name = "acct_v3_view"
+path = "src/bin/acct_v3_view.rs"
+
 [lints]
 workspace = true

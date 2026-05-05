@@ -47,5 +47,13 @@ path = "src/bin/svsem_good_init.rs"
 name = "svsem_bad_init"
 path = "src/bin/svsem_bad_init.rs"
 
+[[bin]]
+name = "binary_sems"
+path = "src/bin/binary_sems.rs"
+
+[[bin]]
+name = "event_flags"
+path = "src/bin/event_flags.rs"
+
 [lints]
 workspace = true

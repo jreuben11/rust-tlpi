@@ -48,7 +48,7 @@ fn run() -> Result<()> {
         RulesetStatus::FullyEnforced => println!("Landlock: fully enforced"),
         RulesetStatus::PartiallyEnforced => println!("Landlock: partially enforced (older kernel)"),
         RulesetStatus::NotEnforced => {
-            println!("Landlock: NOT enforced (kernel too old or disabled)")
+            println!("Landlock: NOT enforced (kernel too old or disabled)");
         }
     }
 

@@ -637,7 +637,7 @@ Crate: `nix` (`getpwnam_r`, `getgrnam_r`)
 - [x] `ugid_functions` → `ugid_functions.rs` — `uid_from_name`, `gid_from_name` helpers
 - [x] `t_getpwnam_r` → `t_getpwnam_r.rs` — thread-safe `getpwnam_r(3)`
 - [x] `t_getpwent` → `t_getpwent.rs` — iterate full password database with `getpwent(3)`
-- [ ] `check_password` → `check_password.rs` — `getspnam(3)` + `crypt(3)` password check (use `pam` or `nix`) `[C]`
+- [x] `check_password` → `check_password.rs` — `getspnam(3)` + `crypt(3)` password check (use `pam` or `nix`) `[C]`
 
 ---
 
@@ -670,9 +670,9 @@ Crate: `rustix::process`, `std::process`
 - [x] `exit_handlers` → `exit_handlers.rs` — `atexit(3)` / `on_exit(3)` via Rust `Drop`
 - [x] `footprint` → `footprint.rs` — RSS / virtual size from `/proc/self/status`
 - [x] `pdeath_signal` → `pdeath_signal.rs` — `prctl(PR_SET_PDEATHSIG)` parent-death signal
-- [ ] `acct_on` → `acct_on.rs` — `acct(2)` enable process accounting `[A]`
-- [ ] `acct_view` → `acct_view.rs` — read `acct(5)` record file
-- [ ] `acct_v3_view` → `acct_v3_view.rs` — read `acct_v3(5)` extended record
+- [x] `acct_on` → `acct_on.rs` — `acct(2)` enable process accounting `[A]`
+- [x] `acct_view` → `acct_view.rs` — read `acct(5)` record file
+- [x] `acct_v3_view` → `acct_v3_view.rs` — read `acct_v3(5)` extended record
 - [x] `demo_clone` → `demo_clone.rs` — `clone(2)` with shared memory stack
 - [ ] `t_clone` → `t_clone.rs` — `clone(2)` with namespace flags `[A]`
 - [x] `vfork_fd_test` → `vfork_fd_test.rs` — fd inheritance through `vfork`
@@ -844,8 +844,8 @@ Crate: `libc` (nix 0.29–0.31 has no SysV IPC; see c_interop.md §26)
 - [x] `svsem_demo` → `svsem_demo.rs` — demonstrate semaphore mutual exclusion
 - [x] `svsem_good_init` → `svsem_good_init.rs` — race-free semaphore initialization
 - [x] `svsem_bad_init` → `svsem_bad_init.rs` — race-prone initialization (for comparison)
-- [ ] `binary_sems` → `binary_sems.rs` — binary semaphore abstraction layer
-- [ ] `event_flags` → `event_flags.rs` — event-flag abstraction using semaphores
+- [x] `binary_sems` → `binary_sems.rs` — binary semaphore abstraction layer
+- [x] `event_flags` → `event_flags.rs` — event-flag abstraction using semaphores
 
 ---
 
@@ -1040,7 +1040,7 @@ Note: `metagoblin` re-exports `goblin`; `elf` crate used directly for versioning
 ### `vdso/` — Virtual Dynamic Shared Object
 Crate: `libc`
 
-- [ ] `gettimeofday` → `gettimeofday.rs` — call `gettimeofday(2)` and measure vDSO vs syscall latency
+- [x] `gettimeofday` → `gettimeofday.rs` — call `gettimeofday(2)` and measure vDSO vs syscall latency
 
 ---
 

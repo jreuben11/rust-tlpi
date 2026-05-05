@@ -48,9 +48,12 @@ demo_clone\.rs
 closeonexec\.rs
 t_execve\.rs
 sig_speed_sigsuspend\.rs
+binary_sems\.rs
+event_flags\.rs
 
 # --- interactive / job-control ------------------------------------------------
 # Require a real terminal, SIGIO on a tty fd, or session-leader context.
+check_password\.rs
 demo_sigio\.rs
 self_pipe\.rs
 catch_SIGHUP\.rs
@@ -96,6 +99,7 @@ fanotify_basic\.rs
 fanotify_pidfd\.rs
 fanotify_errors\.rs
 fanotify_rename\.rs
+acct_on\.rs
 
 # --- misc untestable ----------------------------------------------------------
 rusage_wait\.rs

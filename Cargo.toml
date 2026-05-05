@@ -49,6 +49,7 @@ members  = [
     "namespaces",
     "cgroups",
     "filesys",
+    "vdso",
 ]
 resolver = "2"
 

@@ -20,5 +20,9 @@ path = "src/bin/t_getpwnam_r.rs"
 name = "t_getpwent"
 path = "src/bin/t_getpwent.rs"
 
+[[bin]]
+name = "check_password"
+path = "src/bin/check_password.rs"
+
 [lints]
 workspace = true
