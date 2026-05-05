@@ -172,6 +172,8 @@ unbuffer\.rs
 t_cap_set_file\.rs
 cap_launcher\.rs
 demo_file_caps\.rs
+# requires CAP_DAC_READ_SEARCH in Permitted set and shadow file
+check_password_caps\.rs
 # cap query programs: majority of lines are in run() which calls cap_get_proc/cap_get_pid/
 # cap_get_file; these require CAP_SYS_PTRACE (for other PIDs) or file xattrs with CAP data
 cap_functions\.rs
@@ -187,6 +189,12 @@ t_umount\.rs
 # --- cgroups (infinite loop / OOM / destructive writes to /sys/fs/cgroup) -----
 alloc_mem\.rs
 cgroup_kill\.rs
+cgroup_freeze\.rs
+oom_group\.rs
+
+# --- procexec [A] (namespace creation requires CAP_SYS_ADMIN; clone3 requires Linux 5.3) ----
+t_clone\.rs
+clone3\.rs
 
 # --- namespaces (fork/exec + CAP_SYS_ADMIN; exec'd child outside instrumented image) ----
 demo_uts_namespaces\.rs

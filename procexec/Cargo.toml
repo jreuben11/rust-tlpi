@@ -125,6 +125,14 @@ name = "demo_clone"
 path = "src/bin/demo_clone.rs"
 
 [[bin]]
+name = "t_clone"
+path = "src/bin/t_clone.rs"
+
+[[bin]]
+name = "clone3"
+path = "src/bin/clone3.rs"
+
+[[bin]]
 name = "acct_on"
 path = "src/bin/acct_on.rs"
 

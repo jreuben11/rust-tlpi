@@ -34,9 +34,22 @@ path = "src/bin/landlock_fs.rs"
 name = "landlock_net"
 path = "src/bin/landlock_net.rs"
 
+[[bin]]
+name = "seccomp_control_open"
+path = "src/bin/seccomp_control_open.rs"
+
+[[bin]]
+name = "seccomp_arg64"
+path = "src/bin/seccomp_arg64.rs"
+
+[[bin]]
+name = "landlock_refer"
+path = "src/bin/landlock_refer.rs"
+
 [dependencies]
 libseccomp = { workspace = true }
 landlock   = { workspace = true }
 nix        = { workspace = true }
 libc       = { workspace = true }
 anyhow     = { workspace = true }
+tempfile   = { workspace = true }

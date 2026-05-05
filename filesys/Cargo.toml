@@ -22,6 +22,18 @@ path = "src/bin/t_mount.rs"
 name = "t_umount"
 path = "src/bin/t_umount.rs"
 
+[[bin]]
+name = "open_tree"
+path = "src/bin/open_tree.rs"
+
+[[bin]]
+name = "move_mount"
+path = "src/bin/move_mount.rs"
+
+[[bin]]
+name = "fsopen_fsmount"
+path = "src/bin/fsopen_fsmount.rs"
+
 [dependencies]
 rustix  = { workspace = true }
 libc    = { workspace = true }

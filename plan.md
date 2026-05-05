@@ -453,9 +453,9 @@ Crate: `rustix::fs`, `rustix::mount`
 - [x] `t_statvfs` → `t_statvfs.rs` — `statvfs(2)` POSIX filesystem info
 - [x] `t_mount` → `t_mount.rs` — legacy `mount(2)` with MS_* flags `[A]`
 - [x] `t_umount` → `t_umount.rs` — `umount2(2)` with MNT_DETACH `[A]`
-- [ ] `open_tree` → `open_tree.rs` — new mount API: `open_tree(2)` `[A]` (new) (deferred: needs kernel 5.2)
-- [ ] `move_mount` → `move_mount.rs` — new mount API: `move_mount(2)` `[A]` (new) (deferred: needs kernel 5.2)
-- [ ] `fsopen_fsmount` → `fsopen_fsmount.rs` — `fsopen`/`fsconfig`/`fsmount` sequence `[A]` (new) (deferred: needs kernel 5.2)
+- [x] `open_tree` → `open_tree.rs` — new mount API: `open_tree(2)` `[A]` (new)
+- [x] `move_mount` → `move_mount.rs` — new mount API: `move_mount(2)` `[A]` (new)
+- [x] `fsopen_fsmount` → `fsopen_fsmount.rs` — `fsopen`/`fsconfig`/`fsmount` sequence `[A]` (new)
 
 ---
 
@@ -674,9 +674,9 @@ Crate: `rustix::process`, `std::process`
 - [x] `acct_view` → `acct_view.rs` — read `acct(5)` record file
 - [x] `acct_v3_view` → `acct_v3_view.rs` — read `acct_v3(5)` extended record
 - [x] `demo_clone` → `demo_clone.rs` — `clone(2)` with shared memory stack
-- [ ] `t_clone` → `t_clone.rs` — `clone(2)` with namespace flags `[A]`
+- [x] `t_clone` → `t_clone.rs` — `clone(2)` with `CLONE_NEWUTS`/`CLONE_NEWPID`/`CLONE_NEWIPC`/`CLONE_NEWNET` namespace flags `[A]`
 - [x] `vfork_fd_test` → `vfork_fd_test.rs` — fd inheritance through `vfork`
-- [ ] `clone3` → `clone3.rs` — `clone3(2)` extended interface (new) `[A]`
+- [x] `clone3` → `clone3.rs` — `clone3(2)` extended interface with `CLONE_PIDFD` (Linux 5.3+) `[A]`
 
 ---
 
@@ -965,7 +965,7 @@ Crate: `caps`
 - [x] `view_cap_xattr` → `view_cap_xattr.rs` — read `security.capability` xattr directly
 - [x] `demo_file_caps` → `demo_file_caps.rs` — demonstrate file capability inheritance `[A]`
 - [x] `cap_launcher` → `cap_launcher.rs` — raise ambient capabilities and exec `[A]`
-- [ ] `check_password_caps` → `check_password_caps.rs` — authenticate using `CAP_DAC_READ_SEARCH` `[A]`
+- [x] `check_password_caps` → `check_password_caps.rs` — authenticate using `CAP_DAC_READ_SEARCH` `[A]`
 
 ---
 
@@ -973,8 +973,8 @@ Crate: `caps`
 Crate: `libseccomp`, PREFER `aya` over `libc` raw BPF, `landlock`
 
 - [x] `seccomp_deny_open` → `seccomp_deny_open.rs` — deny `open(2)` with `SECCOMP_RET_ERRNO`
-- [ ] `seccomp_control_open` → `seccomp_control_open.rs` — conditionally allow `open` by flags (deferred: variant of deny_open)
-- [ ] `seccomp_arg64` → `seccomp_arg64.rs` — filter on 64-bit argument (deferred: requires conditional arg comparison)
+- [x] `seccomp_control_open` → `seccomp_control_open.rs` — conditional open(2) filter by flags argument
+- [x] `seccomp_arg64` → `seccomp_arg64.rs` — filter on 64-bit argument value (block SIGKILL)
 - [x] `seccomp_logging` → `seccomp_logging.rs` — `SECCOMP_RET_LOG` action
 - [x] `seccomp_trap_sigsys` → `seccomp_trap_sigsys.rs` — `SECCOMP_RET_TRAP` + `SIGSYS` handler
 - [x] `seccomp_launch` → `seccomp_launch.rs` — apply filter then exec child
@@ -983,7 +983,7 @@ Crate: `libseccomp`, PREFER `aya` over `libc` raw BPF, `landlock`
 - [x] `seccomp_user_notification` → `seccomp_user_notification.rs` — `SECCOMP_RET_USER_NOTIF` supervisor/supervisee `[A]`
 - [ ] `dump_seccomp_filter` → `dump_seccomp_filter.rs` — read and disassemble BPF filter from `/proc/<pid>/fd` `[B]` (deferred: BPF disasm requires raw ioctl)
 - [x] `landlock_fs` → `landlock_fs.rs` — Landlock v1 filesystem restrictions (new)
-- [ ] `landlock_refer` → `landlock_refer.rs` — Landlock v2 `LANDLOCK_ACCESS_FS_REFER` (deferred: variant of landlock_fs)
+- [x] `landlock_refer` → `landlock_refer.rs` — Landlock v2 `LANDLOCK_ACCESS_FS_REFER` cross-directory rename `[A]`
 - [x] `landlock_net` → `landlock_net.rs` — Landlock v4 network bind/connect rules (new)
 Note: Requires `libseccomp-dev` (provides pkg-config; `libseccomp2` runtime alone is insufficient). Used `libseccomp = "0.3"` crate with `ScmpAction::Notify` API (level 6, requires libseccomp >= 2.5).
 
@@ -1021,8 +1021,8 @@ Crate: `std::fs` (direct writes), `cgroups-rs` for multi-subsystem; all `[A]`
 - [ ] `fork_bomb` → `fork_bomb.rs` — fork until `pids.max` stops it `[A]` (deferred: disruptive)
 - [x] `psi_monitor` → `psi_monitor.rs` — read `memory.pressure`/`cpu.pressure`/`io.pressure` (new)
 - [x] `cgroup_kill` → `cgroup_kill.rs` — write to `cgroup.kill` (5.14, new) `[A]`
-- [ ] `cgroup_freeze` → `cgroup_freeze.rs` — write to `cgroup.freeze` (5.2, new) `[A]` (deferred: variant of cgroup_kill)
-- [ ] `oom_group` → `oom_group.rs` — set `memory.oom.group` (5.4, new) `[A]` (deferred: variant of alloc_mem)
+- [x] `cgroup_freeze` → `cgroup_freeze.rs` — write to `cgroup.freeze` (5.2, new) `[A]`
+- [x] `oom_group` → `oom_group.rs` — set `memory.oom.group` (5.4, new) `[A]`
 
 ---
 

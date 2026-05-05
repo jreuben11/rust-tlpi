@@ -1,0 +1,18 @@
+[profile.default]
+# Standard parallel test execution for unit tests.
+# nextest isolates each test in its own process, so panics cannot corrupt siblings.
+
+[profile.container]
+# Capped parallelism for container-based integration tests.
+# Each test starts a Docker container (~0.5–2 s overhead); saturating Docker daemon
+# degrades performance and can cause race conditions in container name assignment.
+test-threads = 4
+
+# Keep containers alive after a test failure for manual inspection.
+# Uncomment for debugging: TESTCONTAINERS_COMMAND=keep overrides this at runtime.
+# fail-fast = false
+
+[profile.ci]
+# CI profile: fail fast, no retry, JUnit output written to test-results/.
+fail-fast = false
+retries = 0

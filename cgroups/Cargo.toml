@@ -22,6 +22,14 @@ path = "src/bin/psi_monitor.rs"
 name = "cgroup_kill"
 path = "src/bin/cgroup_kill.rs"
 
+[[bin]]
+name = "cgroup_freeze"
+path = "src/bin/cgroup_freeze.rs"
+
+[[bin]]
+name = "oom_group"
+path = "src/bin/oom_group.rs"
+
 [dependencies]
 anyhow  = { workspace = true }
 libc    = { workspace = true }

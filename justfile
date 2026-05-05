@@ -41,3 +41,45 @@ cov-html:
     cargo llvm-cov nextest --workspace --html \
         --ignore-filename-regex '{{COV_EXCLUDES}}'
     cargo llvm-cov report --html --open
+
+# ── Container targets ──────────────────────────────────────────────────────────
+
+# Build the test Docker image (requires Docker with BuildKit)
+container-build:
+    DOCKER_BUILDKIT=1 docker build --target tester -t rust-tlpi-test:latest .
+
+# Non-destructive tests inside Docker (CI default — no extra privileges)
+container-test: container-build
+    docker run --rm \
+        -v "$(pwd)":/workspace:z \
+        -v rust-tlpi-target:/workspace/target \
+        rust-tlpi-test:latest \
+        cargo nextest run --workspace --profile ci
+
+# Full [A]-tagged destructive tests (requires --privileged host; set TLPI_ALLOW_DESTRUCTIVE=1)
+container-test-privileged: container-build
+    docker run --rm \
+        --privileged \
+        --cgroupns=private \
+        --pid=host \
+        --security-opt seccomp=unconfined \
+        -e TLPI_ALLOW_DESTRUCTIVE=1 \
+        -v "$(pwd)":/workspace:z \
+        -v rust-tlpi-target:/workspace/target \
+        -v rust-tlpi-results:/workspace/test-results \
+        -p 9000:9000 \
+        rust-tlpi-test:latest \
+        cargo nextest run --workspace --include-ignored --profile container \
+            --junit-path /workspace/test-results/junit.xml
+
+# Coverage inside Docker (generates lcov.info + HTML report in test-results/)
+container-cov: container-build
+    docker run --rm \
+        -v "$(pwd)":/workspace:z \
+        -v rust-tlpi-target:/workspace/target \
+        -v rust-tlpi-results:/workspace/test-results \
+        rust-tlpi-test:latest \
+        cargo llvm-cov nextest --workspace \
+            --ignore-filename-regex '{{COV_EXCLUDES}}' \
+            --lcov --output-path /workspace/test-results/lcov.info \
+            --html --output-dir /workspace/test-results/html-cov
