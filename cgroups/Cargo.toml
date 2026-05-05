@@ -1,0 +1,27 @@
+[package]
+name    = "cgroups"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "view_v2_cgroups"
+path = "src/bin/view_v2_cgroups.rs"
+
+[[bin]]
+name = "alloc_mem"
+path = "src/bin/alloc_mem.rs"
+
+[[bin]]
+name = "psi_monitor"
+path = "src/bin/psi_monitor.rs"
+
+[[bin]]
+name = "cgroup_kill"
+path = "src/bin/cgroup_kill.rs"
+
+[dependencies]
+anyhow  = { workspace = true }
+libc    = { workspace = true }

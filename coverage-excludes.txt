@@ -140,6 +140,10 @@ t_cap_set_file\.rs
 cap_launcher\.rs
 demo_file_caps\.rs
 
+# --- cgroups (infinite loop / OOM / destructive writes to /sys/fs/cgroup) -----
+alloc_mem\.rs
+cgroup_kill\.rs
+
 # --- namespaces (fork/exec + CAP_SYS_ADMIN; exec'd child outside instrumented image) ----
 demo_uts_namespaces\.rs
 demo_userns\.rs

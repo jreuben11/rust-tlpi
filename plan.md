@@ -1016,13 +1016,13 @@ Crate: `rustix::process`, `libc`; all `[A]`
 ### `cgroups/` — Control Groups v2
 Crate: `std::fs` (direct writes), `cgroups-rs` for multi-subsystem; all `[A]`
 
-- [ ] `view_v2_cgroups` → `view_v2_cgroups.rs` — walk and display cgroup v2 hierarchy
-- [ ] `alloc_mem` → `alloc_mem.rs` — allocate memory to test `memory.max` limit `[A]`
-- [ ] `fork_bomb` → `fork_bomb.rs` — fork until `pids.max` stops it `[A]`
-- [ ] `psi_monitor` → `psi_monitor.rs` — read `memory.pressure`/`cpu.pressure`/`io.pressure` (new)
-- [ ] `cgroup_kill` → `cgroup_kill.rs` — write to `cgroup.kill` (5.14, new) `[A]`
-- [ ] `cgroup_freeze` → `cgroup_freeze.rs` — write to `cgroup.freeze` (5.2, new) `[A]`
-- [ ] `oom_group` → `oom_group.rs` — set `memory.oom.group` (5.4, new) `[A]`
+- [x] `view_v2_cgroups` → `view_v2_cgroups.rs` — walk and display cgroup v2 hierarchy
+- [x] `alloc_mem` → `alloc_mem.rs` — allocate memory to test `memory.max` limit `[A]`
+- [ ] `fork_bomb` → `fork_bomb.rs` — fork until `pids.max` stops it `[A]` (deferred: disruptive)
+- [x] `psi_monitor` → `psi_monitor.rs` — read `memory.pressure`/`cpu.pressure`/`io.pressure` (new)
+- [x] `cgroup_kill` → `cgroup_kill.rs` — write to `cgroup.kill` (5.14, new) `[A]`
+- [ ] `cgroup_freeze` → `cgroup_freeze.rs` — write to `cgroup.freeze` (5.2, new) `[A]` (deferred: variant of cgroup_kill)
+- [ ] `oom_group` → `oom_group.rs` — set `memory.oom.group` (5.4, new) `[A]` (deferred: variant of alloc_mem)
 
 ---
 

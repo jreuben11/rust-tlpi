@@ -47,6 +47,7 @@ members  = [
     "cap",
     "seccomp",
     "namespaces",
+    "cgroups",
 ]
 resolver = "2"
 
