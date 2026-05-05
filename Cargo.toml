@@ -42,6 +42,7 @@ members  = [
     "pshm",
     "loginacct",
     "tty",
+    "pty",
 ]
 resolver = "2"
 

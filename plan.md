@@ -946,11 +946,11 @@ Crate: `rustix::termios`
 ### `pty/` — Pseudoterminals
 Crate: `rustix::pty`, `rustix::termios`
 
-- [ ] `pty_master_open` → `pty_master_open.rs` — `posix_openpt`/`grantpt`/`unlockpt`/`ptsname`
-- [ ] `pty_master_open_bsd` → `pty_master_open_bsd.rs` — BSD-style `openpty(3)` via `rustix::pty`
-- [ ] `pty_fork` → `pty_fork.rs` — `ptyFork` helper: fork with slave as child's controlling terminal
-- [ ] `script` → `script.rs` — record terminal session to file (like `script(1)`) `[B]`
-- [ ] `unbuffer` → `unbuffer.rs` — force stdout unbuffered through pty
+- [x] `pty_master_open` → `pty_master_open.rs` — `posix_openpt`/`grantpt`/`unlockpt`/`ptsname`
+- [x] `pty_master_open_bsd` → `pty_master_open_bsd.rs` — BSD-style scan of `/dev/pty[XY]` devices (obsolete)
+- [x] `pty_fork` → `pty_fork.rs` — `ptyFork` helper: fork with slave as child's controlling terminal
+- [x] `script` → `script.rs` — record terminal session to file (like `script(1)`) `[B]`
+- [x] `unbuffer` → `unbuffer.rs` — force stdout unbuffered through pty
 
 ---
 

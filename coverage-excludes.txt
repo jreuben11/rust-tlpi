@@ -126,3 +126,11 @@ tty/src/lib
 utmpx_login\.rs
 dump_utmpx\.rs
 view_lastlog\.rs
+
+# --- pty (fork/exec + interactive) -------------------------------------------
+# All pty binaries fork+exec or require a real controlling terminal.
+pty_master_open\.rs
+pty_master_open_bsd\.rs
+pty_fork\.rs
+script\.rs
+unbuffer\.rs
