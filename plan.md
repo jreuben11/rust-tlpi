@@ -1207,44 +1207,43 @@ The Dockerfile and justfile targets already exist; the image has NOT yet been bu
 
 ### Phase 1 — Group A: existing `TLPI_ALLOW_DESTRUCTIVE`-guarded `#[ignore]` tests
 
-These tests are already correctly guarded. They just need to be run in a privileged container
-with `TLPI_ALLOW_DESTRUCTIVE=1 cargo nextest run --workspace --include-ignored`.
+**Phase 1 complete** — all passed in the 621/621 `just container-test-privileged` run.
 
 #### cap (`cap/`)
-- [ ] `test_demo_file_caps_destructive` — sets file capabilities via `cap_set_file`
-- [ ] `test_cap_launcher_destructive` — execve with reduced cap set
-- [ ] `test_check_password_caps_destructive` — reads shadow file (CAP_DAC_READ_SEARCH)
-- [ ] `test_t_cap_set_file_destructive` — writes cap xattr to file
+- [x] `test_demo_file_caps_destructive` — sets file capabilities via `cap_set_file`
+- [x] `test_cap_launcher_destructive` — execve with reduced cap set
+- [x] `test_check_password_caps_destructive` — reads shadow file (CAP_DAC_READ_SEARCH)
+- [x] `test_t_cap_set_file_destructive` — writes cap xattr to file
 
 #### cgroups (`cgroups/`)
-- [ ] `test_alloc_mem_destructive` — allocates memory to trigger OOM event
-- [ ] `test_cgroup_kill_destructive` — kills processes via cgroup.kill
-- [ ] `test_cgroup_freeze_destructive` — freezes cgroup via cgroup.freeze
-- [ ] `test_oom_group_destructive` — sets memory.oom.group and triggers OOM
+- [x] `test_alloc_mem_destructive` — allocates memory to trigger OOM event
+- [x] `test_cgroup_kill_destructive` — kills processes via cgroup.kill
+- [x] `test_cgroup_freeze_destructive` — freezes cgroup via cgroup.freeze
+- [x] `test_oom_group_destructive` — sets memory.oom.group and triggers OOM
 
 #### filesys (`filesys/`)
-- [ ] `test_t_mount_destructive` — bind-mount requires CAP_SYS_ADMIN
-- [ ] `test_t_umount_destructive` — umount2 requires CAP_SYS_ADMIN
+- [x] `test_t_mount_destructive` — bind-mount requires CAP_SYS_ADMIN
+- [x] `test_t_umount_destructive` — umount2 requires CAP_SYS_ADMIN
 
 #### namespaces (`namespaces/`)
-- [ ] `test_demo_uts_namespaces_destructive` — CLONE_NEWUTS namespace
-- [ ] `test_demo_userns_destructive` — CLONE_NEWUSER namespace
-- [ ] `test_ns_child_exec_destructive` — fork+exec in new namespace
-- [ ] `test_cred_launcher_destructive` — setresuid/setresgid drop privileges then execvp
-- [ ] `test_multi_pidns_destructive` — nested PID namespaces
-- [ ] `test_time_namespace_destructive` — CLONE_NEWTIME namespace (Linux 5.6+)
+- [x] `test_demo_uts_namespaces_destructive` — CLONE_NEWUTS namespace
+- [x] `test_demo_userns_destructive` — CLONE_NEWUSER namespace
+- [x] `test_ns_child_exec_destructive` — fork+exec in new namespace
+- [x] `test_cred_launcher_destructive` — setresuid/setresgid drop privileges then execvp
+- [x] `test_multi_pidns_destructive` — nested PID namespaces
+- [x] `test_time_namespace_destructive` — CLONE_NEWTIME namespace (Linux 5.6+)
 
 #### seccomp (`seccomp/`)
-- [ ] `test_seccomp_perf_full_run` — loads irreversible seccomp filter
-- [ ] `test_dump_seccomp_filter_live` — ptrace attach/detach (CAP_SYS_PTRACE)
+- [x] `test_seccomp_perf_full_run` — loads irreversible seccomp filter
+- [x] `test_dump_seccomp_filter_live` — ptrace attach/detach (CAP_SYS_PTRACE)
 
 #### procexec (`procexec/`)
-- [ ] `test_t_clone_destructive` — CLONE flags
-- [ ] `test_clone3_destructive` — clone3(2) with `clone_args`
+- [x] `test_t_clone_destructive` — CLONE flags
+- [x] `test_clone3_destructive` — clone3(2) with `clone_args`
 
 #### login accounting / syslog
-- [ ] `test_utmpx_login_destructive` — writes to utmp/wtmp (requires privilege)
-- [ ] `test_t_syslog_destructive` — openlog/syslog/closelog
+- [x] `test_utmpx_login_destructive` — writes to utmp/wtmp (requires privilege)
+- [x] `test_t_syslog_destructive` — openlog/syslog/closelog
 
 ---
 
