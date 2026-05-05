@@ -104,3 +104,64 @@ fn main() {
         ForkResult::Parent { .. } => use_cpu("parent"),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::cpu_centisecs;
+
+    #[test]
+    fn test_cpu_centisecs_is_non_negative() {
+        // cpu_centisecs() calls times(2) which always succeeds in normal conditions.
+        let cs = cpu_centisecs();
+        assert!(cs >= 0, "cpu_centisecs should be non-negative, got {cs}");
+    }
+
+    #[test]
+    fn test_cpu_centisecs_monotone() {
+        // Two successive calls should be non-decreasing.
+        let a = cpu_centisecs();
+        let b = cpu_centisecs();
+        assert!(
+            b >= a,
+            "cpu_centisecs should be monotonically non-decreasing"
+        );
+    }
+
+    #[test]
+    fn test_sched_setscheduler_fifo_requires_cap() {
+        use caps::{CapSet, Capability};
+        use nix::sched::{CpuSet, sched_setaffinity};
+        use nix::unistd::Pid;
+
+        let has_cap =
+            caps::has_cap(None, CapSet::Effective, Capability::CAP_SYS_NICE).unwrap_or(false);
+
+        // Pin to CPU 0 first (does not need privilege).
+        let mut cpuset = CpuSet::new();
+        cpuset.set(0).unwrap();
+        sched_setaffinity(Pid::from_raw(0), &cpuset).unwrap();
+
+        // SAFETY: sched_get_priority_min is always safe to call.
+        let min_prio = unsafe { libc::sched_get_priority_min(libc::SCHED_FIFO) };
+        assert!(
+            min_prio >= 1,
+            "SCHED_FIFO min priority should be at least 1"
+        );
+
+        let sp = libc::sched_param {
+            sched_priority: min_prio,
+        };
+        // SAFETY: sp is fully initialised.
+        let rc = unsafe { libc::sched_setscheduler(0, libc::SCHED_FIFO, &raw const sp) };
+
+        if has_cap {
+            assert_eq!(rc, 0, "sched_setscheduler should succeed with CAP_SYS_NICE");
+            // Restore to SCHED_OTHER so the test process isn't left as an RT process.
+            let sp_other = libc::sched_param { sched_priority: 0 };
+            // SAFETY: sp_other is fully initialised.
+            unsafe { libc::sched_setscheduler(0, libc::SCHED_OTHER, &raw const sp_other) };
+        } else {
+            assert_eq!(rc, -1, "expected EPERM without CAP_SYS_NICE");
+        }
+    }
+}

@@ -20,16 +20,21 @@ use std::os::fd::AsFd as _;
 use anyhow::{Context, Result};
 use rustix::fs::{IFlags, Mode, OFlags, ioctl_getflags, ioctl_setflags, open};
 
+/// Parse `+i` → `true` (set immutable) or `-i` → `false` (clear).
+fn parse_flag_arg(s: &str) -> Result<bool> {
+    match s {
+        "+i" => Ok(true),
+        "-i" => Ok(false),
+        other => anyhow::bail!("unknown flag {other:?}; use +i or -i"),
+    }
+}
+
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     anyhow::ensure!(args.len() == 3, "Usage: {} file {{+i|-i}}", args[0]);
 
     let path = &args[1];
-    let set = match args[2].as_str() {
-        "+i" => true,
-        "-i" => false,
-        other => anyhow::bail!("unknown flag {other:?}; use +i or -i"),
-    };
+    let set = parse_flag_arg(&args[2])?;
 
     // We only need `O_RDONLY` to call `FS_IOC_GETFLAGS`/`FS_IOC_SETFLAGS`; the kernel
     // checks `CAP_LINUX_IMMUTABLE` separately, not the open mode.
@@ -61,5 +66,77 @@ fn main() {
     if let Err(e) = run() {
         eprintln!("{}: {e}", std::env::args().next().unwrap_or_default());
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_flag_arg;
+
+    #[test]
+    fn test_parse_flag_arg_set() {
+        assert!(parse_flag_arg("+i").unwrap());
+    }
+
+    #[test]
+    fn test_parse_flag_arg_clear() {
+        assert!(!parse_flag_arg("-i").unwrap());
+    }
+
+    #[test]
+    fn test_parse_flag_arg_invalid_returns_error() {
+        assert!(parse_flag_arg("x").is_err());
+        assert!(parse_flag_arg("").is_err());
+        assert!(parse_flag_arg("+x").is_err());
+    }
+
+    #[test]
+    fn test_ioctl_getflags_on_tempfile() {
+        use std::os::fd::AsFd as _;
+
+        use rustix::fs::{IFlags, Mode, OFlags, ioctl_getflags, open};
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("test_flags");
+        std::fs::write(&path, b"").unwrap();
+
+        let fd = open(&path, OFlags::RDONLY, Mode::empty()).unwrap();
+        let flags = ioctl_getflags(fd.as_fd()).unwrap();
+        // Regular tempfiles should not have the immutable flag set.
+        assert!(!flags.contains(IFlags::IMMUTABLE));
+    }
+
+    #[test]
+    fn test_ioctl_setflags_immutable_requires_cap() {
+        use std::os::fd::AsFd as _;
+
+        use caps::{CapSet, Capability};
+        use rustix::fs::{IFlags, Mode, OFlags, ioctl_getflags, ioctl_setflags, open};
+
+        let has_cap = caps::has_cap(None, CapSet::Effective, Capability::CAP_LINUX_IMMUTABLE)
+            .unwrap_or(false);
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("test_immutable");
+        std::fs::write(&path, b"").unwrap();
+        let fd = open(&path, OFlags::RDONLY, Mode::empty()).unwrap();
+        let flags = ioctl_getflags(fd.as_fd()).unwrap();
+        let set_flags = flags | IFlags::IMMUTABLE;
+
+        if has_cap {
+            // Set the flag, verify it is set, then clear it before the tempdir is removed.
+            ioctl_setflags(fd.as_fd(), set_flags).unwrap();
+            let after = ioctl_getflags(fd.as_fd()).unwrap();
+            assert!(after.contains(IFlags::IMMUTABLE));
+            // Clear so tempdir cleanup succeeds.
+            ioctl_setflags(fd.as_fd(), flags).unwrap();
+        } else {
+            // Without the capability the kernel must return EPERM.
+            let result = ioctl_setflags(fd.as_fd(), set_flags);
+            assert!(
+                result.is_err(),
+                "expected EPERM without CAP_LINUX_IMMUTABLE"
+            );
+        }
     }
 }

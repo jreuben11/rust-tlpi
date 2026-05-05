@@ -325,6 +325,7 @@ name = "files"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "caps",
  "libc",
  "nix",
  "rstest",
@@ -885,6 +886,7 @@ name = "procpri"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "caps",
  "libc",
  "nix",
  "rustix",

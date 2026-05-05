@@ -58,3 +58,86 @@ fn main() {
         std::process::exit(1);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use rustix::fs::{Gid, Uid};
+
+    use super::parse_id;
+
+    #[test]
+    fn test_parse_id_skip_uid() {
+        let result: Option<Uid> = parse_id("skip", "uid", Uid::from_raw).unwrap();
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn test_parse_id_skip_gid() {
+        let result: Option<Gid> = parse_id("skip", "gid", Gid::from_raw).unwrap();
+        assert!(result.is_none());
+    }
+
+    #[test]
+    fn test_parse_id_numeric_uid() {
+        let result: Option<Uid> = parse_id("1000", "uid", Uid::from_raw).unwrap();
+        assert!(result.is_some());
+        assert_eq!(result.unwrap().as_raw(), 1000);
+    }
+
+    #[test]
+    fn test_parse_id_zero() {
+        let result: Option<Uid> = parse_id("0", "uid", Uid::from_raw).unwrap();
+        assert_eq!(result.unwrap().as_raw(), 0);
+    }
+
+    #[test]
+    fn test_parse_id_invalid_returns_error() {
+        let result: Result<Option<Uid>, _> = parse_id("not_a_number", "uid", Uid::from_raw);
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn test_chown_to_current_user() {
+        // Changing a file's owner to the current UID/GID should always succeed
+        // for the file's own owner, without needing CAP_CHOWN.
+        use rustix::fs::{chown, stat};
+        use rustix::process::{getgid, getuid};
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("test_chown");
+        std::fs::write(&path, b"").unwrap();
+
+        let uid = getuid();
+        let gid = getgid();
+        chown(&path, Some(uid), Some(gid)).unwrap();
+
+        let st = stat(&path).unwrap();
+        assert_eq!(st.st_uid, uid.as_raw());
+        assert_eq!(st.st_gid, gid.as_raw());
+    }
+
+    #[test]
+    fn test_chown_to_arbitrary_uid_requires_cap() {
+        use caps::{CapSet, Capability};
+        use rustix::fs::chown;
+
+        let has_cap =
+            caps::has_cap(None, CapSet::Effective, Capability::CAP_CHOWN).unwrap_or(false);
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("test_chown_arb");
+        std::fs::write(&path, b"").unwrap();
+
+        // Use a UID that is almost certainly different from the current user.
+        let target_uid = rustix::fs::Uid::from_raw(65534); // nobody
+
+        if has_cap {
+            chown(&path, Some(target_uid), None).unwrap();
+            let st = rustix::fs::stat(&path).unwrap();
+            assert_eq!(st.st_uid, 65534);
+        } else {
+            let result = chown(&path, Some(target_uid), None);
+            assert!(result.is_err(), "expected EPERM without CAP_CHOWN");
+        }
+    }
+}

@@ -30,6 +30,19 @@ use nix::sys::wait::wait;
 use nix::unistd::{ForkResult, fork};
 use rustix::fs::{OFlags, open};
 
+/// Format the log line printed when a child returns from `epoll_wait`.
+fn format_wakeup(child: usize, n: usize) -> String {
+    format!("Child {child}: epoll_wait() returned {n}")
+}
+
+/// Format the log line for a read outcome after a wakeup.
+fn format_read_outcome(child: usize, bytes: Option<usize>) -> String {
+    bytes.map_or_else(
+        || format!("Child {child}: read returned EOF"),
+        |n| format!("Child {child}: read returned {n} bytes"),
+    )
+}
+
 #[allow(clippy::too_many_lines)] // complex multi-flag demo program matching C original
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
@@ -160,7 +173,7 @@ fn main() -> Result<()> {
                     ep_ref
                         .wait(&mut events, EpollTimeout::NONE)
                         .expect("epoll_wait");
-                    println!("Child {child_num}: epoll_wait() returned {}", events.len());
+                    println!("{}", format_wakeup(child_num, events.len()));
 
                     if read_data {
                         // Brief sleep before reading lets multiple children reach epoll_wait
@@ -171,10 +184,10 @@ fn main() -> Result<()> {
                         let bfd = unsafe { std::os::fd::BorrowedFd::borrow_raw(child_fd_raw) };
                         match rustix::io::read(bfd, &mut buf) {
                             Ok(0) => {
-                                println!("Child {child_num}: read returned EOF");
+                                println!("{}", format_read_outcome(child_num, None));
                                 break;
                             }
-                            Ok(n) => println!("Child {child_num}: read returned {n} bytes"),
+                            Ok(n) => println!("{}", format_read_outcome(child_num, Some(n))),
                             Err(e) => println!("Child {child_num}: read failed: {e}"),
                         }
                     }
@@ -204,4 +217,45 @@ fn main() -> Result<()> {
         wait().context("wait")?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{format_read_outcome, format_wakeup};
+
+    #[test]
+    fn test_format_wakeup_single_event() {
+        let s = format_wakeup(0, 1);
+        assert!(s.contains("Child 0"));
+        assert!(s.contains('1'));
+    }
+
+    #[test]
+    fn test_format_wakeup_zero_events() {
+        let s = format_wakeup(3, 0);
+        assert!(s.contains("Child 3"));
+        assert!(s.contains('0'));
+    }
+
+    #[test]
+    fn test_format_read_outcome_eof() {
+        let s = format_read_outcome(2, None);
+        assert!(s.contains("Child 2"));
+        assert!(s.contains("EOF"));
+    }
+
+    #[test]
+    fn test_format_read_outcome_bytes() {
+        let s = format_read_outcome(1, Some(512));
+        assert!(s.contains("Child 1"));
+        assert!(s.contains("512"));
+        assert!(s.contains("bytes"));
+    }
+
+    #[test]
+    fn test_format_read_outcome_zero_bytes() {
+        let s = format_read_outcome(0, Some(0));
+        assert!(s.contains('0'));
+        assert!(s.contains("bytes"));
+    }
 }

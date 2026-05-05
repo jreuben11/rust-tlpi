@@ -6,6 +6,9 @@ edition.workspace = true
 [lints]
 workspace = true
 
+[dev-dependencies]
+caps = { workspace = true }
+
 [dependencies]
 anyhow  = { workspace = true }
 nix     = { workspace = true }

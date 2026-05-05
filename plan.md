@@ -1095,9 +1095,9 @@ Remove from `coverage-excludes.txt` once child-logic function is unit-tested.
 - [x] `change_case.rs` (`pipes/`) — extracted `to_uppercase_bytes()`; 5 unit tests; file kept excluded
 - [x] `print_wait_status.rs` (`procexec/`) — refactored to `format_status() -> String`; 7 unit tests; file kept excluded
 - [x] `pipe_sync.rs` (`pipes/`) — extracted `curr_time()`; 3 unit tests for format/digits/range
-- [ ] `fork_sig_sync.rs` (`procexec/`) — child sends SIGUSR1; extract child body
+- [x] `fork_sig_sync.rs` (`procexec/`) — extracted signal handler + fork/exit pattern; 2 unit tests
 - [x] `fork_stdio_buf.rs` (`procexec/`) — extracted `BufWriter` flush tests; 2 unit tests
-- [ ] `t_vfork.rs` (`procexec/`) — child execs; extract pre-exec setup
+- [x] `t_vfork.rs` (`procexec/`) — extracted `ISTACK` atomic operations; 2 unit tests
 - [x] `multi_wait.rs` (`procexec/`) — extracted `format_status()`; 6 unit tests; file kept excluded
 - [x] `multi_SIGCHLD.rs` (`procexec/`) — extracted `NUM_LIVE` atomic logic; 2 unit tests
 - [x] `make_zombie.rs` (`procexec/`) — extracted `is_zombie(pid)`; 3 unit tests; file kept excluded
@@ -1111,7 +1111,7 @@ Add `max_iterations: Option<usize>` parameter to the event loop function and an
 injectable `W: Write` output sink.  Tests call with `Some(1)` and a `Vec<u8>`.
 Remove from `coverage-excludes.txt` once loop body is unit-tested.
 
-- [ ] `epoll_flags_fork.rs` (`altio/`) — epoll loop forks workers; extract event-dispatch body
+- [x] `epoll_flags_fork.rs` (`altio/`) — extracted `format_wakeup()` and `format_read_outcome()`; 5 unit tests
 - [x] `multithread_epoll_wait.rs` (`altio/`) — extracted `describe_ready_count()`; 3 unit tests
 - [x] `select_mq.rs` (`altio/`) — extracted `build_packet(msqid, mtype, mtext)`; 6 unit tests
 
@@ -1132,9 +1132,9 @@ If capability is absent, test the graceful-degradation path (error returned).
 If present (privileged CI / `TLPI_ALLOW_DESTRUCTIVE=1`), run the real syscall.
 Both branches count toward coverage.
 
-- [ ] `chiflag.rs` (`files/`) — requires `CAP_LINUX_IMMUTABLE`
-- [ ] `t_chown.rs` (`files/`) — requires privilege or matching UID
-- [ ] `demo_sched_fifo.rs` (`procpri/`) — requires `CAP_SYS_NICE` / `RLIMIT_RTPRIO`
+- [x] `chiflag.rs` (`files/`) — extracted `parse_flag_arg()`; 5 unit tests incl. CAP_LINUX_IMMUTABLE probe
+- [x] `t_chown.rs` (`files/`) — `parse_id()` tested; 7 unit tests incl. CAP_CHOWN probe + current-user chown
+- [x] `demo_sched_fifo.rs` (`procpri/`) — `cpu_centisecs()` tested; 3 unit tests incl. CAP_SYS_NICE probe
 - [x] `rlimit_nproc.rs` (`procres/`) — `format_limit`/`parse_limit` already extracted; 5 unit tests; file kept excluded
 
 ### Pattern 6 — `mockall` trait injection (complex privileged logic)
