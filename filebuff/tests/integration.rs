@@ -51,3 +51,46 @@ fn test_write_bytes_produces_correct_size() {
     );
     assert_eq!(std::fs::metadata(&f).unwrap().len(), 4096);
 }
+
+// ── mix23io ───────────────────────────────────────────────────────────────────
+
+#[test]
+fn test_mix23io_shows_buffering_hazard() {
+    let dir = tempdir().unwrap();
+    let f = dir.path().join("mix23.dat");
+    // BufReader capacity=20 reads 20 bytes ahead; raw fd read then starts at byte 20.
+    std::fs::write(&f, b"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcd").unwrap();
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_mix23io"))
+        .arg(f.to_str().unwrap())
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("BufReader read"), "stdout: {s}");
+    assert!(s.contains("Raw fd read"), "stdout: {s}");
+    assert!(s.contains("Underlying fd offset"), "stdout: {s}");
+}
+
+// ── mix23_linebuff ────────────────────────────────────────────────────────────
+
+#[test]
+fn test_mix23_linebuff_demonstrates_modes() {
+    let dir = tempdir().unwrap();
+    let f = dir.path().join("linebuff.dat");
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_mix23_linebuff"))
+        .arg(f.to_str().unwrap())
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("BufWriter"), "stdout: {s}");
+    assert!(s.contains("LineWriter"), "stdout: {s}");
+}

@@ -1313,11 +1313,19 @@ These are excluded because tests only cover the trivial "print usage" branch (~2
 Full exercising needs a running IPC namespace and proper create/use/rm sequencing.
 
 - [x] `svsem_create` / `svsem_rm` (`svsem/`) — integration test: create (IPC_PRIVATE), rm; `#[ignore]` guarded
+- [x] `svsem_info` (`svsem/`) — `#[ignore]` test: no args, asserts "semmni" in output
+- [x] `svsem_demo` (`svsem/`) — `#[ignore]` test: 2 children × 1 loop; asserts non-empty output
+- [x] `svsem_setall` / `svsem_op` / `svsem_mon` (`svsem/`) — `#[ignore]` lifecycle: create → setall → op → mon (asserts "value") → rm
 - [x] `svmsg_create` / `svmsg_rm` (`svmsg/`) — integration test: create, send, receive, rm; `#[ignore]` guarded
 - [x] `svshm_create` / `svshm_rm` (`svshm/`) — integration test: create (IPC_PRIVATE 4096 bytes), rm; `#[ignore]` guarded
+- [x] `psem_create` / `psem_post` / `psem_wait` / `psem_trywait` / `psem_timedwait` / `psem_getvalue` / `psem_unlink` (`psem/`) — integration lifecycle test: create(-v 1) → getvalue(1) → trywait → getvalue(0) → post → wait → timedwait(timeout) → unlink; PID-scoped name
+- [x] `thread_incr_psem` (`psem/`) — integration test: create mutex semaphore, 2 threads × 1000 loops, asserts "2000"
+- [x] `pshm_create` / `pshm_write` / `pshm_read` / `pshm_unlink` (`pshm/`) — integration lifecycle test: create(64) → write("hello-pshm-roundtrip") → read(asserts payload) → unlink; PID-scoped name
 
 #### Misc blocking / procfs-dependent
 
+- [x] `mix23io.rs` (`filebuff/`) — integration test: 40-byte file, asserts "BufReader read", "Raw fd read", "Underlying fd offset"
+- [x] `mix23_linebuff.rs` (`filebuff/`) — integration test: tempfile path, asserts "BufWriter" and "LineWriter" in output
 - [x] `i_fcntl_locking.rs` (`filelock/`) — spawn holder with stdin piped (blocks on read_line), second process asserts EAGAIN on F_SETLK; also tests write lock acquisition with stdin null
 - [x] `t_flock.rs` (`filelock/`) — tests shared lock ("s") and exclusive lock ("x") acquisition with stdin null
 - [x] `modify_env.rs` / `t_getenv.rs` (`proc/`) — integration tests added to `proc/tests/integration.rs`
