@@ -867,41 +867,41 @@ Crate: `libc` (nix 0.29–0.31 has no SysV IPC; see c_interop.md §26)
 ### `pmsg/` — POSIX Message Queues
 Crate: `nix`
 
-- [ ] `pmsg_create` → `pmsg_create.rs` — `mq_open(3)` create/open queue
-- [ ] `pmsg_send` → `pmsg_send.rs` — `mq_send(3)` send with priority
-- [ ] `pmsg_receive` → `pmsg_receive.rs` — `mq_receive(3)` receive highest-priority
-- [ ] `pmsg_getattr` → `pmsg_getattr.rs` — `mq_getattr(3)` display queue attributes
-- [ ] `pmsg_unlink` → `pmsg_unlink.rs` — `mq_unlink(3)` remove named queue `[D]`
-- [ ] `mq_notify_sig` → `mq_notify_sig.rs` — `mq_notify(3)` with `SIGEV_SIGNAL`
-- [ ] `mq_notify_siginfo` → `mq_notify_siginfo.rs` — `SA_SIGINFO` handler with `si_value`
-- [ ] `mq_notify_sigwaitinfo` → `mq_notify_sigwaitinfo.rs` — `sigwaitinfo(2)` for mq notification
-- [ ] `mq_notify_thread` → `mq_notify_thread.rs` — `SIGEV_THREAD` notification
-- [ ] `mq_notify_via_signal` → `mq_notify_via_signal.rs` — persistent re-registration for signal notification
-- [ ] `mq_notify_via_thread` → `mq_notify_via_thread.rs` — persistent re-registration for thread notification
+- [x] `pmsg_create` → `pmsg_create.rs` — `mq_open(3)` create/open queue
+- [x] `pmsg_send` → `pmsg_send.rs` — `mq_send(3)` send with priority
+- [x] `pmsg_receive` → `pmsg_receive.rs` — `mq_receive(3)` receive highest-priority
+- [x] `pmsg_getattr` → `pmsg_getattr.rs` — `mq_getattr(3)` display queue attributes
+- [x] `pmsg_unlink` → `pmsg_unlink.rs` — `mq_unlink(3)` remove named queue `[D]`
+- [x] `mq_notify_sig` → `mq_notify_sig.rs` — `mq_notify(3)` with `SIGEV_SIGNAL`
+- [x] `mq_notify_siginfo` → `mq_notify_siginfo.rs` — `SA_SIGINFO` handler with `si_value`
+- [x] `mq_notify_sigwaitinfo` → `mq_notify_sigwaitinfo.rs` — `sigwaitinfo(2)` for mq notification
+- [x] `mq_notify_thread` → `mq_notify_thread.rs` — `SIGEV_THREAD` notification
+- [x] `mq_notify_via_signal` → `mq_notify_via_signal.rs` — persistent re-registration for signal notification
+- [x] `mq_notify_via_thread` → `mq_notify_via_thread.rs` — persistent re-registration for thread notification
 
 ---
 
 ### `psem/` — POSIX Semaphores
-Crate: `nix`
+Crate: `libc` (nix 0.29 has no named semaphore wrappers)
 
-- [ ] `psem_create` → `psem_create.rs` — `sem_open(3)` named semaphore `[D]`
-- [ ] `psem_wait` → `psem_wait.rs` — `sem_wait(3)` blocking decrement
-- [ ] `psem_trywait` → `psem_trywait.rs` — `sem_trywait(3)` non-blocking
-- [ ] `psem_timedwait` → `psem_timedwait.rs` — `sem_timedwait(3)` with deadline
-- [ ] `psem_post` → `psem_post.rs` — `sem_post(3)` increment
-- [ ] `psem_getvalue` → `psem_getvalue.rs` — `sem_getvalue(3)` read count
-- [ ] `psem_unlink` → `psem_unlink.rs` — `sem_unlink(3)` remove named semaphore `[D]`
-- [ ] `thread_incr_psem` → `thread_incr_psem.rs` — thread counter using POSIX semaphore
+- [x] `psem_create` → `psem_create.rs` — `sem_open(3)` named semaphore `[D]`
+- [x] `psem_wait` → `psem_wait.rs` — `sem_wait(3)` blocking decrement
+- [x] `psem_trywait` → `psem_trywait.rs` — `sem_trywait(3)` non-blocking
+- [x] `psem_timedwait` → `psem_timedwait.rs` — `sem_timedwait(3)` with deadline
+- [x] `psem_post` → `psem_post.rs` — `sem_post(3)` increment
+- [x] `psem_getvalue` → `psem_getvalue.rs` — `sem_getvalue(3)` read count
+- [x] `psem_unlink` → `psem_unlink.rs` — `sem_unlink(3)` remove named semaphore `[D]`
+- [x] `thread_incr_psem` → `thread_incr_psem.rs` — thread counter using POSIX semaphore
 
 ---
 
 ### `pshm/` — POSIX Shared Memory
 Crate: `rustix::shm`
 
-- [ ] `pshm_create` → `pshm_create.rs` — `shm_open(3)` + `ftruncate` create segment `[D]` `[B]`
-- [ ] `pshm_write` → `pshm_write.rs` — `mmap` segment and write data `[D]`
-- [ ] `pshm_read` → `pshm_read.rs` — `mmap` segment and read data `[D]`
-- [ ] `pshm_unlink` → `pshm_unlink.rs` — `shm_unlink(3)` remove segment `[D]`
+- [x] `pshm_create` → `pshm_create.rs` — `shm_open(3)` + `ftruncate` create segment `[D]` `[B]`
+- [x] `pshm_write` → `pshm_write.rs` — `mmap` segment and write data `[D]`
+- [x] `pshm_read` → `pshm_read.rs` — `mmap` segment and read data `[D]`
+- [x] `pshm_unlink` → `pshm_unlink.rs` — `shm_unlink(3)` remove segment `[D]`
 
 ---
 
@@ -1058,7 +1058,7 @@ Crate: `rustix::process`, `libc`; all `[C]`
 - [x] `pidfd_getfd` → `pidfd_getfd.rs` — `pidfd_getfd(2)` duplicate fd from another process (5.6)
 - [x] `process_madvise` → `process_madvise.rs` — `process_madvise(2)` via pidfd (5.10)
 - [x] `clone3_pidfd` → `clone3_pidfd.rs` — `clone3(2)` with `CLONE_PIDFD` (5.3)
-```
+
 
 ---
 

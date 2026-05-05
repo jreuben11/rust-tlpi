@@ -1,0 +1,56 @@
+[package]
+name        = "pmsg"
+version     = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+nix    = { workspace = true }
+anyhow = { workspace = true }
+libc   = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[[bin]]
+name = "pmsg_create"
+path = "src/bin/pmsg_create.rs"
+
+[[bin]]
+name = "pmsg_send"
+path = "src/bin/pmsg_send.rs"
+
+[[bin]]
+name = "pmsg_receive"
+path = "src/bin/pmsg_receive.rs"
+
+[[bin]]
+name = "pmsg_getattr"
+path = "src/bin/pmsg_getattr.rs"
+
+[[bin]]
+name = "pmsg_unlink"
+path = "src/bin/pmsg_unlink.rs"
+
+[[bin]]
+name = "mq_notify_sig"
+path = "src/bin/mq_notify_sig.rs"
+
+[[bin]]
+name = "mq_notify_siginfo"
+path = "src/bin/mq_notify_siginfo.rs"
+
+[[bin]]
+name = "mq_notify_sigwaitinfo"
+path = "src/bin/mq_notify_sigwaitinfo.rs"
+
+[[bin]]
+name = "mq_notify_thread"
+path = "src/bin/mq_notify_thread.rs"
+
+[[bin]]
+name = "mq_notify_via_signal"
+path = "src/bin/mq_notify_via_signal.rs"
+
+[[bin]]
+name = "mq_notify_via_thread"
+path = "src/bin/mq_notify_via_thread.rs"

@@ -236,6 +236,12 @@ Do not reach for `libc` when rustix or nix already wraps the call. Check `nix` f
 - `O_ASYNC` / `F_SETOWN` fcntl — signal-driven I/O flags; not in rustix or nix
 - **SysV IPC** (`ftok`, `msgget`/`msgsnd`/`msgrcv`/`msgctl`, `semget`/`semop`/`semctl`, `shmget`/`shmat`/`shmdt`/`shmctl`) — **absent from nix 0.29–0.31** (confirmed by inspecting Cargo.toml of all three versions); no maintained third-party crate covers the full suite; use `libc` throughout `svipc/`, `svmsg/`, `svsem/`, `svshm/`
 - `sigaction` query-only (null newact) — nix always installs; use raw libc for query-only
+- **POSIX named semaphores** (`sem_open`, `sem_wait`, `sem_post`, etc.) — absent from nix 0.29; use `libc` throughout `psem/`
+- **`mq_notify`** — absent from nix 0.29 `mqueue` module; use `libc::mq_notify` with manual `libc::sigevent`
+- **`SIGEV_THREAD`** — nix `SigevNotify` has no `SigevThread` variant; use a custom `#[repr(C)] struct SigeventThread` matching the glibc/kernel x86_64 layout
+- **`libc::sigval`** on Linux/glibc — defined as a struct with only `sival_ptr: *mut c_void` (NOT a union with `sival_int`); to pass an `i32`, write `sigval { sival_ptr: mqd as usize as *mut c_void }` and read back with `sival_ptr as i32`
+- **`SEM_FAILED`** on Linux/glibc — is `NULL` (`(sem_t*)0`), NOT `(sem_t*)-1`; the libc crate does not define it for Linux; compare with `sem.is_null()` or `std::ptr::null_mut()`
+- **`rustix::shm::OFlags`** — distinct from `rustix::fs::OFlags`; `rustix::shm::open` requires `rustix::shm::OFlags` specifically
 - `__errno_location()` — direct errno save/restore in signal handlers
 - `clone3(2)` with `clone_args` — not in any stable Rust crate (use `libc::syscall(SYS_clone3)`)
 - `process_madvise(2)` — Linux 5.10+; not in rustix/nix (use `libc::syscall`)

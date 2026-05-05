@@ -1,0 +1,40 @@
+[package]
+name        = "psem"
+version     = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+libc   = { workspace = true }
+
+[[bin]]
+name = "psem_create"
+path = "src/bin/psem_create.rs"
+
+[[bin]]
+name = "psem_wait"
+path = "src/bin/psem_wait.rs"
+
+[[bin]]
+name = "psem_trywait"
+path = "src/bin/psem_trywait.rs"
+
+[[bin]]
+name = "psem_timedwait"
+path = "src/bin/psem_timedwait.rs"
+
+[[bin]]
+name = "psem_post"
+path = "src/bin/psem_post.rs"
+
+[[bin]]
+name = "psem_getvalue"
+path = "src/bin/psem_getvalue.rs"
+
+[[bin]]
+name = "psem_unlink"
+path = "src/bin/psem_unlink.rs"
+
+[[bin]]
+name = "thread_incr_psem"
+path = "src/bin/thread_incr_psem.rs"

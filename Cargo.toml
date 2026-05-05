@@ -37,6 +37,9 @@ members  = [
     "svmsg",
     "svsem",
     "svshm",
+    "pmsg",
+    "psem",
+    "pshm",
 ]
 resolver = "2"
 

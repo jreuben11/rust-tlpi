@@ -1,0 +1,25 @@
+[package]
+name        = "pshm"
+version     = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+rustix  = { workspace = true }
+anyhow  = { workspace = true }
+libc    = { workspace = true }
+
+[[bin]]
+name = "pshm_create"
+path = "src/bin/pshm_create.rs"
+
+[[bin]]
+name = "pshm_write"
+path = "src/bin/pshm_write.rs"
+
+[[bin]]
+name = "pshm_read"
+path = "src/bin/pshm_read.rs"
+
+[[bin]]
+name = "pshm_unlink"
+path = "src/bin/pshm_unlink.rs"
