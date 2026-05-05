@@ -16,7 +16,7 @@ fn test_svsem_create_rm() {
 
     // Create a private semaphore set with 1 semaphore.
     let out = Command::new(env!("CARGO_BIN_EXE_svsem_create"))
-        .args(["-cp", "1"])
+        .args(["-c", "-p", "1"])
         .output()
         .expect("svsem_create");
     assert!(
@@ -101,7 +101,7 @@ fn test_svsem_setall_op_mon_lifecycle() {
 
     // Create a private semaphore set with 2 semaphores.
     let out = Command::new(env!("CARGO_BIN_EXE_svsem_create"))
-        .args(["-cp", "2"])
+        .args(["-c", "-p", "2"])
         .stdout(Stdio::piped())
         .output()
         .expect("svsem_create");

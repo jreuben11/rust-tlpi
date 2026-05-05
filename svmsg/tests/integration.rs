@@ -34,7 +34,7 @@ fn test_svmsg_create_send_receive_rm() {
 
     // Create a private queue (IPC_PRIVATE via -p flag).
     let out = Command::new(env!("CARGO_BIN_EXE_svmsg_create"))
-        .args(["-cp"])
+        .args(["-c", "-p"])
         .output()
         .expect("svmsg_create");
     assert!(

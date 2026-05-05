@@ -16,7 +16,7 @@ fn test_svshm_create_rm() {
 
     // Create a private shared memory segment of 4096 bytes.
     let out = Command::new(env!("CARGO_BIN_EXE_svshm_create"))
-        .args(["-cp", "4096"])
+        .args(["-c", "-p", "4096"])
         .output()
         .expect("svshm_create");
     assert!(
