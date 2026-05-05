@@ -978,10 +978,19 @@ Crate: `libseccomp`, PREFER `aya` over `libc` raw BPF, `landlock`
 - [x] `seccomp_logging` → `seccomp_logging.rs` — `SECCOMP_RET_LOG` action
 - [x] `seccomp_trap_sigsys` → `seccomp_trap_sigsys.rs` — `SECCOMP_RET_TRAP` + `SIGSYS` handler
 - [x] `seccomp_launch` → `seccomp_launch.rs` — apply filter then exec child
-- [ ] `seccomp_perf` → `seccomp_perf.rs` — measure filter overhead per syscall (deferred: benchmarking)
+- [ ] `seccomp_perf` → `seccomp_perf.rs` — measure filter overhead per syscall `[A]`
+  - Approach: `std::time::Instant` before/after in one process (criterion cannot be used — seccomp filters are irreversible; baseline must be measured before load in the same process)
+  - Syscall: `unsafe { libc::getppid() }` (not glibc-cached, always hits kernel)
+  - Filter: `ScmpAction::Allow` default + one inert deny rule to produce a non-trivial BPF program
+  - N: CLI arg, default 500_000; reports baseline ns/call, filtered ns/call, overhead ns/call
+  - Tests: unit-test timing arithmetic; `#[ignore]` for the full filter-load run
 - [x] `seccomp_multiarch` → `seccomp_multiarch.rs` — architecture-aware filter for x86/x86_64 dual-mode `[A]`
 - [x] `seccomp_user_notification` → `seccomp_user_notification.rs` — `SECCOMP_RET_USER_NOTIF` supervisor/supervisee `[A]`
-- [ ] `dump_seccomp_filter` → `dump_seccomp_filter.rs` — read and disassemble BPF filter from `/proc/<pid>/fd` `[B]` (deferred: BPF disasm requires raw ioctl)
+- [ ] `dump_seccomp_filter` → `dump_seccomp_filter.rs` — ptrace a target PID, retrieve raw BPF via `PTRACE_SECCOMP_GET_FILTER` (0x420c), decode and print each `sock_filter` instruction `[C]`
+  - API: `nix::sys::ptrace::{attach,detach}` + raw `libc::ptrace(0x420c, pid, index, buf)` (constant absent from libc crate; use literal)
+  - BPF decode: minimal opcode name table for the 6 opcodes seccomp filters use (`LD_ABS`, `JEQ`, `JGT`, `JGE`, `JSET`, `RET`) — no external disassembler dependency
+  - Usage: `dump_seccomp_filter <pid> [filter-index]` — requires `CAP_SYS_PTRACE` or same UID as target
+  - Tests: unit-test the BPF opcode decoder; `#[ignore]` for the live ptrace path
 - [x] `landlock_fs` → `landlock_fs.rs` — Landlock v1 filesystem restrictions (new)
 - [x] `landlock_refer` → `landlock_refer.rs` — Landlock v2 `LANDLOCK_ACCESS_FS_REFER` cross-directory rename `[A]`
 - [x] `landlock_net` → `landlock_net.rs` — Landlock v4 network bind/connect rules (new)
@@ -1007,7 +1016,10 @@ Crate: `rustix::process`, `libc`; all `[A]`
 - [x] `unshare` → `unshare.rs` — `unshare(2)` (like `unshare(1)`) `[A]`
 - [ ] `t_setns_userns` → `t_setns_userns.rs` — `setns(2)` into user namespace `[A]` (deferred: variant of ns_run)
 - [ ] `userns_child_exec` → `userns_child_exec.rs` — create user namespace + uid/gid map + exec `[A]` (deferred: covered by demo_userns)
-- [ ] `cred_launcher` → `cred_launcher.rs` — credential switching within namespace `[A]` (deferred: complex cap interaction)
+- [ ] `cred_launcher` → `cred_launcher.rs` — credential switching within namespace `[A]`
+  - API: `nix::unistd::setresgid(gid,gid,gid)` then `setresuid(uid,uid,uid)` (both confirmed in nix 0.29), `nix::unistd::execvp`
+  - CLI: `cred_launcher [-u UID] [-g GID] [-v] -- cmd [args...]`; `-v` prints effective UID/GID/caps (copy pattern from `cap_launcher.rs`)
+  - Tests: arg-parsing unit tests; `#[ignore]` destructive test
 - [x] `userns_setns_test` → `userns_setns_test.rs` — verify setns restrictions `[A]`
 - [x] `time_namespace` → `time_namespace.rs` — `CLONE_NEWTIME` + timens_offsets (5.6, new) `[A]`
 
@@ -1030,7 +1042,11 @@ Crate: `std::fs` (direct writes), `cgroups-rs` for multi-subsystem; all `[A]`
 Crate: `libloading`, `elf`
 
 - [x] `dynload` → `dynload.rs` — `libloading::Library::new` + `Library::get` + drop (dlopen/dlsym/dlclose)
-- [ ] `prog` + `mod1/mod2/mod3` → multi-cdylib demo (deferred: requires separate crate build + path resolution)
+- [ ] `prog` + `libmod1`/`libmod2` → multi-cdylib dlopen demo
+  - Add `shlibs/libmod1/` and `shlibs/libmod2/` as workspace cdylib members, each exporting one `#[no_mangle] pub extern "C" fn` (`x1`/`x2`)
+  - `prog.rs` takes `<libdir>` as CLI arg, loads `libmod1.so` + `libmod2.so` via `libloading`, calls both functions
+  - Path resolution: binary accepts directory arg; integration test navigates to `target/debug/` via `env!("CARGO_MANIFEST_DIR")`
+  - Add `shlibs/libmod1` and `shlibs/libmod2` to workspace `members` in root `Cargo.toml`
 - [x] ELF inspection demo → `elf_inspect.rs` — parse `.dynamic`, `.dynsym`, `DT_NEEDED` from a `.so` using `elf` crate
 - [x] Symbol version demo → `sym_versions.rs` — iterate `SHT_GNU_VERNEED` with `elf::symbol_version_table`
 Note: `metagoblin` re-exports `goblin`; `elf` crate used directly for versioning. Updated workspace to `elf = "0.8"`, `metagoblin = "0.10"`, `libloading = "0.9"` (crates.io version corrections).
