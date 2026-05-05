@@ -44,6 +44,8 @@ members  = [
     "tty",
     "pty",
     "shlibs",
+    "shlibs/libmod1",
+    "shlibs/libmod2",
     "cap",
     "seccomp",
     "namespaces",
@@ -58,7 +60,7 @@ edition = "2024"
 
 [workspace.dependencies]
 rustix      = { version = "1", features = ["all-apis"] }
-nix         = { version = "0.29", features = ["fs", "process", "signal", "socket", "net", "user", "time", "mqueue", "inotify", "fanotify", "event", "resource", "ioctl", "mount", "uio", "hostname", "sched", "poll", "term"] }
+nix         = { version = "0.29", features = ["fs", "process", "signal", "socket", "net", "user", "time", "mqueue", "inotify", "fanotify", "event", "resource", "ioctl", "mount", "uio", "hostname", "sched", "poll", "term", "ptrace"] }
 caps        = "0.5"
 libseccomp  = "0.3"
 landlock    = "0.4"

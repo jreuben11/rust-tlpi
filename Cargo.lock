@@ -606,6 +606,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "libmod1"
+version = "0.1.0"
+
+[[package]]
+name = "libmod2"
+version = "0.1.0"
+
+[[package]]
 name = "libseccomp"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

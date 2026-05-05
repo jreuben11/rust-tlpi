@@ -46,6 +46,10 @@ path = "src/bin/userns_setns_test.rs"
 name = "time_namespace"
 path = "src/bin/time_namespace.rs"
 
+[[bin]]
+name = "cred_launcher"
+path = "src/bin/cred_launcher.rs"
+
 [dependencies]
 rustix  = { workspace = true }
 nix     = { workspace = true }

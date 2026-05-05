@@ -250,3 +250,13 @@ time_namespace\.rs
 
 # --- cgroups: fork_bomb (forks until pids.max; needs restricted cgroup) -------
 fork_bomb\.rs
+
+# --- new seccomp binaries (filter load / ptrace; process-altering) ------------
+seccomp_perf\.rs
+dump_seccomp_filter\.rs
+
+# --- namespaces: cred_launcher (setresuid/execvp; alters process creds) -------
+cred_launcher\.rs
+
+# --- shlibs: prog (runtime dlopen from external path; requires built .so) -----
+prog\.rs

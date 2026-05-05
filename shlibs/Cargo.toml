@@ -7,6 +7,10 @@ edition.workspace = true
 workspace = true
 
 [[bin]]
+name = "prog"
+path = "src/bin/prog.rs"
+
+[[bin]]
 name = "dynload"
 path = "src/bin/dynload.rs"
 

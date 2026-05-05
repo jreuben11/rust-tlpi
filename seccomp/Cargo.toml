@@ -50,6 +50,14 @@ path = "src/bin/landlock_refer.rs"
 name = "seccomp_multiarch"
 path = "src/bin/seccomp_multiarch.rs"
 
+[[bin]]
+name = "seccomp_perf"
+path = "src/bin/seccomp_perf.rs"
+
+[[bin]]
+name = "dump_seccomp_filter"
+path = "src/bin/dump_seccomp_filter.rs"
+
 [dependencies]
 libseccomp = { workspace = true }
 landlock   = { workspace = true }
