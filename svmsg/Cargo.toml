@@ -1,0 +1,51 @@
+[package]
+name = "svmsg"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow   = { workspace = true }
+libc     = { workspace = true }
+
+[dev-dependencies]
+tempfile    = { workspace = true }
+serial_test = { workspace = true }
+
+[[bin]]
+name = "svmsg_create"
+path = "src/bin/svmsg_create.rs"
+
+[[bin]]
+name = "svmsg_send"
+path = "src/bin/svmsg_send.rs"
+
+[[bin]]
+name = "svmsg_receive"
+path = "src/bin/svmsg_receive.rs"
+
+[[bin]]
+name = "svmsg_rm"
+path = "src/bin/svmsg_rm.rs"
+
+[[bin]]
+name = "svmsg_chqbytes"
+path = "src/bin/svmsg_chqbytes.rs"
+
+[[bin]]
+name = "svmsg_info"
+path = "src/bin/svmsg_info.rs"
+
+[[bin]]
+name = "svmsg_ls"
+path = "src/bin/svmsg_ls.rs"
+
+[[bin]]
+name = "svmsg_file_server"
+path = "src/bin/svmsg_file_server.rs"
+
+[[bin]]
+name = "svmsg_file_client"
+path = "src/bin/svmsg_file_client.rs"
+
+[lints]
+workspace = true

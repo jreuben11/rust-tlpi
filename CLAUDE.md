@@ -210,7 +210,7 @@ fn main() {
 
 Always prefer in this order:
 1. **`rustix`** — safe low-level syscalls; covers ~70% of TLPI topics
-2. **`nix`** — for what rustix lacks (SysV IPC, POSIX mqueues, named semaphores, fanotify, user DB, `dup2` to specific fds, `truncate` by path)
+2. **`nix`** — for what rustix lacks (POSIX mqueues, named semaphores, fanotify, user DB, `dup2` to specific fds, `truncate` by path) — **NOT SysV IPC** (see below)
 3. **`libc`** — escape hatch only for things neither rustix nor nix provide (e.g. `localtime_r`/`strftime` for time formatting, `_exit()` after fork)
 
 Do not reach for `libc` when rustix or nix already wraps the call. Check `nix` features — many functions require a feature flag (e.g. `dup2` needs `features = ["fs"]`).
@@ -234,7 +234,7 @@ Do not reach for `libc` when rustix or nix already wraps the call. Check `nix` f
 - `sched_setscheduler` / `sched_getscheduler` / `sched_param` — scheduling policy; nix only wraps affinity
 - `sigwaitinfo` — no nix wrapper
 - `O_ASYNC` / `F_SETOWN` fcntl — signal-driven I/O flags; not in rustix or nix
-- SysV `msgrcv`/`msgsnd`/`msgget` — nix wraps POSIX mqueues (different API), not SysV IPC
+- **SysV IPC** (`ftok`, `msgget`/`msgsnd`/`msgrcv`/`msgctl`, `semget`/`semop`/`semctl`, `shmget`/`shmat`/`shmdt`/`shmctl`) — **absent from nix 0.29–0.31** (confirmed by inspecting Cargo.toml of all three versions); no maintained third-party crate covers the full suite; use `libc` throughout `svipc/`, `svmsg/`, `svsem/`, `svshm/`
 - `sigaction` query-only (null newact) — nix always installs; use raw libc for query-only
 - `__errno_location()` — direct errno save/restore in signal handlers
 - `clone3(2)` with `clone_args` — not in any stable Rust crate (use `libc::syscall(SYS_clone3)`)
@@ -485,7 +485,8 @@ Each member uses `edition.workspace = true` (resolves to `"2024"`) and inherits 
 | Need | Crate |
 |---|---|
 | Syscalls (fs, net, mm, process, event, time, io_uring, mount, ...) | `rustix` |
-| SysV IPC, POSIX mqueues, named semaphores, fanotify, user DB | `nix` |
+| POSIX mqueues, named semaphores, fanotify, user DB | `nix` |
+| SysV IPC (`ftok`, msg/sem/shm full suite) | `libc` — nix 0.29–0.31 has no SysV IPC |
 | Linux capabilities | `caps` |
 | Seccomp filters | `libseccomp` |
 | Landlock LSM | `landlock` |

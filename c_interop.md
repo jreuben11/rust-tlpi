@@ -381,15 +381,68 @@ owner via `F_SETOWN`.  Neither rustix nor nix exposes these fcntl commands or th
 
 ---
 
-## 26. SysV `msgrcv(2)` ✗ No wrapper
+## 26. SysV IPC — full suite ✗ No wrapper in any maintained crate
 
-`libc::msgrcv` is for SysV message queues (`msgget`/`msgsnd`/`msgrcv`).  nix 0.29.0
-wraps **POSIX** message queues (`mq_open`/`mq_send`/`mq_receive`) — a different API.
-The SysV IPC variants have no nix wrapper.  Keep libc.
+**Research result (2026-05):** nix 0.29–0.31 has **no** `msg`, `sem`, or `shm` features.
+Confirmed by inspecting `Cargo.toml` feature lists and source of all three released versions.
+
+Other candidates evaluated:
+| Crate | Verdict |
+|---|---|
+| `ipc-rs` 0.4.2 | Abandoned 2019; message queues only; requires nightly Rust |
+| `sysvmq` 0.1.1 | Message queues only; GPL-3.0 licence conflict; sparse maintenance |
+| `rust-sysv-ipc` | 4 commits, no releases, unmaintained |
+
+**Conclusion**: `libc` is the only correct option for all SysV IPC syscalls.  `CString` is
+required wherever a path string must be passed to `ftok(3)`.  `semctl(2)` is variadic in C
+(`...`); libc declares it that way and Rust can call variadic C functions directly.
+
+Constants not in `libc` (must use raw integer literals):
+| Constant | Value | Notes |
+|---|---|---|
+| `GETVAL` | 12 | semctl — get single semaphore value |
+| `GETALL` | 13 | semctl — get all values into array |
+| `GETNCNT` | 14 | semctl — count of processes waiting for increment |
+| `GETZCNT` | 15 | semctl — count of processes waiting for zero |
+| `GETPID` | 11 | semctl — PID of last semop |
+| `SETVAL` | 16 | semctl — set single semaphore value |
+| `SETALL` | 17 | semctl — set all values from array |
+| `SEM_INFO` | 19 | semctl — Linux-specific system-wide semaphore info |
+| `SHM_INFO` | 14 | shmctl — Linux-specific system-wide shm info |
+| `MSG_INFO` | 12 | msgctl — Linux-specific system-wide msg queue info |
+| `MSG_STAT` | 11 | msgctl — get stats by index (not by msqid) |
 
 | File | Usage |
 |---|---|
 | `altio/src/bin/select_mq.rs` | `libc::msgrcv`, `libc::c_long` (message type field) |
+| `svipc/src/bin/t_ftok.rs` | `libc::ftok`, `libc::stat`, `CString` |
+| `svipc/src/bin/svmsg_demo_server.rs` | `libc::ftok`, `libc::msgget`, `libc::msgctl` |
+| `svmsg/src/bin/svmsg_create.rs` | `libc::msgget` |
+| `svmsg/src/bin/svmsg_send.rs` | `libc::msgsnd` |
+| `svmsg/src/bin/svmsg_receive.rs` | `libc::msgrcv` |
+| `svmsg/src/bin/svmsg_rm.rs` | `libc::msgctl(IPC_RMID)` |
+| `svmsg/src/bin/svmsg_chqbytes.rs` | `libc::msgctl(IPC_SET)` with `msqid_ds` |
+| `svmsg/src/bin/svmsg_info.rs` | `libc::msgctl(IPC_STAT)` |
+| `svmsg/src/bin/svmsg_file_server.rs` | `libc::msgget`, `libc::msgrcv`, `libc::msgsnd`, fork |
+| `svmsg/src/bin/svmsg_file_client.rs` | `libc::msgget`, `libc::msgsnd`, `libc::msgrcv` |
+| `svsem/src/bin/svsem_create.rs` | `libc::semget` |
+| `svsem/src/bin/svsem_op.rs` | `libc::semop`, `libc::sembuf` |
+| `svsem/src/bin/svsem_setall.rs` | `libc::semctl(SETALL)` |
+| `svsem/src/bin/svsem_mon.rs` | `libc::semctl(IPC_STAT)`, `libc::semid_ds` |
+| `svsem/src/bin/svsem_info.rs` | `libc::semctl(SEM_INFO=19)` |
+| `svsem/src/bin/svsem_rm.rs` | `libc::semctl(IPC_RMID)` |
+| `svsem/src/bin/svsem_demo.rs` | `libc::semget`, `libc::semop` |
+| `svsem/src/bin/svsem_good_init.rs` | `libc::semget`, `libc::semctl(IPC_STAT)` |
+| `svsem/src/bin/svsem_bad_init.rs` | `libc::semget` |
+| `svshm/src/bin/svshm_create.rs` | `libc::shmget` |
+| `svshm/src/bin/svshm_attach.rs` | `libc::shmat`, `libc::shmdt` |
+| `svshm/src/bin/svshm_mon.rs` | `libc::shmctl(IPC_STAT)`, `libc::shmid_ds` |
+| `svshm/src/bin/svshm_info.rs` | `libc::shmctl(SHM_INFO=14)` |
+| `svshm/src/bin/svshm_lock.rs` | `libc::shmctl(SHM_LOCK)` |
+| `svshm/src/bin/svshm_unlock.rs` | `libc::shmctl(SHM_UNLOCK)` |
+| `svshm/src/bin/svshm_rm.rs` | `libc::shmctl(IPC_RMID)` |
+| `svshm/src/bin/svshm_xfr_writer.rs` | `libc::shmget`, `libc::shmat`, `libc::semget`, `libc::semop` |
+| `svshm/src/bin/svshm_xfr_reader.rs` | `libc::shmget`, `libc::shmat`, `libc::semop`, `libc::shmdt` |
 
 ---
 
@@ -574,7 +627,7 @@ The following items from the original action plan have been implemented:
 | 23 | `libc::sigaction` query-only | ✗ Keep | nix always installs; null-newact query has no nix equivalent |
 | 24 | `libc::__errno_location()` | ✗ Keep | No rustix/nix errno read/write |
 | 25 | `O_ASYNC` / `F_SETOWN` fcntl | ✗ Keep | Not wrapped by rustix or nix |
-| 26 | SysV `msgrcv(2)` | ✗ Keep | nix wraps POSIX mqueues, not SysV IPC |
+| 26 | SysV IPC full suite (`ftok`, `msgget/snd/rcv/ctl`, `semget/op/ctl`, `shmget/at/dt/ctl`) | ✗ Keep | nix 0.29–0.31 has no SysV IPC; all alternatives abandoned or partial |
 | 27 | `libc::iovec` for io_uring | ✗ Keep | io-uring crate `register_buffers` requires `libc::iovec` |
 | 28 | `libc::close` post-fork | ✗ Keep | Raw fd integers from pipe2; RAII not applicable here |
 | 29 | `libc::getaddrinfo` / `freeaddrinfo` | ✗ Keep | No nix wrapper for address resolution |

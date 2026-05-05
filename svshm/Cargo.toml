@@ -1,0 +1,50 @@
+[package]
+name = "svshm"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow   = { workspace = true }
+libc     = { workspace = true }
+
+[dev-dependencies]
+tempfile    = { workspace = true }
+
+[[bin]]
+name = "svshm_create"
+path = "src/bin/svshm_create.rs"
+
+[[bin]]
+name = "svshm_attach"
+path = "src/bin/svshm_attach.rs"
+
+[[bin]]
+name = "svshm_mon"
+path = "src/bin/svshm_mon.rs"
+
+[[bin]]
+name = "svshm_info"
+path = "src/bin/svshm_info.rs"
+
+[[bin]]
+name = "svshm_lock"
+path = "src/bin/svshm_lock.rs"
+
+[[bin]]
+name = "svshm_unlock"
+path = "src/bin/svshm_unlock.rs"
+
+[[bin]]
+name = "svshm_rm"
+path = "src/bin/svshm_rm.rs"
+
+[[bin]]
+name = "svshm_xfr_writer"
+path = "src/bin/svshm_xfr_writer.rs"
+
+[[bin]]
+name = "svshm_xfr_reader"
+path = "src/bin/svshm_xfr_reader.rs"
+
+[lints]
+workspace = true

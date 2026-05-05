@@ -33,6 +33,10 @@ members  = [
     "daemons",
     "threads",
     "inotify",
+    "svipc",
+    "svmsg",
+    "svsem",
+    "svshm",
 ]
 resolver = "2"
 

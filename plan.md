@@ -57,7 +57,7 @@ tempfile      = "3"      # safe temp file/dir handling for destructive examples
 | TLPI directory | Gap | Crate |
 |---|---|---|
 | `threads/` | no pthread_create/mutex/condvar in rustix | `std::thread` + `std::sync` (idiomatic replacement) |
-| `svmsg`, `svsem`, `svshm` | SysV IPC (shmget, semget, msgget) absent | `nix` |
+| `svmsg`, `svsem`, `svshm` | SysV IPC (shmget, semget, msgget) absent from nix | `libc` |
 | `pmsg/` | POSIX message queues (mq_open, mq_send) | `nix` |
 | `psem/` | POSIX named semaphores (sem_open) | `nix` |
 | `cap/` | Linux capabilities (libcap) | `caps` |
@@ -810,57 +810,57 @@ Crate: `rustix::net`
 ---
 
 ### `svipc/` — System V IPC overview
-Crate: `nix`
+Crate: `libc` (nix 0.29–0.31 has no SysV IPC; see c_interop.md §26)
 
-- [ ] `t_ftok` → `t_ftok.rs` — `ftok(3)` generate IPC key from path + id
-- [ ] `svmsg_demo_server` → `svmsg_demo_server.rs` — minimal SysV message queue server
+- [x] `t_ftok` → `t_ftok.rs` — `ftok(3)` generate IPC key from path + id
+- [x] `svmsg_demo_server` → `svmsg_demo_server.rs` — minimal SysV message queue server
 
 ---
 
 ### `svmsg/` — System V Message Queues
-Crate: `nix`
+Crate: `libc` (nix 0.29–0.31 has no SysV IPC; see c_interop.md §26)
 
-- [ ] `svmsg_create` → `svmsg_create.rs` — `msgget(2)` create or open queue
-- [ ] `svmsg_send` → `svmsg_send.rs` — `msgsnd(2)` send typed message
-- [ ] `svmsg_receive` → `svmsg_receive.rs` — `msgrcv(2)` receive by type
-- [ ] `svmsg_info` → `svmsg_info.rs` — `msgctl(IPC_STAT)` display queue metadata
-- [ ] `svmsg_ls` → `svmsg_ls.rs` — list all queues from `/proc/sysvipc/msg`
-- [ ] `svmsg_chqbytes` → `svmsg_chqbytes.rs` — `msgctl(IPC_SET)` change queue capacity
-- [ ] `svmsg_rm` → `svmsg_rm.rs` — `msgctl(IPC_RMID)` destroy queue `[A]`
-- [ ] `svmsg_file_server` → `svmsg_file_server.rs` — file-serving server over message queue
-- [ ] `svmsg_file_client` → `svmsg_file_client.rs` — client for the file server
+- [x] `svmsg_create` → `svmsg_create.rs` — `msgget(2)` create or open queue
+- [x] `svmsg_send` → `svmsg_send.rs` — `msgsnd(2)` send typed message
+- [x] `svmsg_receive` → `svmsg_receive.rs` — `msgrcv(2)` receive by type
+- [x] `svmsg_info` → `svmsg_info.rs` — `msgctl(IPC_STAT)` display queue metadata
+- [x] `svmsg_ls` → `svmsg_ls.rs` — list all queues from `/proc/sysvipc/msg`
+- [x] `svmsg_chqbytes` → `svmsg_chqbytes.rs` — `msgctl(IPC_SET)` change queue capacity
+- [x] `svmsg_rm` → `svmsg_rm.rs` — `msgctl(IPC_RMID)` destroy queue `[A]`
+- [x] `svmsg_file_server` → `svmsg_file_server.rs` — file-serving server over message queue
+- [x] `svmsg_file_client` → `svmsg_file_client.rs` — client for the file server
 
 ---
 
 ### `svsem/` — System V Semaphores
-Crate: `nix`
+Crate: `libc` (nix 0.29–0.31 has no SysV IPC; see c_interop.md §26)
 
-- [ ] `svsem_create` → `svsem_create.rs` — `semget(2)` create semaphore set
-- [ ] `svsem_op` → `svsem_op.rs` — `semop(2)` operations (wait/signal/zero)
-- [ ] `svsem_setall` → `svsem_setall.rs` — `semctl(SETALL)` bulk initialize
-- [ ] `svsem_mon` → `svsem_mon.rs` — `semctl(IPC_STAT)` monitor semaphore state
-- [ ] `svsem_info` → `svsem_info.rs` — `semctl(SEM_INFO)` system-wide info
-- [ ] `svsem_rm` → `svsem_rm.rs` — `semctl(IPC_RMID)` destroy set `[A]`
-- [ ] `svsem_demo` → `svsem_demo.rs` — demonstrate semaphore mutual exclusion
-- [ ] `svsem_good_init` → `svsem_good_init.rs` — race-free semaphore initialization
-- [ ] `svsem_bad_init` → `svsem_bad_init.rs` — race-prone initialization (for comparison)
+- [x] `svsem_create` → `svsem_create.rs` — `semget(2)` create semaphore set
+- [x] `svsem_op` → `svsem_op.rs` — `semop(2)` operations (wait/signal/zero)
+- [x] `svsem_setall` → `svsem_setall.rs` — `semctl(SETALL)` bulk initialize
+- [x] `svsem_mon` → `svsem_mon.rs` — `semctl(IPC_STAT)` monitor semaphore state
+- [x] `svsem_info` → `svsem_info.rs` — `semctl(SEM_INFO)` system-wide info
+- [x] `svsem_rm` → `svsem_rm.rs` — `semctl(IPC_RMID)` destroy set `[A]`
+- [x] `svsem_demo` → `svsem_demo.rs` — demonstrate semaphore mutual exclusion
+- [x] `svsem_good_init` → `svsem_good_init.rs` — race-free semaphore initialization
+- [x] `svsem_bad_init` → `svsem_bad_init.rs` — race-prone initialization (for comparison)
 - [ ] `binary_sems` → `binary_sems.rs` — binary semaphore abstraction layer
 - [ ] `event_flags` → `event_flags.rs` — event-flag abstraction using semaphores
 
 ---
 
 ### `svshm/` — System V Shared Memory
-Crate: `nix`
+Crate: `libc` (nix 0.29–0.31 has no SysV IPC; see c_interop.md §26)
 
-- [ ] `svshm_create` → `svshm_create.rs` — `shmget(2)` create segment
-- [ ] `svshm_attach` → `svshm_attach.rs` — `shmat(2)` / `shmdt(2)` attach/detach
-- [ ] `svshm_mon` → `svshm_mon.rs` — `shmctl(IPC_STAT)` monitor segment
-- [ ] `svshm_info` → `svshm_info.rs` — `shmctl(SHM_INFO)` system-wide info
-- [ ] `svshm_lock` → `svshm_lock.rs` — `shmctl(SHM_LOCK)` pin segment in RAM `[C]`
-- [ ] `svshm_unlock` → `svshm_unlock.rs` — `shmctl(SHM_UNLOCK)` unpin
-- [ ] `svshm_rm` → `svshm_rm.rs` — `shmctl(IPC_RMID)` destroy segment `[A]`
-- [ ] `svshm_xfr_writer` → `svshm_xfr_writer.rs` — write data through shared memory (uses svsem for sync)
-- [ ] `svshm_xfr_reader` → `svshm_xfr_reader.rs` — read data through shared memory
+- [x] `svshm_create` → `svshm_create.rs` — `shmget(2)` create segment
+- [x] `svshm_attach` → `svshm_attach.rs` — `shmat(2)` / `shmdt(2)` attach/detach
+- [x] `svshm_mon` → `svshm_mon.rs` — `shmctl(IPC_STAT)` monitor segment
+- [x] `svshm_info` → `svshm_info.rs` — `shmctl(SHM_INFO)` system-wide info
+- [x] `svshm_lock` → `svshm_lock.rs` — `shmctl(SHM_LOCK)` pin segment in RAM `[C]`
+- [x] `svshm_unlock` → `svshm_unlock.rs` — `shmctl(SHM_UNLOCK)` unpin
+- [x] `svshm_rm` → `svshm_rm.rs` — `shmctl(IPC_RMID)` destroy segment `[A]`
+- [x] `svshm_xfr_writer` → `svshm_xfr_writer.rs` — write data through shared memory (uses svsem for sync)
+- [x] `svshm_xfr_reader` → `svshm_xfr_reader.rs` — read data through shared memory
 
 ---
 

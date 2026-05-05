@@ -1,0 +1,51 @@
+[package]
+name = "svsem"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow   = { workspace = true }
+libc     = { workspace = true }
+
+[dev-dependencies]
+tempfile    = { workspace = true }
+serial_test = { workspace = true }
+
+[[bin]]
+name = "svsem_create"
+path = "src/bin/svsem_create.rs"
+
+[[bin]]
+name = "svsem_op"
+path = "src/bin/svsem_op.rs"
+
+[[bin]]
+name = "svsem_setall"
+path = "src/bin/svsem_setall.rs"
+
+[[bin]]
+name = "svsem_mon"
+path = "src/bin/svsem_mon.rs"
+
+[[bin]]
+name = "svsem_info"
+path = "src/bin/svsem_info.rs"
+
+[[bin]]
+name = "svsem_rm"
+path = "src/bin/svsem_rm.rs"
+
+[[bin]]
+name = "svsem_demo"
+path = "src/bin/svsem_demo.rs"
+
+[[bin]]
+name = "svsem_good_init"
+path = "src/bin/svsem_good_init.rs"
+
+[[bin]]
+name = "svsem_bad_init"
+path = "src/bin/svsem_bad_init.rs"
+
+[lints]
+workspace = true

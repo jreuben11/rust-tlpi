@@ -1122,6 +1122,44 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
+name = "svipc"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "tempfile",
+]
+
+[[package]]
+name = "svmsg"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "serial_test",
+ "tempfile",
+]
+
+[[package]]
+name = "svsem"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "serial_test",
+ "tempfile",
+]
+
+[[package]]
+name = "svshm"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "tempfile",
+]
+
+[[package]]
 name = "syn"
 version = "2.0.117"
 source = "registry+https://github.com/rust-lang/crates.io-index"
