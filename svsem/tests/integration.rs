@@ -1,9 +1,7 @@
 use std::process::Command;
 
 fn parse_semid(stdout: &str) -> Option<i32> {
-    stdout
-        .lines()
-        .find_map(|l| l.trim().parse::<i32>().ok())
+    stdout.lines().find_map(|l| l.trim().parse::<i32>().ok())
 }
 
 // ── svsem lifecycle ───────────────────────────────────────────────────────────
@@ -26,8 +24,7 @@ fn test_svsem_create_rm() {
         "create: {}",
         String::from_utf8_lossy(&out.stderr)
     );
-    let semid = parse_semid(&String::from_utf8_lossy(&out.stdout))
-        .expect("could not parse semid");
+    let semid = parse_semid(&String::from_utf8_lossy(&out.stdout)).expect("could not parse semid");
 
     // Remove the semaphore set.
     let out = Command::new(env!("CARGO_BIN_EXE_svsem_rm"))

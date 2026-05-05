@@ -45,7 +45,10 @@ fn test_elf_inspect_libm_dynamic_section() {
     );
     let s = String::from_utf8_lossy(&out.stdout);
     // The .dynamic section of libm must list at least one DT_NEEDED dependency.
-    assert!(s.contains("DT_NEEDED") || s.contains("NEEDED"), "stdout: {s}");
+    assert!(
+        s.contains("DT_NEEDED") || s.contains("NEEDED"),
+        "stdout: {s}"
+    );
 }
 
 // ── sym_versions ──────────────────────────────────────────────────────────────
@@ -67,8 +70,5 @@ fn test_sym_versions_ls() {
     );
     let s = String::from_utf8_lossy(&out.stdout);
     // /bin/ls links against libc and requires at least one versioned symbol.
-    assert!(
-        s.contains("GLIBC") || s.contains("needs"),
-        "stdout: {s}"
-    );
+    assert!(s.contains("GLIBC") || s.contains("needs"), "stdout: {s}");
 }
