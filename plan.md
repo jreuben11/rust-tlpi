@@ -1005,7 +1005,7 @@ Crate: `rustix::process`, `libc`; all `[A]`
 - [x] `demo_userns` → `demo_userns.rs` — `CLONE_NEWUSER` UID/GID mapping
 - [x] `hostname` → `hostname.rs` — `sethostname(2)` inside UTS namespace
 - [x] `show_creds` → `show_creds.rs` — display UID/GID/caps inside namespace
-- [ ] `orphan` → `orphan.rs` — orphaned process inside PID namespace (deferred: already in procexec)
+- [x] `orphan` → `orphan.rs` — orphaned process inside PID namespace; tested in procexec integration tests
 - [x] `simple_init` → `simple_init.rs` — minimal init process for PID namespace (reap zombies)
 - [x] `pidns_init_sleep` → `pidns_init_sleep.rs` — long-running init placeholder `[A]` (non-exit init loop; reaps zombies with WNOHANG)
 - [x] `multi_pidns` → `multi_pidns.rs` — nested PID namespaces `[A]`
@@ -1268,16 +1268,16 @@ sending the signal/fd operation, and asserting the exit status or output.
 For each client/server pair: spawn server as `Command`, wait for it to bind, run the
 client logic, assert expected output, then kill the server.
 
-- [ ] `fifo_seqnum` (`pipes/`) — start server, then run `fifo_seqnum_cl`, assert sequence numbers
-- [ ] `is_seqnum_sv` / `is_seqnum_cl` (`sockets/`) — Unix stream sequence server + client
-- [ ] `is_seqnum_v2_sv` / `is_seqnum_v2_cl` (`sockets/`) — v2 variant with SO_REUSEADDR
-- [ ] `is_echo_sv` / `is_echo_cl` (`sockets/`) — echo server (SOCK_STREAM)
-- [ ] `is_echo_v2_sv` / `is_echo_v2_cl` (`sockets/`) — v2 echo with multi-client
-- [ ] `id_echo_sv` / `id_echo_cl` (`sockets/`) — SOCK_DGRAM echo (UDP-style)
-- [ ] `ud_ucase_sv` / `ud_ucase_cl` (`sockets/`) — Unix datagram uppercase server
-- [ ] `us_xfr_sv` / `us_xfr_cl` (`sockets/`) — Unix stream file transfer
-- [ ] `us_xfr_v2_sv` / `us_xfr_v2_cl` (`sockets/`) — sendfile-based transfer
-- [ ] `i6d_ucase_sv` / `i6d_ucase_cl` (`sockets/`) — IPv6 datagram uppercase
+- [x] `fifo_seqnum` (`pipes/`) — server + client tested in `pipes/tests/integration.rs`
+- [x] `is_seqnum_sv` / `is_seqnum_cl` (`sockets/`) — tests in `sockets/tests/integration.rs`; reads port from stdout, asserts seq=0 then seq=3
+- [x] `is_seqnum_v2_sv` / `is_seqnum_v2_cl` (`sockets/`) — same pattern; asserts seq=0 then seq=2
+- [x] `is_echo_sv` / `is_echo_cl` (`sockets/`) — server on port 0, client sends "ping", asserts echo
+- [x] `is_echo_v2_sv` / `is_echo_v2_cl` (`sockets/`) — concurrent client sends "thread1", asserts echo
+- [x] `id_echo_sv` / `id_echo_cl` (`sockets/`) — UDP datagram echo; asserts "udp_echo_test" in reply
+- [x] `ud_ucase_sv` / `ud_ucase_cl` (`sockets/`) — Unix datagram uppercase; asserts "HELLO DATAGRAM"
+- [x] `us_xfr_sv` / `us_xfr_cl` (`sockets/`) — Unix stream transfer; client writes "hello unix stream"
+- [x] `us_xfr_v2_sv` / `us_xfr_v2_cl` (`sockets/`) — sendfile-based; asserts "pid=" in server credentials output
+- [x] `i6d_ucase_sv` / `i6d_ucase_cl` (`sockets/`) — IPv6 datagram uppercase; asserts "HELLO IPV6"
 - [x] `epoll_flags_fork.rs` (`altio/`) — spawn binary, write to FIFO, assert "Child 0" wakeup text; fixed binary bug (Vec::new() → array with len>0)
 - [x] `multithread_epoll_wait.rs` (`altio/`) — spawn binary, assert "about to write" + "about to terminate" (exits 0 despite EINVAL threads caught by join handles)
 - [x] `svmsg_file_client` / `svmsg_file_server` (`svmsg/`) — `#[ignore]` test: server loops, client requests a tmpfile, asserts content; TLPI_ALLOW_DESTRUCTIVE guarded
@@ -1322,9 +1322,9 @@ Full exercising needs a running IPC namespace and proper create/use/rm sequencin
 - [x] `t_flock.rs` (`filelock/`) — tests shared lock ("s") and exclusive lock ("x") acquisition with stdin null
 - [x] `modify_env.rs` / `t_getenv.rs` (`proc/`) — integration tests added to `proc/tests/integration.rs`
 - [x] `t_getopt.rs` (`getopt/`) — integration tests added to `getopt/tests/integration.rs`
-- [ ] `thread_incr.rs` / `thread_lock_speed.rs` (`threads/`) — spawn threads, assert final count / latency
-- [ ] `futex_waitv.rs` (`threads/`) — spawn waiter + waker threads, assert wakeup
-- [ ] `prod_no_condvar.rs` (`threads/`) — producer/consumer without condvar, assert termination
+- [x] `thread_incr.rs` / `thread_lock_speed.rs` (`threads/`) — tested in `threads/tests/integration.rs`; asserts "glob =" and exact counts
+- [x] `futex_waitv.rs` (`threads/`) — asserts "futex_waitv returned" and "woken by futex[1]"
+- [x] `prod_no_condvar.rs` (`threads/`) — asserts "numConsumed=3"
 - [x] `t_uname.rs` / `procfs_user_exe.rs` (`sysinfo/`) — integration tests added to `sysinfo/tests/integration.rs`
 - [x] `t_fpathconf.rs` / `t_sysconf.rs` (`syslim/`) — integration tests added to `syslim/tests/integration.rs`
 - [x] `psi_monitor.rs` (`cgroups/`) — integration test added to `cgroups/tests/integration.rs` (skips if PSI not available)
