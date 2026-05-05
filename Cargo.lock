@@ -669,6 +669,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "namespaces"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "nix",
+ "rustix",
+]
+
+[[package]]
 name = "nix"
 version = "0.29.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

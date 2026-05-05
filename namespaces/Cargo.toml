@@ -1,0 +1,41 @@
+[package]
+name    = "namespaces"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "demo_uts_namespaces"
+path = "src/bin/demo_uts_namespaces.rs"
+
+[[bin]]
+name = "demo_userns"
+path = "src/bin/demo_userns.rs"
+
+[[bin]]
+name = "show_creds"
+path = "src/bin/show_creds.rs"
+
+[[bin]]
+name = "simple_init"
+path = "src/bin/simple_init.rs"
+
+[[bin]]
+name = "ns_child_exec"
+path = "src/bin/ns_child_exec.rs"
+
+[[bin]]
+name = "ns_run"
+path = "src/bin/ns_run.rs"
+
+[[bin]]
+name = "unshare"
+path = "src/bin/unshare.rs"
+
+[dependencies]
+rustix  = { workspace = true }
+nix     = { workspace = true }
+libc    = { workspace = true }
+anyhow  = { workspace = true }

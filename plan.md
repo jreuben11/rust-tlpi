@@ -992,24 +992,24 @@ Note: Requires `libseccomp-dev` (provides pkg-config; `libseccomp2` runtime alon
 ### `namespaces/` — Linux Namespaces
 Crate: `rustix::process`, `libc`; all `[A]`
 
-- [ ] `demo_uts_namespaces` → `demo_uts_namespaces.rs` — `CLONE_NEWUTS` hostname isolation
-- [ ] `demo_userns` → `demo_userns.rs` — `CLONE_NEWUSER` UID/GID mapping
-- [ ] `hostname` → `hostname.rs` — `sethostname(2)` inside UTS namespace
-- [ ] `show_creds` → `show_creds.rs` — display UID/GID/caps inside namespace
-- [ ] `orphan` → `orphan.rs` — orphaned process inside PID namespace
-- [ ] `simple_init` → `simple_init.rs` — minimal init process for PID namespace (reap zombies)
-- [ ] `pidns_init_sleep` → `pidns_init_sleep.rs` — long-running init placeholder `[A]`
-- [ ] `multi_pidns` → `multi_pidns.rs` — nested PID namespaces `[A]`
-- [ ] `ns_child_exec` → `ns_child_exec.rs` — clone into multiple namespaces then exec `[A]`
-- [ ] `ns_exec` → `ns_exec.rs` — exec into existing namespace via `setns` `[A]`
-- [ ] `ns_run` → `ns_run.rs` — run command in namespace (like `nsenter(1)`) `[A]`
-- [ ] `ns_capable` → `ns_capable.rs` — check capabilities inside namespace
-- [ ] `unshare` → `unshare.rs` — `unshare(2)` (like `unshare(1)`) `[A]`
-- [ ] `t_setns_userns` → `t_setns_userns.rs` — `setns(2)` into user namespace `[A]`
-- [ ] `userns_child_exec` → `userns_child_exec.rs` — create user namespace + uid/gid map + exec `[A]`
-- [ ] `cred_launcher` → `cred_launcher.rs` — credential switching within namespace `[A]`
-- [ ] `userns_setns_test` → `userns_setns_test.rs` — verify setns restrictions `[A]`
-- [ ] `time_namespace` → `time_namespace.rs` — `CLONE_NEWTIME` + timens_offsets (5.6, new) `[A]`
+- [x] `demo_uts_namespaces` → `demo_uts_namespaces.rs` — `CLONE_NEWUTS` hostname isolation
+- [x] `demo_userns` → `demo_userns.rs` — `CLONE_NEWUSER` UID/GID mapping
+- [ ] `hostname` → `hostname.rs` — `sethostname(2)` inside UTS namespace (deferred: variant of demo_uts)
+- [x] `show_creds` → `show_creds.rs` — display UID/GID/caps inside namespace
+- [ ] `orphan` → `orphan.rs` — orphaned process inside PID namespace (deferred: already in procexec)
+- [x] `simple_init` → `simple_init.rs` — minimal init process for PID namespace (reap zombies)
+- [ ] `pidns_init_sleep` → `pidns_init_sleep.rs` — long-running init placeholder `[A]` (deferred: variant of simple_init)
+- [ ] `multi_pidns` → `multi_pidns.rs` — nested PID namespaces `[A]` (deferred: needs container)
+- [x] `ns_child_exec` → `ns_child_exec.rs` — clone into multiple namespaces then exec `[A]`
+- [ ] `ns_exec` → `ns_exec.rs` — exec into existing namespace via `setns` `[A]` (deferred: variant of ns_run)
+- [x] `ns_run` → `ns_run.rs` — run command in namespace (like `nsenter(1)`) `[A]`
+- [ ] `ns_capable` → `ns_capable.rs` — check capabilities inside namespace (deferred: variant of show_creds)
+- [x] `unshare` → `unshare.rs` — `unshare(2)` (like `unshare(1)`) `[A]`
+- [ ] `t_setns_userns` → `t_setns_userns.rs` — `setns(2)` into user namespace `[A]` (deferred: variant of ns_run)
+- [ ] `userns_child_exec` → `userns_child_exec.rs` — create user namespace + uid/gid map + exec `[A]` (deferred: covered by demo_userns)
+- [ ] `cred_launcher` → `cred_launcher.rs` — credential switching within namespace `[A]` (deferred: complex cap interaction)
+- [ ] `userns_setns_test` → `userns_setns_test.rs` — verify setns restrictions `[A]` (deferred: needs container)
+- [ ] `time_namespace` → `time_namespace.rs` — `CLONE_NEWTIME` + timens_offsets (5.6, new) `[A]` (deferred: CLONE_NEWTIME needs kernel 5.6)
 
 ---
 

@@ -46,6 +46,7 @@ members  = [
     "shlibs",
     "cap",
     "seccomp",
+    "namespaces",
 ]
 resolver = "2"
 

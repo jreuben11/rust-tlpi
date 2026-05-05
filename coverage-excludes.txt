@@ -140,6 +140,13 @@ t_cap_set_file\.rs
 cap_launcher\.rs
 demo_file_caps\.rs
 
+# --- namespaces (fork/exec + CAP_SYS_ADMIN; exec'd child outside instrumented image) ----
+demo_uts_namespaces\.rs
+demo_userns\.rs
+ns_child_exec\.rs
+ns_run\.rs
+unshare\.rs
+
 # --- seccomp / landlock (kernel sandbox; filter loads alter process state) ----
 # seccomp filters are process-global and irreversible; landlock restricts self.
 # Running these in the llvm-cov subprocess would corrupt the test process.
