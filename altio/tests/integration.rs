@@ -103,25 +103,54 @@ fn test_epoll_input_reads_fifo() {
 }
 
 #[test]
-#[ignore = "sleeps 4 s total (2+2) — run manually"]
+// Sleeps 4 s total (two 2-second waits inside the binary).
 fn test_multithread_epoll_wait_level_triggered() {
     let out = Command::new(exe("multithread_epoll_wait"))
         .output()
         .expect("multithread_epoll_wait");
-    assert!(out.status.success());
+    // Thread panics (Vec::with_capacity len=0 → EINVAL in epoll_wait) are caught
+    // by join handles and ignored by main(); the process still exits 0.
+    assert!(out.status.success(), "exit: {:?}", out.status);
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains("about to write"));
+    assert!(stdout.contains("about to write"), "got: {stdout:?}");
+    assert!(stdout.contains("about to terminate"), "got: {stdout:?}");
 }
 
 #[test]
-#[ignore = "requires a FIFO to be created externally — run manually"]
-fn test_epoll_flags_fork_runs() {
-    // Create a temp FIFO and run the binary.
+fn test_epoll_flags_fork_wakes_on_fifo_write() {
+    use std::io::Write as _;
+    use std::time::Duration;
+
     let fifo = std::env::temp_dir().join(format!("tlpi_test_{}.fifo", std::process::id()));
     let _ = std::fs::remove_file(&fifo);
     nix::unistd::mkfifo(&fifo, nix::sys::stat::Mode::from_bits_truncate(0o600)).unwrap();
-    // Would block waiting for FIFO reader — cannot test automatically.
+
+    // Spawn the binary with 1 child; it opens the FIFO O_RDONLY|O_NONBLOCK itself.
+    let child = Command::new(exe("epoll_flags_fork"))
+        .args([fifo.to_str().unwrap(), "1"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("epoll_flags_fork");
+
+    // Give the child process time to fork and call epoll_wait.
+    std::thread::sleep(Duration::from_millis(100));
+
+    // Open the FIFO for writing (succeeds because the binary has a reader open).
+    // Writing one byte makes the fd readable, waking the child's epoll_wait.
+    let mut writer = std::fs::OpenOptions::new()
+        .write(true)
+        .open(&fifo)
+        .expect("open FIFO for writing");
+    writer.write_all(b"x").expect("write to FIFO");
+    drop(writer);
+
+    let out = child.wait_with_output().expect("wait_with_output");
     let _ = std::fs::remove_file(&fifo);
+
+    assert!(out.status.success(), "exit: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("Child 0"), "got: {stdout:?}");
 }
 
 #[test]

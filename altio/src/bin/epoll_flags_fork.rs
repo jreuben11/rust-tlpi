@@ -164,16 +164,16 @@ fn main() -> Result<()> {
                 };
 
                 let ep_ref = ep.as_ref().or(shared_ep.as_ref()).unwrap();
-                // nix 0.29 Epoll::wait requires a &mut Vec; it must have len > 0 via
-                // resize to avoid passing maxevents=0 (EINVAL). Here we push to grow it.
-                let mut events = Vec::new();
+                // nix 0.29 Epoll::wait takes &mut [EpollEvent] and uses len as maxevents;
+                // an empty Vec (len=0) → EINVAL. Use a fixed array so len > 0.
+                let mut events = [EpollEvent::empty(); 16];
 
                 loop {
                     println!("Child {child_num}: about to epoll_wait()");
-                    ep_ref
+                    let n = ep_ref
                         .wait(&mut events, EpollTimeout::NONE)
                         .expect("epoll_wait");
-                    println!("{}", format_wakeup(child_num, events.len()));
+                    println!("{}", format_wakeup(child_num, n));
 
                     if read_data {
                         // Brief sleep before reading lets multiple children reach epoll_wait
@@ -187,12 +187,11 @@ fn main() -> Result<()> {
                                 println!("{}", format_read_outcome(child_num, None));
                                 break;
                             }
-                            Ok(n) => println!("{}", format_read_outcome(child_num, Some(n))),
+                            Ok(nb) => println!("{}", format_read_outcome(child_num, Some(nb))),
                             Err(e) => println!("Child {child_num}: read failed: {e}"),
                         }
                     }
 
-                    events.clear();
                     if !use_loop {
                         break;
                     }

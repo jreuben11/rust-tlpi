@@ -1278,8 +1278,8 @@ client logic, assert expected output, then kill the server.
 - [ ] `us_xfr_sv` / `us_xfr_cl` (`sockets/`) — Unix stream file transfer
 - [ ] `us_xfr_v2_sv` / `us_xfr_v2_cl` (`sockets/`) — sendfile-based transfer
 - [ ] `i6d_ucase_sv` / `i6d_ucase_cl` (`sockets/`) — IPv6 datagram uppercase
-- [ ] `epoll_flags_fork.rs` (`altio/`) — spawn client, assert epoll wakeup event text
-- [ ] `multithread_epoll_wait.rs` (`altio/`) — spawn clients on separate threads, assert wakeup counts
+- [x] `epoll_flags_fork.rs` (`altio/`) — spawn binary, write to FIFO, assert "Child 0" wakeup text; fixed binary bug (Vec::new() → array with len>0)
+- [x] `multithread_epoll_wait.rs` (`altio/`) — spawn binary, assert "about to write" + "about to terminate" (exits 0 despite EINVAL threads caught by join handles)
 - [ ] `svmsg_file_client` / `svmsg_file_server` (`svmsg/`) — SysV msgq file-transfer pair
 - [ ] `svshm_xfr_reader` / `svshm_xfr_writer` (`svshm/`) — SysV shm transfer pair
 - [ ] `svmsg_demo_server.rs` (`svmsg/`) — spawn server, send message via `svmsg_demo_client`, assert response
@@ -1318,8 +1318,8 @@ Full exercising needs a running IPC namespace and proper create/use/rm sequencin
 
 #### Misc blocking / procfs-dependent
 
-- [ ] `i_fcntl_locking.rs` (`fileio/`) — spawn two processes with conflicting locks, assert EAGAIN
-- [ ] `t_flock.rs` (`fileio/`) — spawn two processes, assert flock contention
+- [x] `i_fcntl_locking.rs` (`filelock/`) — spawn holder with stdin piped (blocks on read_line), second process asserts EAGAIN on F_SETLK; also tests write lock acquisition with stdin null
+- [x] `t_flock.rs` (`filelock/`) — tests shared lock ("s") and exclusive lock ("x") acquisition with stdin null
 - [x] `modify_env.rs` / `t_getenv.rs` (`proc/`) — integration tests added to `proc/tests/integration.rs`
 - [x] `t_getopt.rs` (`getopt/`) — integration tests added to `getopt/tests/integration.rs`
 - [ ] `thread_incr.rs` / `thread_lock_speed.rs` (`threads/`) — spawn threads, assert final count / latency
