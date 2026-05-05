@@ -43,6 +43,7 @@ members  = [
     "loginacct",
     "tty",
     "pty",
+    "shlibs",
 ]
 resolver = "2"
 
@@ -57,9 +58,9 @@ libseccomp  = "0.3"
 landlock    = "0.4"
 io-uring    = "0.7"
 posix-acl   = "1"
-libloading  = "2"
-elf         = "0.7"
-metagoblin  = "0.1"
+libloading  = "0.9"
+elf         = "0.8"
+metagoblin  = "0.10"
 cgroups-rs  = "0.5"
 libc        = "0.2"
 tempfile    = "3"

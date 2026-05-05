@@ -1027,12 +1027,13 @@ Crate: `std::fs` (direct writes), `cgroups-rs` for multi-subsystem; all `[A]`
 ---
 
 ### `shlibs/` — Shared Libraries
-Crate: `libloading`, `elf`, `metagoblin`
+Crate: `libloading`, `elf`
 
-- [ ] `dynload` → `dynload.rs` — `libloading::Library::new` + `Library::get` + drop (dlopen/dlsym/dlclose)
-- [ ] `prog` + `mod1/mod2/mod3` → `prog.rs` + `mod1/` `mod2/` `mod3/` as `cdylib` crates — demonstrate loading versioned shared libraries
-- [ ] ELF inspection demo → `elf_inspect.rs` — parse `.dynamic`, `.dynsym`, `VERDEF`/`VERNEED` from a `.so` using `elf` crate (new)
-- [ ] Symbol version demo → `sym_versions.rs` — iterate `SHT_GNU_VERSYM` with `metagoblin` (new)
+- [x] `dynload` → `dynload.rs` — `libloading::Library::new` + `Library::get` + drop (dlopen/dlsym/dlclose)
+- [ ] `prog` + `mod1/mod2/mod3` → multi-cdylib demo (deferred: requires separate crate build + path resolution)
+- [x] ELF inspection demo → `elf_inspect.rs` — parse `.dynamic`, `.dynsym`, `DT_NEEDED` from a `.so` using `elf` crate
+- [x] Symbol version demo → `sym_versions.rs` — iterate `SHT_GNU_VERNEED` with `elf::symbol_version_table`
+Note: `metagoblin` re-exports `goblin`; `elf` crate used directly for versioning. Updated workspace to `elf = "0.8"`, `metagoblin = "0.10"`, `libloading = "0.9"` (crates.io version corrections).
 
 ---
 

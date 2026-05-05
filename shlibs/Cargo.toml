@@ -1,0 +1,27 @@
+[package]
+name    = "shlibs"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "dynload"
+path = "src/bin/dynload.rs"
+
+[[bin]]
+name = "elf_inspect"
+path = "src/bin/elf_inspect.rs"
+
+[[bin]]
+name = "sym_versions"
+path = "src/bin/sym_versions.rs"
+
+[dependencies]
+libloading = { workspace = true }
+elf        = { workspace = true }
+anyhow     = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
