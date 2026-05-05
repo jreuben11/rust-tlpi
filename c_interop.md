@@ -574,6 +574,168 @@ nix/rustix APIs.
 
 ---
 
+## 36. `libc::kill` ~ Partial replacement
+
+`nix::sys::signal::kill(Pid, Signal)` wraps `kill(2)`.  The pattern
+`libc::kill(libc::getpid(), sig)` is equivalent to `raise(sig)`, already available as
+`nix::sys::signal::raise(Signal)`.
+
+However, real-time signals (`SIGRTMIN + n`) are a dynamic range not representable in nix's
+compile-time `Signal` enum.  Files sending RT signals must keep libc.
+
+**Action**: Replace `libc::kill(libc::getpid(), libc::SIGINT/SIGQUIT/SIGUSR1)` with
+`nix::sys::signal::raise(Signal::SIGINT/…)` in `intquit.rs`, `ouch.rs`, `t_sigwaitinfo.rs`.
+Keep libc in `catch_rtsigs.rs`.
+
+| File | Action |
+|---|---|
+| `signals/src/bin/intquit.rs` | ✓ `raise(Signal::SIGINT)`, `raise(Signal::SIGQUIT)` |
+| `signals/src/bin/ouch.rs` | ✓ `raise(Signal::SIGINT)` × 2 |
+| `signals/src/bin/t_sigwaitinfo.rs` | ✓ `raise(Signal::SIGUSR1)` |
+| `signals/src/bin/catch_rtsigs.rs` | ✗ Keep — `SIGRTMIN()` is a runtime value, not in nix `Signal` |
+
+---
+
+## 37. `libc::waitpid` ~ Partial replacement
+
+`nix::sys::wait::waitpid(Option<Pid>, WaitPidFlag)` wraps `waitpid(2)`.
+- `waitpid(-1, ...)` → `waitpid(None, flag)`
+- `waitpid(pid, ...)` → `waitpid(Some(Pid::from_raw(pid)), flag)`
+
+SysV IPC files use libc throughout; keeping libc for `waitpid` there is consistent.
+
+**Action**: Replace in `procexec/clone3.rs` and `multi_SIGCHLD.rs`.  Keep libc in
+`clone3_pidfd.rs` (raw `i64` pid from `SYS_clone3` needs `as i32` cast) and svsem files.
+
+| File | Action |
+|---|---|
+| `procexec/src/bin/clone3.rs` | ✓ `waitpid(Some(Pid::from_raw(child_pid)), WaitPidFlag::empty())` |
+| `procexec/src/bin/multi_SIGCHLD.rs` | ✓ `waitpid(None, WaitPidFlag::WNOHANG)` |
+| `pidfd/src/bin/clone3_pidfd.rs` | ~ Keep — raw `i64` pid from raw `SYS_clone3` syscall |
+| `svsem/src/bin/binary_sems.rs` | ~ Keep — consistent with surrounding SysV IPC libc usage |
+| `svsem/src/bin/event_flags.rs` | ~ Keep — same |
+| `svsem/src/bin/svsem_demo.rs` | ~ Keep — same |
+
+---
+
+## 38. `libc::getpid()` remaining call sites ~ Partial replacement
+
+§21 covered `pgsjc/` signal handlers; other packages still use `libc::getpid()`.
+`nix::unistd::getpid() -> Pid` is the typed replacement; `.as_raw()` gives the `i32`.
+In signal handlers `libc::getpid()` is async-signal-safe and acceptable; use nix outside
+handlers for consistency.
+
+| File | Context | Action |
+|---|---|---|
+| `inotify/src/bin/dnotify.rs` | Raw `pid_t` passed to `F_SETOWN` fcntl | ~ Keep — fcntl takes raw int; cast from `Pid` is noise |
+| `procpri/src/bin/demo_sched_fifo.rs` | Printed in CPU loop | ✓ `nix::unistd::getpid().as_raw()` |
+| `loginacct/src/bin/utmpx_login.rs` | Assigned to `ut_pid: pid_t` field | ~ Keep — `libc::pid_t` field; direct assignment cleaner |
+| `procexec/src/bin/t_clone.rs` | Reads namespace-visible PID in child | ~ Keep — comment documents intentional libc use for ns PID |
+| `seccomp/src/bin/seccomp_trap_sigsys.rs` | Passed to BPF filter construction | ✓ `nix::unistd::getpid().as_raw()` |
+| `seccomp/src/bin/seccomp_multiarch.rs` | Same | ✓ same |
+| `signals/src/bin/catch_rtsigs.rs` | Inside signal handler + kill arg | ~ Part of §36 pattern; keep as libc (RT signals) |
+| `svsem/src/bin/svsem_demo.rs` | Printed while holding semaphore | ~ Keep — consistent with SysV IPC libc usage |
+
+---
+
+## 39. `libc::getppid()` / `libc::getuid()` remaining call sites ✓ Replace with nix
+
+Two isolated call sites not covered by §19 / §21.
+
+| File | Call | Replacement |
+|---|---|---|
+| `seccomp/src/bin/seccomp_perf.rs` | `libc::getppid()` | `nix::unistd::getppid().as_raw()` |
+| `seccomp/src/bin/seccomp_logging.rs` | `libc::getuid()` | `nix::unistd::getuid().as_raw()` |
+
+---
+
+## 40. `libc::SIGRTMIN()` real-time signal numbers ✗ No replacement
+
+Real-time signals (`SIGRTMIN`–`SIGRTMAX`) have a dynamic range on Linux (the base number
+depends on `__libc_current_sigrtmin` at runtime).  nix's `Signal` enum is a compile-time
+enum and cannot represent RT signal numbers.  `libc::SIGRTMIN()` is a C function returning
+the current base; no Rust equivalent exists.
+
+| File | Usage |
+|---|---|
+| `signals/src/bin/catch_rtsigs.rs` | `libc::SIGRTMIN()`, `libc::SIGRTMIN() + 1` |
+
+---
+
+## 41. `libc::prctl` zero-signal reset ✗ Keep (one call site)
+
+`nix::sys::prctl::set_pdeathsig(Signal)` covers `PR_SET_PDEATHSIG` for real signals.
+Passing `0` (which *clears* the pdeathsig setting) is not representable as a `Signal`.
+The one remaining raw `libc::prctl` call is in test cleanup and cannot use the nix wrapper.
+
+| File | Usage |
+|---|---|
+| `procexec/src/bin/pdeath_signal.rs` (test) | `libc::prctl(libc::PR_SET_PDEATHSIG, 0i32, …)` to clear |
+
+---
+
+## 42. `libc::statvfs64` / `statvfs` ✗ No replacement
+
+rustix exposes `statfs(2)` via `rustix::fs::statfs` (Linux-specific, `f_type`, `f_bsize`).
+It does **not** expose the POSIX `statvfs(3)` API (`f_frsize`, `f_flag` as `ST_RDONLY`
+etc.).  nix 0.29 also has no `statvfs` wrapper.
+
+| File | Usage |
+|---|---|
+| `filesys/src/bin/t_statvfs.rs` | `libc::statvfs64`, `libc::ST_RDONLY`, `libc::ST_NOSUID`, `libc::ST_NODEV`, `libc::ST_NOEXEC` |
+
+---
+
+## 43. Unnamed POSIX semaphores (`sem_init` / `sem_wait` / `sem_post` / `sem_destroy`) ✗ No replacement
+
+nix 0.29 wraps named semaphores (via a `semaphore` feature that was removed) but has no
+wrapper for **unnamed** POSIX semaphores (`sem_init(3)` / `sem_destroy(3)`).  The heap-
+allocated `Box<libc::sem_t>` pattern in `thread_incr_psem_unnamed.rs` is required.
+
+| File | Usage |
+|---|---|
+| `threads/src/bin/thread_incr_psem_unnamed.rs` | `libc::sem_t`, `libc::sem_init`, `libc::sem_wait`, `libc::sem_post`, `libc::sem_destroy` |
+
+---
+
+## 44. Named POSIX semaphores (`sem_open` / `sem_post` / `sem_wait` / `sem_timedwait` / `sem_getvalue` / `sem_close` / `sem_unlink`) ✗ No replacement
+
+nix 0.29–0.31 has no named semaphore wrappers.  The entire `psem/` crate uses libc.
+Platform note: `SEM_FAILED` on Linux/glibc is `NULL` (`(sem_t*)0`), not `(sem_t*)-1`
+(libc crate does not define `SEM_FAILED` for Linux); compare result with `.is_null()`.
+
+| File | Usage |
+|---|---|
+| `psem/src/bin/psem_create.rs` | `libc::sem_open`, `libc::O_CREAT`, `libc::O_EXCL` |
+| `psem/src/bin/psem_post.rs` | `libc::sem_post`, `libc::sem_close` |
+| `psem/src/bin/psem_wait.rs` | `libc::sem_wait`, `libc::sem_close` |
+| `psem/src/bin/psem_trywait.rs` | `libc::sem_trywait`, `libc::sem_close` |
+| `psem/src/bin/psem_timedwait.rs` | `libc::sem_timedwait`, `libc::timespec` |
+| `psem/src/bin/psem_getvalue.rs` | `libc::sem_getvalue` |
+| `psem/src/bin/psem_unlink.rs` | `libc::sem_unlink` |
+| `psem/src/bin/thread_incr_psem.rs` | `libc::sem_open`, `libc::sem_wait`, `libc::sem_post`, `libc::sem_close`, `libc::sem_unlink` |
+
+---
+
+## 45. POSIX message queues ~ Partial replacement
+
+nix 0.29 provides the `mqueue` feature: `mq_open`, `mq_close`, `mq_send`, `mq_receive`,
+`mq_getattr`, `mq_setattr`, `mq_unlink`.  However, `mq_notify(3)` with `SIGEV_THREAD` or
+`SIGEV_SIGNAL` is **absent from nix 0.29** — use `libc::mq_notify` with a manually
+constructed `libc::sigevent`.  nix's `SigevNotify` has no `SigevThread` variant; use a
+custom `#[repr(C)] struct SigeventThread` matching the x86_64 glibc layout.
+
+| File | Status |
+|---|---|
+| `pmsg/src/bin/pmsg_create.rs` | ✓ `nix::mqueue::mq_open` |
+| `pmsg/src/bin/pmsg_send.rs` | ✓ `nix::mqueue::mq_send` |
+| `pmsg/src/bin/pmsg_receive.rs` | ✓ `nix::mqueue::mq_receive` |
+| `pmsg/src/bin/pmsg_getattr.rs` | ✓ `nix::mqueue::mq_getattr` |
+| `pmsg/src/bin/pmsg_unlink.rs` | ✓ `nix::mqueue::mq_unlink` |
+| `pmsg/src/bin/mq_notify_sig.rs` etc. (6 files) | ✗ `libc::mq_notify` — not in nix 0.29 |
+
+---
+
 ## Completed replacements (§5–§19)
 
 The following items from the original action plan have been implemented:
@@ -622,7 +784,7 @@ The following items from the original action plan have been implemented:
 | 18 | `CString` (user lookup) | ✓ Done | `User/Group::from_name(&str)` takes `&str` |
 | 19 | `getppid` | ✓ Done | `nix::unistd::getppid()` |
 | 20 | `libc::pause()` / `alarm()` | ✓ Done | `nix::unistd::pause()` / `alarm::set()` |
-| 21 | `libc::getpid()` / `getpgrp()` / `raise()` | ✓ Done | `nix::unistd::getpid/getpgrp`, `nix::sys::signal::raise` |
+| 21 | `libc::getpid()` / `getpgrp()` / `raise()` | ✓ Done (pgsjc/) | `nix::unistd::getpid/getpgrp`, `nix::sys::signal::raise`; other packages: see §38 |
 | 22 | `libc::signal()` for SIG_DFL/SIG_IGN | ✓ Done | `nix::sys::signal::SigAction` + `SigHandler::SigDfl/SigIgn` |
 | 23 | `libc::sigaction` query-only | ✗ Keep | nix always installs; null-newact query has no nix equivalent |
 | 24 | `libc::__errno_location()` | ✗ Keep | No rustix/nix errno read/write |
@@ -637,3 +799,13 @@ The following items from the original action plan have been implemented:
 | 33 | `libc::clone_args` / `SYS_clone3` | ✗ Keep | clone3(2) not wrapped by any stable Rust crate |
 | 34 | `SYS_process_madvise` | ✗ Keep | process_madvise(2) not in rustix/nix |
 | 35 | `extern "C" fn` signal handler ABI | ✗ Keep | C ABI signature always requires `libc::c_int` |
+| 36 | `libc::kill` with POSIX signals | ~ Partial | `nix::sys::signal::raise(Signal)` for self-kill; keep libc for RT signals (§40) |
+| 37 | `libc::waitpid` | ~ Partial | `nix::sys::wait::waitpid(Option<Pid>, …)` in procexec/pidfd; keep libc in svsem |
+| 38 | `libc::getpid()` remaining call sites | ~ Partial | `nix::unistd::getpid()` outside signal handlers; keep libc inside handlers and SysV files |
+| 39 | `libc::getppid()` / `libc::getuid()` remaining | ✓ Replace | `nix::unistd::getppid/getuid` in seccomp files |
+| 40 | `libc::SIGRTMIN()` real-time signal numbers | ✗ Keep | Dynamic range not in nix `Signal` enum |
+| 41 | `libc::prctl` zero-signal reset | ✗ Keep | nix `set_pdeathsig` requires typed `Signal`; 0 cannot clear via nix |
+| 42 | `libc::statvfs64` | ✗ Keep | rustix exposes `statfs(2)` only; no `statvfs(3)` wrapper anywhere |
+| 43 | Unnamed POSIX semaphores (`sem_init` etc.) | ✗ Keep | No nix 0.29 wrapper |
+| 44 | Named POSIX semaphores (`sem_open` etc.) | ✗ Keep | No nix 0.29–0.31 wrapper; entire psem/ crate uses libc |
+| 45 | POSIX mqueues `mq_open/send/recv` | ✓ Done | `nix::mqueue`; `mq_notify` ✗ Keep — absent from nix 0.29 |
