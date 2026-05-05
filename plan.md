@@ -1142,7 +1142,7 @@ Both branches count toward coverage.
 Wrap the privileged syscall layer behind a `#[cfg_attr(test, mockall::automock)]`
 trait; inject a `MockXxx` in tests.  Production code injects the real impl.
 
-- [ ] `direct_read.rs` (`fileio/`) — `O_DIRECT` + page-aligned buffer setup; mock the read backend
+- [x] `direct_read.rs` (`filebuff/`) — extracted `const aligned_size()` + `format_hex_preview()`; 5 unit tests; mockall not needed
 - [x] `rusage_wait.rs` (`procres/`) — extracted `format_rusage(msg, user_µs, sys_µs)`; 3 unit tests; file kept excluded
 
 ### Skip — job-control / interactive terminal
