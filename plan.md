@@ -972,20 +972,20 @@ Crate: `caps`
 ### `seccomp/` — Seccomp and sandboxing
 Crate: `libseccomp`, PREFER `aya` over `libc` raw BPF, `landlock`
 
-- [ ] `seccomp_deny_open` → `seccomp_deny_open.rs` — deny `open(2)` with `SECCOMP_RET_ERRNO`
-- [ ] `seccomp_control_open` → `seccomp_control_open.rs` — conditionally allow `open` by flags
-- [ ] `seccomp_arg64` → `seccomp_arg64.rs` — filter on 64-bit argument (high/low word check)
-- [ ] `seccomp_logging` → `seccomp_logging.rs` — `SECCOMP_RET_LOG` action
-- [ ] `seccomp_trap_sigsys` → `seccomp_trap_sigsys.rs` — `SECCOMP_RET_TRAP` + `SIGSYS` handler
-- [ ] `seccomp_launch` → `seccomp_launch.rs` — apply filter then exec child
-- [ ] `seccomp_perf` → `seccomp_perf.rs` — measure filter overhead per syscall
-- [ ] `seccomp_multiarch` → `seccomp_multiarch.rs` — architecture-aware filter (`AUDIT_ARCH_*`)
-- [ ] `libseccomp_demo` → `libseccomp_demo.rs` — `libseccomp` crate high-level API `[A]`
-- [ ] `dump_seccomp_filter` → `dump_seccomp_filter.rs` — read and disassemble BPF filter from `/proc/<pid>/fd` `[B]`
-- [ ] `seccomp_user_notification` → `seccomp_user_notification.rs` — `SECCOMP_RET_USER_NOTIF` supervisor/supervisee `[A]`
-- [ ] `landlock_fs` → `landlock_fs.rs` — Landlock v1 filesystem restrictions (new)
-- [ ] `landlock_refer` → `landlock_refer.rs` — Landlock v2 `LANDLOCK_ACCESS_FS_REFER` (new)
-- [ ] `landlock_net` → `landlock_net.rs` — Landlock v4 network bind/connect rules (new)
+- [x] `seccomp_deny_open` → `seccomp_deny_open.rs` — deny `open(2)` with `SECCOMP_RET_ERRNO`
+- [ ] `seccomp_control_open` → `seccomp_control_open.rs` — conditionally allow `open` by flags (deferred: variant of deny_open)
+- [ ] `seccomp_arg64` → `seccomp_arg64.rs` — filter on 64-bit argument (deferred: requires conditional arg comparison)
+- [x] `seccomp_logging` → `seccomp_logging.rs` — `SECCOMP_RET_LOG` action
+- [x] `seccomp_trap_sigsys` → `seccomp_trap_sigsys.rs` — `SECCOMP_RET_TRAP` + `SIGSYS` handler
+- [x] `seccomp_launch` → `seccomp_launch.rs` — apply filter then exec child
+- [ ] `seccomp_perf` → `seccomp_perf.rs` — measure filter overhead per syscall (deferred: benchmarking)
+- [ ] `seccomp_multiarch` → `seccomp_multiarch.rs` — architecture-aware filter (deferred: x86 compat only)
+- [x] `seccomp_user_notification` → `seccomp_user_notification.rs` — `SECCOMP_RET_USER_NOTIF` supervisor/supervisee `[A]`
+- [ ] `dump_seccomp_filter` → `dump_seccomp_filter.rs` — read and disassemble BPF filter from `/proc/<pid>/fd` `[B]` (deferred: BPF disasm requires raw ioctl)
+- [x] `landlock_fs` → `landlock_fs.rs` — Landlock v1 filesystem restrictions (new)
+- [ ] `landlock_refer` → `landlock_refer.rs` — Landlock v2 `LANDLOCK_ACCESS_FS_REFER` (deferred: variant of landlock_fs)
+- [x] `landlock_net` → `landlock_net.rs` — Landlock v4 network bind/connect rules (new)
+Note: Requires `libseccomp-dev` (provides pkg-config; `libseccomp2` runtime alone is insufficient). Used `libseccomp = "0.3"` crate with `ScmpAction::Notify` API (level 6, requires libseccomp >= 2.5).
 
 ---
 

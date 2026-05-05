@@ -1,0 +1,42 @@
+[package]
+name    = "seccomp"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "seccomp_deny_open"
+path = "src/bin/seccomp_deny_open.rs"
+
+[[bin]]
+name = "seccomp_logging"
+path = "src/bin/seccomp_logging.rs"
+
+[[bin]]
+name = "seccomp_trap_sigsys"
+path = "src/bin/seccomp_trap_sigsys.rs"
+
+[[bin]]
+name = "seccomp_launch"
+path = "src/bin/seccomp_launch.rs"
+
+[[bin]]
+name = "seccomp_user_notification"
+path = "src/bin/seccomp_user_notification.rs"
+
+[[bin]]
+name = "landlock_fs"
+path = "src/bin/landlock_fs.rs"
+
+[[bin]]
+name = "landlock_net"
+path = "src/bin/landlock_net.rs"
+
+[dependencies]
+libseccomp = { workspace = true }
+landlock   = { workspace = true }
+nix        = { workspace = true }
+libc       = { workspace = true }
+anyhow     = { workspace = true }

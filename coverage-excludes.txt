@@ -139,3 +139,14 @@ unbuffer\.rs
 t_cap_set_file\.rs
 cap_launcher\.rs
 demo_file_caps\.rs
+
+# --- seccomp / landlock (kernel sandbox; filter loads alter process state) ----
+# seccomp filters are process-global and irreversible; landlock restricts self.
+# Running these in the llvm-cov subprocess would corrupt the test process.
+seccomp_deny_open\.rs
+seccomp_logging\.rs
+seccomp_trap_sigsys\.rs
+seccomp_launch\.rs
+seccomp_user_notification\.rs
+landlock_fs\.rs
+landlock_net\.rs

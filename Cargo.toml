@@ -45,6 +45,7 @@ members  = [
     "pty",
     "shlibs",
     "cap",
+    "seccomp",
 ]
 resolver = "2"
 
