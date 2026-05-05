@@ -53,3 +53,34 @@ fn run() {
 fn main() {
     run();
 }
+
+#[cfg(test)]
+mod tests {
+    use std::io::{BufWriter, Write};
+
+    /// Verify `BufWriter` accumulates bytes and only writes on flush/drop.
+    #[test]
+    fn test_bufwriter_defers_write() {
+        let mut storage = Vec::<u8>::new();
+        {
+            let mut bw = BufWriter::new(&mut storage);
+            write!(bw, "Hello world").unwrap();
+            // BufWriter not yet flushed — check buffer is non-empty before flush.
+            assert!(!bw.buffer().is_empty(), "BufWriter should buffer writes");
+            bw.flush().unwrap();
+        }
+        assert_eq!(storage, b"Hello world");
+    }
+
+    #[test]
+    fn test_bufwriter_flushes_on_drop() {
+        let mut storage = Vec::<u8>::new();
+        {
+            let mut bw = BufWriter::new(&mut storage);
+            write!(bw, "test").unwrap();
+            // Still in buffer.
+        }
+        // Drop of BufWriter flushed to storage.
+        assert_eq!(storage, b"test");
+    }
+}

@@ -13,7 +13,18 @@
 //! Key syscalls: `fork(2)`, `getppid(2)`.
 //!
 //! Usage: `orphan [parent-sleep-secs]`
-use nix::unistd::{ForkResult, fork, getpid, getppid, sleep};
+use nix::unistd::{ForkResult, Pid, fork, getpid, getppid, sleep};
+
+/// Read the `PPid` of process `pid` from its `/proc/<pid>/status` file.
+fn proc_ppid(pid: Pid) -> Option<Pid> {
+    let content = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
+    for line in content.lines() {
+        if let Some(rest) = line.strip_prefix("PPid:\t") {
+            return rest.trim().parse().ok().map(Pid::from_raw);
+        }
+    }
+    None
+}
 
 fn main() {
     let parent_sleep: u32 = std::env::args()
@@ -26,10 +37,11 @@ fn main() {
     // SAFETY: single-threaded; no mutexes held across fork.
     match unsafe { fork() } {
         Ok(ForkResult::Child) => {
-            // Poll getppid() until it changes — signals reparenting.
+            // Poll /proc/<self>/status until PPid changes — confirms reparenting.
+            let self_pid = getpid();
             loop {
-                let ppid = getppid();
-                println!("[child] PID={} PPID={ppid}", std::process::id());
+                let ppid = proc_ppid(self_pid).unwrap_or_else(getppid);
+                println!("[child] PID={self_pid} PPID={ppid}");
                 if ppid != orig_ppid {
                     println!("[child] orphaned — new PPID={ppid}");
                     break;
@@ -52,5 +64,29 @@ fn main() {
             eprintln!("fork: {e}");
             std::process::exit(1);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use nix::unistd::{Pid, getpid, getppid};
+
+    use super::proc_ppid;
+
+    #[test]
+    fn test_proc_ppid_self() {
+        let self_pid = getpid();
+        let ppid_from_proc = proc_ppid(self_pid);
+        let ppid_from_syscall = getppid();
+        assert_eq!(
+            ppid_from_proc,
+            Some(ppid_from_syscall),
+            "proc_ppid should match getppid()"
+        );
+    }
+
+    #[test]
+    fn test_proc_ppid_nonexistent() {
+        assert_eq!(proc_ppid(Pid::from_raw(i32::MAX)), None);
     }
 }

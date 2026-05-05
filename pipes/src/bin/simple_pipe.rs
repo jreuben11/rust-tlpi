@@ -10,13 +10,20 @@
 //!
 //! Usage: `simple_pipe <string>`
 use std::fs::File;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::os::fd::{FromRawFd, IntoRawFd};
 
 use anyhow::{Context, Result, bail};
 use nix::sys::wait::wait;
 use nix::unistd::{ForkResult, fork};
 use rustix::pipe::pipe;
+
+/// Drain all bytes from `reader` until EOF; returns the accumulated bytes.
+fn read_all(reader: &mut impl std::io::Read) -> std::io::Result<Vec<u8>> {
+    let mut buf = Vec::new();
+    reader.read_to_end(&mut buf)?;
+    Ok(buf)
+}
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
@@ -48,8 +55,7 @@ fn main() -> Result<()> {
             unsafe { libc::close(wfd) };
             // SAFETY: rfd is valid and exclusively owned in this child after fork.
             let mut reader = unsafe { File::from_raw_fd(rfd) };
-            let mut buf = Vec::new();
-            reader.read_to_end(&mut buf).expect("read");
+            let buf = read_all(&mut reader).expect("read");
             println!("{}", String::from_utf8_lossy(&buf));
             // SAFETY: _exit avoids running atexit handlers in the child.
             unsafe { libc::_exit(libc::EXIT_SUCCESS) };
@@ -68,5 +74,30 @@ fn main() -> Result<()> {
             wait().context("wait")?;
             Ok(())
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::read_all;
+
+    #[test]
+    fn test_read_all_empty() {
+        let mut cursor = std::io::Cursor::new(b"".to_vec());
+        assert_eq!(read_all(&mut cursor).unwrap(), b"");
+    }
+
+    #[test]
+    fn test_read_all_content() {
+        let data = b"hello pipe\n";
+        let mut cursor = std::io::Cursor::new(data.to_vec());
+        assert_eq!(read_all(&mut cursor).unwrap(), data);
+    }
+
+    #[test]
+    fn test_read_all_binary() {
+        let data: Vec<u8> = (0u8..=255).collect();
+        let mut cursor = std::io::Cursor::new(data.clone());
+        assert_eq!(read_all(&mut cursor).unwrap(), data);
     }
 }

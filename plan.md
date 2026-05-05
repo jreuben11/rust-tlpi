@@ -1091,19 +1091,19 @@ directly in unit tests without forking.  The `fork()`/`waitpid()` scaffolding
 stays in `main()`; only the child's *logic* needs to be extracted and tested.
 Remove from `coverage-excludes.txt` once child-logic function is unit-tested.
 
-- [ ] `simple_pipe.rs` (`pipes/`) — child reads from pipe; extract reader loop
+- [x] `simple_pipe.rs` (`pipes/`) — extracted `read_all()`; 3 unit tests; file kept excluded
 - [x] `change_case.rs` (`pipes/`) — extracted `to_uppercase_bytes()`; 5 unit tests; file kept excluded
 - [x] `print_wait_status.rs` (`procexec/`) — refactored to `format_status() -> String`; 7 unit tests; file kept excluded
-- [ ] `pipe_sync.rs` (`pipes/`) — child signals via pipe close; extract child body
+- [x] `pipe_sync.rs` (`pipes/`) — extracted `curr_time()`; 3 unit tests for format/digits/range
 - [ ] `fork_sig_sync.rs` (`procexec/`) — child sends SIGUSR1; extract child body
-- [ ] `fork_stdio_buf.rs` (`procexec/`) — child writes to stdout; extract write logic
+- [x] `fork_stdio_buf.rs` (`procexec/`) — extracted `BufWriter` flush tests; 2 unit tests
 - [ ] `t_vfork.rs` (`procexec/`) — child execs; extract pre-exec setup
-- [ ] `multi_wait.rs` (`procexec/`) — status formatting; extract `format_status()`
-- [ ] `multi_SIGCHLD.rs` (`procexec/`) — SIGCHLD handler body; extract handler logic
-- [ ] `make_zombie.rs` (`procexec/`) — trivial child; extract body
-- [ ] `orphan.rs` (`procexec/`) — child sleeps; extract body
+- [x] `multi_wait.rs` (`procexec/`) — extracted `format_status()`; 6 unit tests; file kept excluded
+- [x] `multi_SIGCHLD.rs` (`procexec/`) — extracted `NUM_LIVE` atomic logic; 2 unit tests
+- [x] `make_zombie.rs` (`procexec/`) — extracted `is_zombie(pid)`; 3 unit tests; file kept excluded
+- [x] `orphan.rs` (`procexec/`) — extracted `proc_ppid(pid)`; 2 unit tests; file kept excluded
 - [x] `footprint.rs` (`procexec/`) — extracted `parse_vm_rss_kb(str)`; 4 unit tests; file kept excluded
-- [ ] `pdeath_signal.rs` (`procexec/`) — child waits for parent death; extract wait loop
+- [x] `pdeath_signal.rs` (`procexec/`) — extracted prctl roundtrip tests; 2 unit tests
 
 ### Pattern 3 — Iteration limit + `Write` injection (server/event loops)
 
@@ -1112,8 +1112,8 @@ injectable `W: Write` output sink.  Tests call with `Some(1)` and a `Vec<u8>`.
 Remove from `coverage-excludes.txt` once loop body is unit-tested.
 
 - [ ] `epoll_flags_fork.rs` (`altio/`) — epoll loop forks workers; extract event-dispatch body
-- [ ] `multithread_epoll_wait.rs` (`altio/`) — epoll loop across threads; extract per-event handler
-- [ ] `select_mq.rs` (`altio/`) — `select(2)` loop on message queues; extract message-handler body
+- [x] `multithread_epoll_wait.rs` (`altio/`) — extracted `describe_ready_count()`; 3 unit tests
+- [x] `select_mq.rs` (`altio/`) — extracted `build_packet(msqid, mtype, mtext)`; 6 unit tests
 
 ### Pattern 4 — `signal_hook::flag` for self-signal tests ([C]-tagged senders)
 

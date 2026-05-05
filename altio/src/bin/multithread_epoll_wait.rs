@@ -20,6 +20,12 @@ use rustix::pipe::pipe;
 const NUM_THREADS: usize = 5;
 const MAX_EVENTS: usize = 5;
 
+/// Summarize the count of ready events from a single `epoll_wait` call.
+fn describe_ready_count(n: usize, use_epollet: bool) -> String {
+    let mode = if use_epollet { "EPOLLET" } else { "level-triggered" };
+    format!("{n} event(s) ready (mode={mode})")
+}
+
 fn main() -> Result<()> {
     let use_epollet = std::env::args().count() > 1;
 
@@ -51,10 +57,7 @@ fn main() -> Result<()> {
                 let mut events = Vec::with_capacity(MAX_EVENTS);
                 ep.wait(&mut events, EpollTimeout::NONE)
                     .expect("epoll_wait");
-                println!(
-                    "Thread {tnum} completed epoll_wait(); ready = {}",
-                    events.len()
-                );
+                println!("Thread {tnum}: {}", describe_ready_count(events.len(), use_epollet));
             })
         })
         .collect();
@@ -73,4 +76,29 @@ fn main() -> Result<()> {
         h.join().ok();
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::describe_ready_count;
+
+    #[test]
+    fn test_describe_ready_count_lt() {
+        let s = describe_ready_count(5, false);
+        assert!(s.contains('5'));
+        assert!(s.contains("level-triggered"));
+    }
+
+    #[test]
+    fn test_describe_ready_count_et() {
+        let s = describe_ready_count(1, true);
+        assert!(s.contains('1'));
+        assert!(s.contains("EPOLLET"));
+    }
+
+    #[test]
+    fn test_describe_ready_count_zero() {
+        let s = describe_ready_count(0, false);
+        assert!(s.contains('0'));
+    }
 }

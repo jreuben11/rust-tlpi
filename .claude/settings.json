@@ -39,6 +39,11 @@
       "Bash(chmod +x *)",
       "Bash(printf *)",
       "Bash(zellij action *)",
+      "Bash(CARGO_TARGET_DIR=/tmp/rust-tlpi-target cargo *)",
+      "Bash(CARGO_TARGET_DIR=/tmp/rust-tlpi-target-sockets cargo *)",
+      "Bash(cargo metadata *)",
+      "Bash(git checkout *)",
+      "Bash(llvm-mca *)",
       "Edit",
       "Write"
     ],

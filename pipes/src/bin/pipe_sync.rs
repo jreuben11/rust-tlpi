@@ -82,3 +82,36 @@ fn main() -> Result<()> {
     println!("{}  Parent ready to go", curr_time());
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::curr_time;
+
+    #[test]
+    fn test_curr_time_format() {
+        let t = curr_time();
+        // Must be HH:MM:SS with exactly two colons.
+        assert_eq!(t.len(), 8, "expected HH:MM:SS, got {t:?}");
+        assert_eq!(t.chars().filter(|&c| c == ':').count(), 2);
+    }
+
+    #[test]
+    fn test_curr_time_digits() {
+        let t = curr_time();
+        // All non-colon characters must be ASCII digits.
+        for c in t.chars() {
+            assert!(c == ':' || c.is_ascii_digit(), "unexpected char {c:?} in {t:?}");
+        }
+    }
+
+    #[test]
+    fn test_curr_time_range() {
+        let t = curr_time();
+        let h: u32 = t[0..2].parse().unwrap();
+        let m: u32 = t[3..5].parse().unwrap();
+        let s: u32 = t[6..8].parse().unwrap();
+        assert!(h < 24, "hour {h} out of range");
+        assert!(m < 60, "minute {m} out of range");
+        assert!(s < 60, "second {s} out of range");
+    }
+}

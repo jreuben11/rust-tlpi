@@ -34,6 +34,19 @@ struct MsgBuf {
     mtext: [u8; MAX_MTEXT],
 }
 
+/// Build a fixed-header + variable-body packet for the parent to parse.
+/// Layout: `[msqid:i32][mlen:i32][mtype:i64][mtext:mlen bytes]`
+fn build_packet(msqid: libc::c_int, mtype: libc::c_long, mtext: &[u8]) -> Vec<u8> {
+    let mlen = mtext.len();
+    let mut pkt = vec![0u8; HEADER_SIZE + mlen];
+    pkt[0..4].copy_from_slice(&msqid.to_ne_bytes());
+    // mlen is at most MAX_MTEXT (400), fits in i32.
+    pkt[4..8].copy_from_slice(&i32::try_from(mlen).unwrap_or(400).to_ne_bytes());
+    pkt[8..16].copy_from_slice(&mtype.to_ne_bytes());
+    pkt[HEADER_SIZE..HEADER_SIZE + mlen].copy_from_slice(mtext);
+    pkt
+}
+
 fn child_monitor(msqid: libc::c_int, write_raw: i32) {
     let mut msg: MaybeUninit<MsgBuf> = MaybeUninit::uninit();
     loop {
@@ -49,14 +62,8 @@ fn child_monitor(msqid: libc::c_int, write_raw: i32) {
         let msg = unsafe { msg.assume_init_ref() };
         let mlen = msg_len.cast_unsigned();
 
-        // Serialise the message into a length-prefixed packet so the parent can read
-        // the fixed-size header first and then the variable-length body in a second read.
-        let mut pkt = vec![0u8; HEADER_SIZE + mlen];
-        pkt[0..4].copy_from_slice(&msqid.to_ne_bytes());
-        // mlen is at most MAX_MTEXT (400), always within i32 range.
-        pkt[4..8].copy_from_slice(&i32::try_from(mlen).unwrap_or(400).to_ne_bytes());
-        pkt[8..16].copy_from_slice(&msg.mtype.to_ne_bytes());
-        pkt[HEADER_SIZE..HEADER_SIZE + mlen].copy_from_slice(&msg.mtext[..mlen]);
+        // Serialise the message into a length-prefixed packet for the parent.
+        let pkt = build_packet(msqid, msg.mtype, &msg.mtext[..mlen]);
 
         // A single write of up to PIPE_BUF bytes is atomic; our max packet is
         // HEADER_SIZE + MAX_MTEXT = 416 bytes < 4096, so no interleaving can occur.
@@ -152,5 +159,51 @@ fn main() -> Result<()> {
                 String::from_utf8_lossy(&mtext)
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{HEADER_SIZE, build_packet};
+
+    #[test]
+    fn test_build_packet_size() {
+        let pkt = build_packet(42, 1, b"hello");
+        assert_eq!(pkt.len(), HEADER_SIZE + 5);
+    }
+
+    #[test]
+    fn test_build_packet_msqid_field() {
+        let pkt = build_packet(99, 7, b"");
+        let msqid = i32::from_ne_bytes(pkt[0..4].try_into().unwrap());
+        assert_eq!(msqid, 99);
+    }
+
+    #[test]
+    fn test_build_packet_mlen_field() {
+        let pkt = build_packet(1, 2, b"abcde");
+        let mlen = i32::from_ne_bytes(pkt[4..8].try_into().unwrap());
+        assert_eq!(mlen, 5);
+    }
+
+    #[test]
+    fn test_build_packet_mtype_field() {
+        let pkt = build_packet(1, 42, b"x");
+        let mtype = i64::from_ne_bytes(pkt[8..16].try_into().unwrap());
+        assert_eq!(mtype, 42);
+    }
+
+    #[test]
+    fn test_build_packet_mtext_body() {
+        let pkt = build_packet(1, 1, b"hello");
+        assert_eq!(&pkt[HEADER_SIZE..], b"hello");
+    }
+
+    #[test]
+    fn test_build_packet_empty_mtext() {
+        let pkt = build_packet(5, 3, b"");
+        assert_eq!(pkt.len(), HEADER_SIZE);
+        let mlen = i32::from_ne_bytes(pkt[4..8].try_into().unwrap());
+        assert_eq!(mlen, 0);
     }
 }

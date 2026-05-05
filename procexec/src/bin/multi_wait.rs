@@ -13,8 +13,23 @@
 //! Usage: `multi_wait <sleep-time>...`
 use anyhow::Result;
 use nix::errno::Errno;
-use nix::sys::wait::wait;
+use nix::sys::wait::{WaitStatus, wait};
 use nix::unistd::{ForkResult, fork, sleep};
+
+/// Format a `WaitStatus` into a human-readable one-line description.
+fn format_status(status: WaitStatus) -> String {
+    match status {
+        WaitStatus::Exited(pid, code) => format!("child {pid} exited, status={code}"),
+        WaitStatus::Signaled(pid, sig, core) => format!(
+            "child {pid} killed by signal {sig:?}{}",
+            if core { " (core dumped)" } else { "" }
+        ),
+        WaitStatus::Stopped(pid, sig) => format!("child {pid} stopped by {sig:?}"),
+        WaitStatus::Continued(pid) => format!("child {pid} continued"),
+        WaitStatus::StillAlive => "no child changed state (WNOHANG)".to_owned(),
+        _ => "unrecognised wait status".to_owned(),
+    }
+}
 
 fn main() -> Result<()> {
     let sleep_times: Vec<u32> = std::env::args()
@@ -51,10 +66,7 @@ fn main() -> Result<()> {
         match wait() {
             Ok(status) => {
                 num_reaped += 1;
-                println!(
-                    "wait() returned child PID={:?} (reaped={num_reaped})",
-                    status.pid()
-                );
+                println!("wait() → {} (reaped={num_reaped})", format_status(status));
             }
             Err(Errno::ECHILD) => {
                 println!("No more children - bye!");
@@ -64,4 +76,51 @@ fn main() -> Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use nix::sys::signal::Signal;
+    use nix::sys::wait::WaitStatus;
+    use nix::unistd::Pid;
+
+    use super::format_status;
+
+    fn pid(n: i32) -> Pid {
+        Pid::from_raw(n)
+    }
+
+    #[test]
+    fn test_format_status_exited_zero() {
+        assert_eq!(format_status(WaitStatus::Exited(pid(1), 0)), "child 1 exited, status=0");
+    }
+
+    #[test]
+    fn test_format_status_exited_nonzero() {
+        assert_eq!(format_status(WaitStatus::Exited(pid(5), 42)), "child 5 exited, status=42");
+    }
+
+    #[test]
+    fn test_format_status_signaled_no_core() {
+        let s = format_status(WaitStatus::Signaled(pid(9), Signal::SIGTERM, false));
+        assert_eq!(s, "child 9 killed by signal SIGTERM");
+    }
+
+    #[test]
+    fn test_format_status_signaled_core() {
+        let s = format_status(WaitStatus::Signaled(pid(3), Signal::SIGABRT, true));
+        assert_eq!(s, "child 3 killed by signal SIGABRT (core dumped)");
+    }
+
+    #[test]
+    fn test_format_status_stopped() {
+        let s = format_status(WaitStatus::Stopped(pid(7), Signal::SIGSTOP));
+        assert!(s.contains("stopped"));
+    }
+
+    #[test]
+    fn test_format_status_still_alive() {
+        let s = format_status(WaitStatus::StillAlive);
+        assert!(s.contains("WNOHANG"));
+    }
 }

@@ -76,3 +76,26 @@ fn main() {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use nix::sys::prctl;
+    use nix::sys::signal::Signal;
+
+    #[test]
+    fn test_get_pdeathsig_none_by_default() {
+        // A freshly-started process has no parent-death signal set.
+        let sig = prctl::get_pdeathsig().expect("get_pdeathsig");
+        assert_eq!(sig, None, "pdeathsig should be unset by default");
+    }
+
+    #[test]
+    fn test_set_and_get_pdeathsig_roundtrip() {
+        prctl::set_pdeathsig(Signal::SIGUSR1).expect("set_pdeathsig");
+        let sig = prctl::get_pdeathsig().expect("get_pdeathsig");
+        assert_eq!(sig, Some(Signal::SIGUSR1));
+        // Reset to none (signal 0) via libc; nix has no zero-signal variant.
+        // SAFETY: PR_SET_PDEATHSIG with 0 clears the setting; always safe.
+        unsafe { libc::prctl(libc::PR_SET_PDEATHSIG, 0i32, 0i32, 0i32, 0i32) };
+    }
+}

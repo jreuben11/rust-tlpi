@@ -17,7 +17,14 @@
 use anyhow::Result;
 use nix::sys::signal::Signal;
 use nix::sys::wait::waitpid;
-use nix::unistd::{ForkResult, fork};
+use nix::unistd::{ForkResult, Pid, fork};
+
+/// Return true if the process with the given PID is currently in zombie state.
+fn is_zombie(pid: Pid) -> bool {
+    let path = format!("/proc/{pid}/status");
+    std::fs::read_to_string(&path)
+        .is_ok_and(|s| s.contains("Z (zombie)") || s.contains("Z (Zombie)"))
+}
 
 fn main() -> Result<()> {
     println!("Parent PID={}", std::process::id());
@@ -36,16 +43,13 @@ fn main() -> Result<()> {
 
     // Poll /proc until the child appears as a zombie; the child has just called
     // _exit() so this should complete in microseconds.
-    let status_path = format!("/proc/{child}/status");
     for _ in 0..1000 {
-        if let Ok(content) = std::fs::read_to_string(&status_path) {
-            if content.contains("Z (zombie)") || content.contains("Z (Zombie)") {
-                println!("Child (PID={child}) is now a zombie");
-                break;
-            }
-        } else {
-            // /proc entry gone — child was already reaped somehow.
+        if is_zombie(child) {
+            println!("Child (PID={child}) is now a zombie");
             break;
+        }
+        if !std::path::Path::new(&format!("/proc/{child}")).exists() {
+            break; // /proc entry gone — child was already reaped somehow.
         }
         // Brief yield to allow the child's _exit to complete.
         std::thread::yield_now();
@@ -59,4 +63,31 @@ fn main() -> Result<()> {
     waitpid(child, None).map_err(|e| anyhow::anyhow!("waitpid: {e}"))?;
     println!("Zombie (PID={child}) reaped");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use nix::unistd::Pid;
+
+    use super::is_zombie;
+
+    #[test]
+    fn test_is_zombie_self_is_not() {
+        // The current process is running, not a zombie.
+        let pid = Pid::from_raw(std::process::id().try_into().unwrap());
+        assert!(!is_zombie(pid));
+    }
+
+    #[test]
+    fn test_is_zombie_nonexistent_pid() {
+        // PID 0 is the kernel idle task and has no /proc entry readable as a process.
+        // Any non-existent PID should return false.
+        assert!(!is_zombie(Pid::from_raw(i32::MAX)));
+    }
+
+    #[test]
+    fn test_is_zombie_init_is_not() {
+        // PID 1 (init/systemd) is never a zombie.
+        assert!(!is_zombie(Pid::from_raw(1)));
+    }
 }

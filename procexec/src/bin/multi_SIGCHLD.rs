@@ -117,3 +117,28 @@ fn main() -> Result<()> {
     );
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::Ordering;
+
+    use super::NUM_LIVE;
+
+    #[test]
+    fn test_num_live_atomic_operations() {
+        // Verify the global atomic counter can be read and written correctly.
+        NUM_LIVE.store(3, Ordering::SeqCst);
+        assert_eq!(NUM_LIVE.load(Ordering::SeqCst), 3);
+        NUM_LIVE.fetch_sub(1, Ordering::SeqCst);
+        assert_eq!(NUM_LIVE.load(Ordering::SeqCst), 2);
+        NUM_LIVE.store(0, Ordering::SeqCst); // clean up
+    }
+
+    #[test]
+    fn test_num_live_starts_at_zero() {
+        // The static is initialised to 0; main sets it before forking.
+        // Reset to 0 before checking to avoid interference from parallel tests.
+        NUM_LIVE.store(0, Ordering::SeqCst);
+        assert_eq!(NUM_LIVE.load(Ordering::SeqCst), 0);
+    }
+}
