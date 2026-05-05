@@ -26,8 +26,7 @@ fn run() -> Result<()> {
     println!("Filter loaded: getuid(2) will be logged to kernel audit ring");
 
     // Trigger the logged syscall.
-    // SAFETY: getuid(2) is always safe to call; the filter logs it without blocking.
-    let uid = unsafe { libc::getuid() };
+    let uid = nix::unistd::getuid();
     println!("getuid() = {uid}  (check dmesg/auditd for seccomp log entry)");
 
     Ok(())

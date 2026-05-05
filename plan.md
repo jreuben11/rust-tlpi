@@ -1343,6 +1343,38 @@ Full exercising needs a running IPC namespace and proper create/use/rm sequencin
 
 ---
 
+### Phase 4 — libc → nix/rustix replacements (from c_interop.md audit)
+
+Actionable items where `libc::` calls can be replaced with nix/rustix equivalents.
+Items marked ✗ in c_interop.md are kept as-is (runtime values, unsupported APIs, etc.).
+
+#### §36 — `libc::kill(getpid(), sig)` → `nix::sys::signal::raise(Signal)`
+
+- [x] `signals/src/bin/intquit.rs` — replaced with `raise(Signal::SIGINT/SIGQUIT)`
+- [x] `signals/src/bin/ouch.rs` — replaced with `raise(Signal::SIGINT)`
+- [x] `signals/src/bin/t_sigwaitinfo.rs` — replaced with `raise(Signal::SIGUSR1)`
+- (keep `libc` in `catch_rtsigs.rs` — uses `SIGRTMIN()` dynamic runtime value; §40 ✗ Keep)
+
+#### §37 — `libc::waitpid` → `nix::sys::wait::waitpid`
+
+- [x] `procexec/src/bin/clone3.rs` — replaced with `nix::sys::wait::waitpid(Some(Pid::from_raw(child_pid)), None)?`
+- (keep `libc` in `multi_SIGCHLD.rs` signal handler — `libc::waitpid` must stay async-signal-safe; `main()` already uses nix waitpid)
+- (keep `libc` in `clone3_pidfd.rs` — raw syscall context; keep in `svsem/` — SysV IPC)
+
+#### §38 — `libc::getpid()` → `nix::unistd::getpid().as_raw()`
+
+- [x] `procpri/src/bin/demo_sched_fifo.rs` — replaced with `getpid().as_raw()`
+- [x] `seccomp/src/bin/seccomp_trap_sigsys.rs` — replaced with `nix::unistd::getpid().as_raw()` (full path to avoid shadowing by local `getpid` ScmpSyscall var)
+- (keep `libc` in `seccomp_multiarch.rs` — `libc::getpid()` intentionally bypasses glibc cache to observe seccomp interception; pedagogically essential)
+- (keep `libc` in `dnotify.rs`, `utmpx_login.rs`, `t_clone.rs`, svsem files, signal handlers)
+
+#### §39 — `libc::getppid()` / `libc::getuid()` → nix equivalents
+
+- [x] `seccomp/src/bin/seccomp_perf.rs` — replaced with `nix::unistd::getppid()`
+- [x] `seccomp/src/bin/seccomp_logging.rs` — replaced with `nix::unistd::getuid()` (full path to avoid shadowing by local `getuid` ScmpSyscall var)
+
+---
+
 ### Phase 3 — Permanently blocked (no container workaround)
 
 These cannot be meaningfully tested even in a privileged container without additional

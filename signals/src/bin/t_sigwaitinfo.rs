@@ -10,8 +10,9 @@
 //! Correct usage: block the target signal first (same as for `signalfd`);
 //! otherwise the default action or handler fires before `sigwaitinfo` can run.
 //!
-//! Key syscalls: `sigprocmask(2)`, `sigwaitinfo(2)`, `kill(2)`.
+//! Key syscalls: `sigprocmask(2)`, `sigwaitinfo(2)`, `raise(3)`.
 use anyhow::Result;
+use nix::sys::signal::{Signal, raise};
 
 fn main() -> Result<()> {
     // Block SIGUSR1 so the self-send is pending until sigwaitinfo collects it.
@@ -25,8 +26,8 @@ fn main() -> Result<()> {
     }
 
     println!("SIGUSR1 blocked; self-sending…");
-    // kill to self with blocked SIGUSR1: the signal is queued as pending.
-    unsafe { libc::kill(libc::getpid(), libc::SIGUSR1) };
+    // raise with blocked SIGUSR1: the signal is queued as pending.
+    raise(Signal::SIGUSR1).map_err(|e| anyhow::anyhow!("raise: {e}"))?;
 
     let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
     // sigwaitinfo blocks until a signal in `mask` is pending, atomically dequeues

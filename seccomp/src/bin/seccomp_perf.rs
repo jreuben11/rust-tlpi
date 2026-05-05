@@ -26,6 +26,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result};
 use libseccomp::{ScmpAction, ScmpFilterContext, ScmpSyscall};
+use nix::unistd::getppid;
 
 const DEFAULT_N: u64 = 500_000;
 
@@ -34,8 +35,7 @@ const DEFAULT_N: u64 = 500_000;
 fn bench_getppid(n: u64) -> u64 {
     let start = Instant::now();
     for _ in 0..n {
-        // SAFETY: getppid is a pure query syscall with no side effects.
-        let _ = unsafe { libc::getppid() };
+        let _ = getppid();
     }
     u64::try_from(start.elapsed().as_nanos()).unwrap_or(u64::MAX)
 }

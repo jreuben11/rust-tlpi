@@ -52,8 +52,7 @@ fn run() -> Result<()> {
 
     println!("Filter loaded: getpid(2) → SIGSYS");
     // Trigger the trap — SIGSYS handler will run instead of the real syscall.
-    // SAFETY: getpid(2) is read-only; even if it goes to the signal handler, safe.
-    let pid = unsafe { libc::getpid() };
+    let pid = nix::unistd::getpid().as_raw();
     println!("getpid() returned {pid} (via signal handler or kernel default)");
 
     Ok(())

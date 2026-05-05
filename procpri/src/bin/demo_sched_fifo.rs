@@ -14,7 +14,7 @@
 use std::mem::MaybeUninit;
 
 use nix::sched::{CpuSet, sched_setaffinity};
-use nix::unistd::{ForkResult, Pid, fork};
+use nix::unistd::{ForkResult, Pid, fork, getpid};
 use rustix::process::{Resource, Rlimit, setrlimit};
 
 const CSEC_STEP: i64 = 25; // CPU centiseconds between status messages.
@@ -35,7 +35,7 @@ fn cpu_centisecs() -> i64 {
 // cs values are in 0..=300 range, well within f64's precision.
 #[allow(clippy::cast_precision_loss)]
 fn use_cpu(label: &str) {
-    let pid = unsafe { libc::getpid() };
+    let pid = getpid().as_raw();
     let mut prev_step = 0i64;
     let mut prev_sec = 0i64;
 

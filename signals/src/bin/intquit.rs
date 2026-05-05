@@ -14,7 +14,7 @@
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use anyhow::Result;
-use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, sigaction};
+use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, raise, sigaction};
 
 static INT_COUNT: AtomicU32 = AtomicU32::new(0);
 static QUIT_COUNT: AtomicU32 = AtomicU32::new(0);
@@ -50,12 +50,10 @@ fn main() -> Result<()> {
     install(Signal::SIGINT, int_handler)?;
     install(Signal::SIGQUIT, quit_handler)?;
 
-    // kill(pid, sig) delivers the signal synchronously when pid == getpid():
-    // the kernel marks the signal pending and the scheduler delivers it before
-    // returning to userspace — so the handler runs *inside* this call on Linux.
-    // SAFETY: getpid/kill are always safe.
-    unsafe { libc::kill(libc::getpid(), libc::SIGINT) };
-    unsafe { libc::kill(libc::getpid(), libc::SIGQUIT) };
+    // raise(sig) is equivalent to kill(getpid(), sig): delivers the signal to
+    // the current thread synchronously before returning to userspace.
+    raise(Signal::SIGINT).map_err(|e| anyhow::anyhow!("raise SIGINT: {e}"))?;
+    raise(Signal::SIGQUIT).map_err(|e| anyhow::anyhow!("raise SIGQUIT: {e}"))?;
 
     println!(
         "INT={} QUIT={}",

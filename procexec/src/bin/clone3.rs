@@ -21,6 +21,8 @@
 use std::os::fd::FromRawFd as _;
 
 use anyhow::Result;
+use nix::sys::wait::waitpid;
+use nix::unistd::Pid;
 
 fn run() -> Result<()> {
     // [A]-tag guard: clone3 with CLONE_PIDFD is best run in an isolated container.
@@ -87,9 +89,8 @@ fn run() -> Result<()> {
 
     // waitpid reaps the zombie; the pidfd keeps the child's kernel slot alive until
     // we close it, enabling safe operations like pidfd_send_signal even after exit.
-    let mut status: libc::c_int = 0;
-    // SAFETY: child_pid is the valid PID returned by clone3 for our direct child.
-    unsafe { libc::waitpid(child_pid, &raw mut status, 0) };
+    waitpid(Some(Pid::from_raw(child_pid)), None)
+        .map_err(|e| anyhow::anyhow!("waitpid: {e}"))?;
 
     // Dropping the OwnedFd closes the pidfd, releasing the kernel reference.
     drop(pidfd);

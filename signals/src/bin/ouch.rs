@@ -11,7 +11,7 @@
 //!
 //! Key syscalls: `sigaction(2)`, `kill(2)`, `getpid(2)`.
 use anyhow::Result;
-use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, sigaction};
+use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, raise, sigaction};
 
 extern "C" fn sigint_handler(_: libc::c_int) {
     const MSG: &[u8] = b"Caught SIGINT\n";
@@ -30,9 +30,8 @@ fn main() -> Result<()> {
         .map_err(|e| anyhow::anyhow!("sigaction: {e}"))?;
 
     println!("Sending SIGINT (handler installed)...");
-    // SAFETY: getpid() and kill() are always safe.
-    // kill(getpid(), SIGINT): self-delivery; handler runs before kill returns.
-    unsafe { libc::kill(libc::getpid(), libc::SIGINT) };
+    // raise(SIGINT): self-delivery; handler runs before raise returns.
+    raise(Signal::SIGINT).map_err(|e| anyhow::anyhow!("raise: {e}"))?;
 
     // SIG_IGN tells the kernel to discard the signal without any notification.
     // Unlike a handler, SIG_IGN survives across exec() (SIG_DFL is restored by exec).
@@ -40,8 +39,8 @@ fn main() -> Result<()> {
     unsafe { sigaction(Signal::SIGINT, &ignore_sa) }
         .map_err(|e| anyhow::anyhow!("sigaction(SIG_IGN): {e}"))?;
     println!("Sending SIGINT (ignored)...");
-    // This kill returns immediately; no handler runs and no termination occurs.
-    unsafe { libc::kill(libc::getpid(), libc::SIGINT) };
+    // raise returns immediately; no handler runs and no termination occurs.
+    raise(Signal::SIGINT).map_err(|e| anyhow::anyhow!("raise: {e}"))?;
 
     // SIG_DFL restores the kernel's built-in behaviour for this signal.
     // We deliberately do NOT send SIGINT after restoring SIG_DFL to avoid
