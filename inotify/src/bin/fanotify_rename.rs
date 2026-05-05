@@ -43,9 +43,11 @@ fn main() -> Result<()> {
     let fan = Fanotify::init(init_flags, EventFFlags::O_RDONLY | EventFFlags::O_LARGEFILE)
         .context("fanotify_init (requires CAP_SYS_ADMIN; FAN_REPORT_FID)")?;
 
+    // FAN_RENAME is mutually exclusive with FAN_MOVED_FROM/FAN_MOVED_TO — combining them
+    // in the same mark returns EINVAL. Use FAN_RENAME alone for the single unified event.
     fan.mark(
         MarkFlags::FAN_MARK_ADD | MarkFlags::FAN_MARK_MOUNT,
-        MaskFlags::FAN_RENAME | MaskFlags::FAN_MOVED_FROM | MaskFlags::FAN_MOVED_TO,
+        MaskFlags::FAN_RENAME,
         None,
         Some(mount_point.as_str()),
     )

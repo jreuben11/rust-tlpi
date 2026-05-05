@@ -129,8 +129,10 @@ fn test_fanotify_pidfd_monitors_mount() {
 fn test_fanotify_errors_monitors_mount() {
     assert!(std::env::var("TLPI_ALLOW_DESTRUCTIVE").is_ok());
     // overlayfs (Docker's default) doesn't support FAN_FS_ERROR; use /dev/shm (tmpfs).
+    // -n 0: exit immediately after setup — FAN_FS_ERROR events require real fs errors;
+    // we can only verify that fanotify_init + fanotify_mark succeed without blocking.
     let out = Command::new(env!("CARGO_BIN_EXE_fanotify_errors"))
-        .args(["-n", "1", "/dev/shm"])
+        .args(["-n", "0", "/dev/shm"])
         .output()
         .expect("fanotify_errors");
     assert!(
