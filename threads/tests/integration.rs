@@ -59,10 +59,10 @@ fn thread_incr_spinlock_exact_count() {
 
 #[test]
 fn thread_incr_psem_exact_count() {
-    let out = Command::new(env!("CARGO_BIN_EXE_thread_incr_psem"))
+    let out = Command::new(env!("CARGO_BIN_EXE_thread_incr_psem_unnamed"))
         .arg("10000")
         .output()
-        .expect("thread_incr_psem failed");
+        .expect("thread_incr_psem_unnamed failed");
     assert!(out.status.success(), "status: {:?}", out.status);
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("glob = 20000"), "stdout: {stdout}");

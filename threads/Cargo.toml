@@ -31,7 +31,7 @@ name = "thread_incr_spinlock"
 path = "src/bin/thread_incr_spinlock.rs"
 
 [[bin]]
-name = "thread_incr_psem"
+name = "thread_incr_psem_unnamed"
 path = "src/bin/thread_incr_psem.rs"
 
 [[bin]]
