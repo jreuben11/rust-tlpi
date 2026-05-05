@@ -44,6 +44,7 @@ members  = [
     "tty",
     "pty",
     "shlibs",
+    "cap",
 ]
 resolver = "2"
 

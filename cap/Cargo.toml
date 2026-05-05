@@ -1,0 +1,49 @@
+[package]
+name    = "cap"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "cap_functions"
+path = "src/bin/cap_functions.rs"
+
+[[bin]]
+name = "cap_text"
+path = "src/bin/cap_text.rs"
+
+[[bin]]
+name = "t_cap_get_pid"
+path = "src/bin/t_cap_get_pid.rs"
+
+[[bin]]
+name = "t_cap_get_file"
+path = "src/bin/t_cap_get_file.rs"
+
+[[bin]]
+name = "t_cap_set_file"
+path = "src/bin/t_cap_set_file.rs"
+
+[[bin]]
+name = "view_cap_xattr"
+path = "src/bin/view_cap_xattr.rs"
+
+[[bin]]
+name = "demo_file_caps"
+path = "src/bin/demo_file_caps.rs"
+
+[[bin]]
+name = "cap_launcher"
+path = "src/bin/cap_launcher.rs"
+
+[dependencies]
+caps    = { workspace = true }
+rustix  = { workspace = true }
+nix     = { workspace = true }
+libc    = { workspace = true }
+anyhow  = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

@@ -134,3 +134,8 @@ pty_master_open_bsd\.rs
 pty_fork\.rs
 script\.rs
 unbuffer\.rs
+
+# --- cap (privileged — require CAP_SETFCAP / CAP_NET_BIND_SERVICE / root) ----
+t_cap_set_file\.rs
+cap_launcher\.rs
+demo_file_caps\.rs

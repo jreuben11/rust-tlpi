@@ -957,14 +957,14 @@ Crate: `rustix::pty`, `rustix::termios`
 ### `cap/` — Linux Capabilities
 Crate: `caps`
 
-- [ ] `cap_functions` → `cap_functions.rs` — `cap_get_proc`, `cap_set_proc` helpers
-- [ ] `cap_text` → `cap_text.rs` — `cap_to_text`, `cap_from_text` round-trip
-- [ ] `t_cap_get_pid` → `t_cap_get_pid.rs` — display capabilities of target PID
-- [ ] `t_cap_get_file` → `t_cap_get_file.rs` — `cap_get_file(3)` file capabilities
-- [ ] `t_cap_set_file` → `t_cap_set_file.rs` — `cap_set_file(3)` set file capabilities `[A]`
-- [ ] `view_cap_xattr` → `view_cap_xattr.rs` — read `security.capability` xattr directly
-- [ ] `demo_file_caps` → `demo_file_caps.rs` — demonstrate file capability inheritance `[A]`
-- [ ] `cap_launcher` → `cap_launcher.rs` — raise ambient capabilities and exec `[A]`
+- [x] `cap_functions` → `cap_functions.rs` — `cap_get_proc`, `cap_set_proc` helpers
+- [x] `cap_text` → `cap_text.rs` — `cap_to_text`, `cap_from_text` round-trip
+- [x] `t_cap_get_pid` → `t_cap_get_pid.rs` — display capabilities of target PID
+- [x] `t_cap_get_file` → `t_cap_get_file.rs` — `cap_get_file(3)` file capabilities
+- [x] `t_cap_set_file` → `t_cap_set_file.rs` — `cap_set_file(3)` set file capabilities `[A]`
+- [x] `view_cap_xattr` → `view_cap_xattr.rs` — read `security.capability` xattr directly
+- [x] `demo_file_caps` → `demo_file_caps.rs` — demonstrate file capability inheritance `[A]`
+- [x] `cap_launcher` → `cap_launcher.rs` — raise ambient capabilities and exec `[A]`
 - [ ] `check_password_caps` → `check_password_caps.rs` — authenticate using `CAP_DAC_READ_SEARCH` `[A]`
 
 ---
