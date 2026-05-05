@@ -238,5 +238,15 @@ seccomp_logging\.rs
 seccomp_trap_sigsys\.rs
 seccomp_launch\.rs
 seccomp_user_notification\.rs
+seccomp_multiarch\.rs
 landlock_fs\.rs
 landlock_net\.rs
+landlock_refer\.rs
+
+# --- namespaces: new container-unblocked binaries (fork/exec + CAP_SYS_ADMIN) ---
+multi_pidns\.rs
+userns_setns_test\.rs
+time_namespace\.rs
+
+# --- cgroups: fork_bomb (forks until pids.max; needs restricted cgroup) -------
+fork_bomb\.rs

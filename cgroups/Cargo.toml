@@ -30,6 +30,11 @@ path = "src/bin/cgroup_freeze.rs"
 name = "oom_group"
 path = "src/bin/oom_group.rs"
 
+[[bin]]
+name = "fork_bomb"
+path = "src/bin/fork_bomb.rs"
+
 [dependencies]
 anyhow  = { workspace = true }
 libc    = { workspace = true }
+nix     = { workspace = true }

@@ -46,10 +46,15 @@ path = "src/bin/seccomp_arg64.rs"
 name = "landlock_refer"
 path = "src/bin/landlock_refer.rs"
 
+[[bin]]
+name = "seccomp_multiarch"
+path = "src/bin/seccomp_multiarch.rs"
+
 [dependencies]
 libseccomp = { workspace = true }
 landlock   = { workspace = true }
 nix        = { workspace = true }
 libc       = { workspace = true }
 anyhow     = { workspace = true }
+rustix     = { workspace = true }
 tempfile   = { workspace = true }

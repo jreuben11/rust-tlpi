@@ -34,6 +34,18 @@ path = "src/bin/ns_run.rs"
 name = "unshare"
 path = "src/bin/unshare.rs"
 
+[[bin]]
+name = "multi_pidns"
+path = "src/bin/multi_pidns.rs"
+
+[[bin]]
+name = "userns_setns_test"
+path = "src/bin/userns_setns_test.rs"
+
+[[bin]]
+name = "time_namespace"
+path = "src/bin/time_namespace.rs"
+
 [dependencies]
 rustix  = { workspace = true }
 nix     = { workspace = true }

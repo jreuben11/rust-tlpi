@@ -979,7 +979,7 @@ Crate: `libseccomp`, PREFER `aya` over `libc` raw BPF, `landlock`
 - [x] `seccomp_trap_sigsys` → `seccomp_trap_sigsys.rs` — `SECCOMP_RET_TRAP` + `SIGSYS` handler
 - [x] `seccomp_launch` → `seccomp_launch.rs` — apply filter then exec child
 - [ ] `seccomp_perf` → `seccomp_perf.rs` — measure filter overhead per syscall (deferred: benchmarking)
-- [ ] `seccomp_multiarch` → `seccomp_multiarch.rs` — architecture-aware filter (deferred: x86 compat only)
+- [x] `seccomp_multiarch` → `seccomp_multiarch.rs` — architecture-aware filter for x86/x86_64 dual-mode `[A]`
 - [x] `seccomp_user_notification` → `seccomp_user_notification.rs` — `SECCOMP_RET_USER_NOTIF` supervisor/supervisee `[A]`
 - [ ] `dump_seccomp_filter` → `dump_seccomp_filter.rs` — read and disassemble BPF filter from `/proc/<pid>/fd` `[B]` (deferred: BPF disasm requires raw ioctl)
 - [x] `landlock_fs` → `landlock_fs.rs` — Landlock v1 filesystem restrictions (new)
@@ -999,7 +999,7 @@ Crate: `rustix::process`, `libc`; all `[A]`
 - [ ] `orphan` → `orphan.rs` — orphaned process inside PID namespace (deferred: already in procexec)
 - [x] `simple_init` → `simple_init.rs` — minimal init process for PID namespace (reap zombies)
 - [ ] `pidns_init_sleep` → `pidns_init_sleep.rs` — long-running init placeholder `[A]` (deferred: variant of simple_init)
-- [ ] `multi_pidns` → `multi_pidns.rs` — nested PID namespaces `[A]` (deferred: needs container)
+- [x] `multi_pidns` → `multi_pidns.rs` — nested PID namespaces `[A]`
 - [x] `ns_child_exec` → `ns_child_exec.rs` — clone into multiple namespaces then exec `[A]`
 - [ ] `ns_exec` → `ns_exec.rs` — exec into existing namespace via `setns` `[A]` (deferred: variant of ns_run)
 - [x] `ns_run` → `ns_run.rs` — run command in namespace (like `nsenter(1)`) `[A]`
@@ -1008,8 +1008,8 @@ Crate: `rustix::process`, `libc`; all `[A]`
 - [ ] `t_setns_userns` → `t_setns_userns.rs` — `setns(2)` into user namespace `[A]` (deferred: variant of ns_run)
 - [ ] `userns_child_exec` → `userns_child_exec.rs` — create user namespace + uid/gid map + exec `[A]` (deferred: covered by demo_userns)
 - [ ] `cred_launcher` → `cred_launcher.rs` — credential switching within namespace `[A]` (deferred: complex cap interaction)
-- [ ] `userns_setns_test` → `userns_setns_test.rs` — verify setns restrictions `[A]` (deferred: needs container)
-- [ ] `time_namespace` → `time_namespace.rs` — `CLONE_NEWTIME` + timens_offsets (5.6, new) `[A]` (deferred: CLONE_NEWTIME needs kernel 5.6)
+- [x] `userns_setns_test` → `userns_setns_test.rs` — verify setns restrictions `[A]`
+- [x] `time_namespace` → `time_namespace.rs` — `CLONE_NEWTIME` + timens_offsets (5.6, new) `[A]`
 
 ---
 
@@ -1018,7 +1018,7 @@ Crate: `std::fs` (direct writes), `cgroups-rs` for multi-subsystem; all `[A]`
 
 - [x] `view_v2_cgroups` → `view_v2_cgroups.rs` — walk and display cgroup v2 hierarchy
 - [x] `alloc_mem` → `alloc_mem.rs` — allocate memory to test `memory.max` limit `[A]`
-- [ ] `fork_bomb` → `fork_bomb.rs` — fork until `pids.max` stops it `[A]` (deferred: disruptive)
+- [x] `fork_bomb` → `fork_bomb.rs` — fork until `pids.max` stops it `[A]`
 - [x] `psi_monitor` → `psi_monitor.rs` — read `memory.pressure`/`cpu.pressure`/`io.pressure` (new)
 - [x] `cgroup_kill` → `cgroup_kill.rs` — write to `cgroup.kill` (5.14, new) `[A]`
 - [x] `cgroup_freeze` → `cgroup_freeze.rs` — write to `cgroup.freeze` (5.2, new) `[A]`
