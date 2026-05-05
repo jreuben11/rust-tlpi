@@ -258,5 +258,17 @@ dump_seccomp_filter\.rs
 # --- namespaces: cred_launcher (setresuid/execvp; alters process creds) -------
 cred_launcher\.rs
 
+# --- namespaces: deferred variants (fork/exec + namespace creation [A]) --------
+# hostname: sethostname requires CAP_SYS_ADMIN; destructive test gated
+hostname\.rs
+# pidns_init_sleep: infinite loop (init placeholder); never exits under llvm-cov
+pidns_init_sleep\.rs
+# ns_exec / t_setns_userns / userns_child_exec: setns/unshare alter namespace state
+ns_exec\.rs
+t_setns_userns\.rs
+userns_child_exec\.rs
+# ns_capable: caps query only; no run() exercised; unit tests cover the helpers
+ns_capable\.rs
+
 # --- shlibs: prog (runtime dlopen from external path; requires built .so) -----
 prog\.rs

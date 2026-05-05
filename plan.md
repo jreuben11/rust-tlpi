@@ -1003,19 +1003,19 @@ Crate: `rustix::process`, `libc`; all `[A]`
 
 - [x] `demo_uts_namespaces` → `demo_uts_namespaces.rs` — `CLONE_NEWUTS` hostname isolation
 - [x] `demo_userns` → `demo_userns.rs` — `CLONE_NEWUSER` UID/GID mapping
-- [ ] `hostname` → `hostname.rs` — `sethostname(2)` inside UTS namespace (deferred: variant of demo_uts)
+- [x] `hostname` → `hostname.rs` — `sethostname(2)` inside UTS namespace
 - [x] `show_creds` → `show_creds.rs` — display UID/GID/caps inside namespace
 - [ ] `orphan` → `orphan.rs` — orphaned process inside PID namespace (deferred: already in procexec)
 - [x] `simple_init` → `simple_init.rs` — minimal init process for PID namespace (reap zombies)
-- [ ] `pidns_init_sleep` → `pidns_init_sleep.rs` — long-running init placeholder `[A]` (deferred: variant of simple_init)
+- [x] `pidns_init_sleep` → `pidns_init_sleep.rs` — long-running init placeholder `[A]` (non-exit init loop; reaps zombies with WNOHANG)
 - [x] `multi_pidns` → `multi_pidns.rs` — nested PID namespaces `[A]`
 - [x] `ns_child_exec` → `ns_child_exec.rs` — clone into multiple namespaces then exec `[A]`
-- [ ] `ns_exec` → `ns_exec.rs` — exec into existing namespace via `setns` `[A]` (deferred: variant of ns_run)
+- [x] `ns_exec` → `ns_exec.rs` — exec into existing namespace via explicit `/proc/<pid>/ns/<type>` paths (companion to `ns_run`) `[A]`
 - [x] `ns_run` → `ns_run.rs` — run command in namespace (like `nsenter(1)`) `[A]`
-- [ ] `ns_capable` → `ns_capable.rs` — check capabilities inside namespace (deferred: variant of show_creds)
+- [x] `ns_capable` → `ns_capable.rs` — display all five capability sets inside a namespace
 - [x] `unshare` → `unshare.rs` — `unshare(2)` (like `unshare(1)`) `[A]`
-- [ ] `t_setns_userns` → `t_setns_userns.rs` — `setns(2)` into user namespace `[A]` (deferred: variant of ns_run)
-- [ ] `userns_child_exec` → `userns_child_exec.rs` — create user namespace + uid/gid map + exec `[A]` (deferred: covered by demo_userns)
+- [x] `t_setns_userns` → `t_setns_userns.rs` — `setns(2)` into user namespace; verifies descendant-only rule `[A]`
+- [x] `userns_child_exec` → `userns_child_exec.rs` — create user namespace + uid/gid map + exec `[A]`
 - [x] `cred_launcher` → `cred_launcher.rs` — credential switching within namespace `[A]`
   - API: `nix::unistd::setresgid(gid,gid,gid)` then `setresuid(uid,uid,uid)` (both confirmed in nix 0.29), `nix::unistd::execvp`
   - CLI: `cred_launcher [-u UID] [-g GID] [-v] -- cmd [args...]`; `-v` prints effective UID/GID/caps (copy pattern from `cap_launcher.rs`)
@@ -1168,3 +1168,180 @@ trait; inject a `MockXxx` in tests.  Production code injects the real impl.
 `demo_SIGFPE.rs` — require a real controlling terminal or session leader.
 `portable-pty` gives subprocess coverage only (not direct instrumentation).
 Keep `#[ignore]` + `TLPI_ALLOW_DESTRUCTIVE=1` guard; do not attempt extraction.
+
+---
+
+## Container Isolation Testing Checklist
+
+Tracks every `#[ignore]` destructive test and every `coverage-excludes.txt` category,
+noting whether it can be validated inside a privileged container and what action is needed.
+
+Container commands:
+```bash
+just container-build                                  # build rust-tlpi:latest Docker image
+just container-test                                   # unprivileged run — cargo nextest run --workspace
+just container-test-privileged                        # privileged run — includes --include-ignored
+```
+
+The Dockerfile and justfile targets already exist; the image has NOT yet been built or run.
+
+---
+
+### Phase 0 — Infrastructure smoke test
+
+- [ ] Run `just container-build` and verify the image builds clean
+- [ ] Run `just container-test` (unprivileged) — all non-ignored tests must pass
+- [ ] Run `just container-test-privileged` (privileged) — establishes baseline before individual phases
+
+**Bug to fix before `--include-ignored` is safe:**
+
+- [ ] `pipes/tests/fifo_seqnum.rs` — `test_fifo_seqnum_client_gets_sequence` has `#[ignore]` but no
+  `TLPI_ALLOW_DESTRUCTIVE` guard; `--include-ignored` will run it and it will **fail** because no
+  server process is started. Either start the server within the test or add the guard + bail.
+
+---
+
+### Phase 1 — Group A: existing `TLPI_ALLOW_DESTRUCTIVE`-guarded `#[ignore]` tests
+
+These tests are already correctly guarded. They just need to be run in a privileged container
+with `TLPI_ALLOW_DESTRUCTIVE=1 cargo nextest run --workspace --include-ignored`.
+
+#### cap (`cap/`)
+- [ ] `test_demo_file_caps_destructive` — sets file capabilities via `cap_set_file`
+- [ ] `test_cap_launcher_destructive` — execve with reduced cap set
+- [ ] `test_check_password_caps_destructive` — reads shadow file (CAP_DAC_READ_SEARCH)
+- [ ] `test_t_cap_set_file_destructive` — writes cap xattr to file
+
+#### cgroups (`cgroups/`)
+- [ ] `test_alloc_mem_destructive` — allocates memory to trigger OOM event
+- [ ] `test_cgroup_kill_destructive` — kills processes via cgroup.kill
+- [ ] `test_cgroup_freeze_destructive` — freezes cgroup via cgroup.freeze
+- [ ] `test_oom_group_destructive` — sets memory.oom.group and triggers OOM
+
+#### filesys (`filesys/`)
+- [ ] `test_t_mount_destructive` — bind-mount requires CAP_SYS_ADMIN
+- [ ] `test_t_umount_destructive` — umount2 requires CAP_SYS_ADMIN
+
+#### namespaces (`namespaces/`)
+- [ ] `test_demo_uts_namespaces_destructive` — CLONE_NEWUTS namespace
+- [ ] `test_demo_userns_destructive` — CLONE_NEWUSER namespace
+- [ ] `test_ns_child_exec_destructive` — fork+exec in new namespace
+- [ ] `test_cred_launcher_destructive` — setresuid/setresgid drop privileges then execvp
+- [ ] `test_multi_pidns_destructive` — nested PID namespaces
+- [ ] `test_time_namespace_destructive` — CLONE_NEWTIME namespace (Linux 5.6+)
+
+#### seccomp (`seccomp/`)
+- [ ] `test_seccomp_perf_full_run` — loads irreversible seccomp filter
+- [ ] `test_dump_seccomp_filter_live` — ptrace attach/detach (CAP_SYS_PTRACE)
+
+#### procexec (`procexec/`)
+- [ ] `test_t_clone_destructive` — CLONE flags
+- [ ] `test_clone3_destructive` — clone3(2) with `clone_args`
+
+#### login accounting / syslog
+- [ ] `test_utmpx_login_destructive` — writes to utmp/wtmp (requires privilege)
+- [ ] `test_t_syslog_destructive` — openlog/syslog/closelog
+
+---
+
+### Phase 2 — New integration tests needed
+
+These correspond to `coverage-excludes.txt` categories where the binary itself can run
+in a container but no test currently exercises the `run()` function end-to-end.
+
+#### [C]-tagged (require a running target process as CLI arg)
+
+Each of these can be tested by spawning the target binary as a child, letting it wait,
+sending the signal/fd operation, and asserting the exit status or output.
+
+- [ ] `sig_sender.rs` (`signals/`) — spawn a sleep child, call `send_signals(child_pid, signal, count)`, verify delivery
+- [ ] `t_sigqueue.rs` (`signals/`) — spawn a signal-catching child, sigqueue to it, assert rt data received
+- [ ] `t_kill.rs` (`signals/`) — spawn child, send kill, assert WIFSIGNALED
+- [ ] `pidfd_send_signal.rs` (`pidfd/`) — open pidfd on child, send signal through it, verify delivery
+- [ ] `dnotify.rs` (`inotify/`) — set DN_MODIFY on a tmpdir, create a file in it, verify SIGIO
+
+#### Server-loop binaries
+
+For each client/server pair: spawn server as `Command`, wait for it to bind, run the
+client logic, assert expected output, then kill the server.
+
+- [ ] `fifo_seqnum` (`pipes/`) — start server, then run `fifo_seqnum_cl`, assert sequence numbers
+- [ ] `is_seqnum_sv` / `is_seqnum_cl` (`sockets/`) — Unix stream sequence server + client
+- [ ] `is_seqnum_v2_sv` / `is_seqnum_v2_cl` (`sockets/`) — v2 variant with SO_REUSEADDR
+- [ ] `is_echo_sv` / `is_echo_cl` (`sockets/`) — echo server (SOCK_STREAM)
+- [ ] `is_echo_v2_sv` / `is_echo_v2_cl` (`sockets/`) — v2 echo with multi-client
+- [ ] `id_echo_sv` / `id_echo_cl` (`sockets/`) — SOCK_DGRAM echo (UDP-style)
+- [ ] `ud_ucase_sv` / `ud_ucase_cl` (`sockets/`) — Unix datagram uppercase server
+- [ ] `us_xfr_sv` / `us_xfr_cl` (`sockets/`) — Unix stream file transfer
+- [ ] `us_xfr_v2_sv` / `us_xfr_v2_cl` (`sockets/`) — sendfile-based transfer
+- [ ] `i6d_ucase_sv` / `i6d_ucase_cl` (`sockets/`) — IPv6 datagram uppercase
+- [ ] `epoll_flags_fork.rs` (`altio/`) — spawn client, assert epoll wakeup event text
+- [ ] `multithread_epoll_wait.rs` (`altio/`) — spawn clients on separate threads, assert wakeup counts
+- [ ] `svmsg_file_client` / `svmsg_file_server` (`svmsg/`) — SysV msgq file-transfer pair
+- [ ] `svshm_xfr_reader` / `svshm_xfr_writer` (`svshm/`) — SysV shm transfer pair
+- [ ] `svmsg_demo_server.rs` (`svmsg/`) — spawn server, send message via `svmsg_demo_client`, assert response
+
+#### pmsg notify (blocking signal/thread notification)
+
+Each `mq_notify_*` binary blocks waiting for a message arrival event. Test by spawning
+the binary, sending a message via `mq_send`, and asserting the binary exits.
+
+- [ ] `mq_notify_sig.rs` — SIGEV_SIGNAL notification
+- [ ] `mq_notify_siginfo.rs` — SIGEV_SIGNAL with SI_MESGQ siginfo
+- [ ] `mq_notify_sigwaitinfo.rs` — sigwaitinfo-based notification
+- [ ] `mq_notify_thread.rs` — SIGEV_THREAD notification
+- [ ] `mq_notify_via_signal.rs` — signal-driven variant
+- [ ] `mq_notify_via_thread.rs` — thread-pool variant
+
+#### Privileged binaries (run fine in container with CAP_* or root)
+
+- [ ] `acct_on.rs` (`misc/`) — enables BSD process accounting (CAP_SYS_PACCT)
+- [ ] `demo_sched_fifo.rs` (`procpri/`) — SCHED_FIFO policy (CAP_SYS_NICE)
+- [ ] `fanotify_basic.rs` / `fanotify_pidfd.rs` / `fanotify_errors.rs` / `fanotify_rename.rs` (`inotify/`) — fanotify mark (CAP_SYS_ADMIN)
+- [ ] `t_mount.rs` / `t_umount.rs` (`filesys/`) — mount/umount2 (CAP_SYS_ADMIN)
+- [ ] `mseal.rs` — kernel ≥ 6.10 required; **skip** (host kernel is 6.8; container shares kernel)
+- [ ] `check_password.rs` — reads `/etc/shadow` directly; either add shadow entry in container or mock
+- [ ] `check_password_caps.rs` (`cap/`) — CAP_DAC_READ_SEARCH path
+
+#### SysV IPC create/rm utilities
+
+These are excluded because tests only cover the trivial "print usage" branch (~25-32%).
+Full exercising needs a running IPC namespace and proper create/use/rm sequencing.
+
+- [ ] `svsem_create` / `svsem_rm` / `svsem_bad_init` (`svsem/`) — integration test: create, manipulate, delete
+- [ ] `svmsg_create` / `svmsg_rm` (`svmsg/`) — integration test: create, send, receive, delete
+- [ ] `svshm_create` / `svshm_rm` / `svshm_lock` / `svshm_unlock` (`svshm/`) — integration test with attach/detach
+
+#### Misc blocking / procfs-dependent
+
+- [ ] `i_fcntl_locking.rs` (`fileio/`) — spawn two processes with conflicting locks, assert EAGAIN
+- [ ] `t_flock.rs` (`fileio/`) — spawn two processes, assert flock contention
+- [ ] `modify_env.rs` / `t_getenv.rs` / `t_getopt.rs` (`env/`) — these are simple; consider removing exclusion entirely
+- [ ] `thread_incr.rs` / `thread_lock_speed.rs` (`threads/`) — spawn threads, assert final count / latency
+- [ ] `futex_waitv.rs` (`threads/`) — spawn waiter + waker threads, assert wakeup
+- [ ] `prod_no_condvar.rs` (`threads/`) — producer/consumer without condvar, assert termination
+- [ ] `t_uname.rs` / `procfs_user_exe.rs` (`sysinfo/`) — already minimal; consider removing exclusion
+- [ ] `t_fpathconf.rs` / `t_sysconf.rs` (`syslim/`) — `sysconf` returns kernel constants; extract tested
+- [ ] `psi_monitor.rs` (`cgroups/`) — opens `/proc/pressure/cpu`; spawn + send close signal after read
+
+#### shlibs (dlopen from built .so)
+
+- [ ] `dynload.rs` / `elf_inspect.rs` (`shlibs/`) — already produce `.so` in `target/debug/`; pass libdir as arg; remove exclusion once container test confirmed
+- [ ] `prog.rs` (`shlibs/`) — same; already has skip-if-not-built test; add `container-test` step that pre-builds and exercises full run
+
+---
+
+### Phase 3 — Permanently blocked (no container workaround)
+
+These cannot be meaningfully tested even in a privileged container without additional
+infrastructure that is disproportionate to implement:
+
+| Binary / category | Why blocked |
+|---|---|
+| `mseal.rs` | Requires kernel ≥ 6.10; host and container share the same kernel (6.8) |
+| PTY binaries (`pty_master_open`, `pty_fork`, `script`, `unbuffer`) | Require a real PTY master/slave pair; `portable-pty` or `expect` tooling needed |
+| Job-control / terminal (`catch_SIGHUP`, `disc_SIGHUP`, `handling_SIGTSTP`, `job_mon`, `orphaned_pgrp_SIGHUP`, `t_setsid`, `demo_sigio`, `self_pipe`, `demo_SIGFPE`) | Require session leader context and a controlling terminal |
+| `check_password.rs` / `no_echo.rs` / `new_intr.rs` / `demo_SIGWINCH.rs` | Terminal-dependent I/O; `no_echo`/`new_intr` require `tcgetattr` on real tty |
+| `tty_functions.rs` / `test_tty_functions.rs` / tty lib | `tty_set_cbreak`/`tty_set_raw` require `tcgetattr` on a real tty fd |
+| `utmpx_login.rs` / `dump_utmpx.rs` / `view_lastlog.rs` | Require `/var/run/utmp` and `/var/log/lastlog` with real login records |
+| llvm inlining artifacts (`daemon.rs`, `error.rs`, `ename.rs`, `time.rs`) | Coverage inflation from compiler inlining; not a runtime test issue |

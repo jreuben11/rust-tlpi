@@ -700,6 +700,7 @@ name = "namespaces"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "caps",
  "libc",
  "nix",
  "rustix",
