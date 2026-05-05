@@ -21,9 +21,11 @@ fn main() -> Result<()> {
     // `O_TMPFILE` creates an unlinked anonymous inode in the given directory;
     // it is never visible in the filesystem and is automatically deleted when
     // all file descriptions referencing it are closed.
+    // Use /dev/shm (tmpfs) instead of /tmp: overlayfs (Docker default storage
+    // driver) does not implement the vfs tmpfile operation, returning EOPNOTSUPP.
     let mut file = std::fs::File::from(
         open(
-            "/tmp",
+            "/dev/shm",
             OFlags::RDWR | OFlags::TMPFILE,
             Mode::from_raw_mode(0o600),
         )

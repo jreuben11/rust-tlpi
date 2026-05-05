@@ -51,6 +51,7 @@ container-build:
 # Non-destructive tests inside Docker (CI default — no extra privileges)
 container-test: container-build
     docker run --rm \
+        --security-opt seccomp=unconfined \
         -v "$(pwd)":/workspace:z \
         -v rust-tlpi-target:/workspace/target \
         rust-tlpi-test:latest \

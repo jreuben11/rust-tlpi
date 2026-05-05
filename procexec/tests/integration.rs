@@ -189,9 +189,10 @@ fn t_execlp_runs() {
     let out = Command::new(env!("CARGO_BIN_EXE_t_execlp"))
         .output()
         .expect("t_execlp failed");
-    // execvp of printenv should succeed; USER may be empty in CI but printenv
-    // exits 0 even when the variable is unset.
+    // execvp of echo always exits 0.
     assert!(out.status.success(), "status: {:?}", out.status);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("hello from execlp"), "stdout: {stdout}");
 }
 
 #[test]

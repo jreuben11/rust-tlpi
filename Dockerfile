@@ -37,6 +37,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpam0g-dev \
     # Coverage tooling (cargo-llvm-cov uses llvm-profdata / llvm-cov)
     llvm-18 \
+    # /etc/services (needed by getservbyname tests)
+    netbase \
     # Debugging / manual inspection inside container
     iproute2 procps strace \
     # Linux kernel headers (raw ioctl constants)
