@@ -37,56 +37,56 @@ library (error types, daemon helpers, ename tables).
 
 | Member | TLPI Chapter(s) | Binaries | Primary crates |
 |---|---|---:|---|
-| `tlpi_common` | shared library | — | `rustix`, `nix`, `thiserror` |
-| `getopt` | §20 getopt | 1 | `rustix` |
-| `fileio` | §4–5 File I/O | 9 | `rustix`, `nix` |
-| `filebuff` | §13 Buffering | 5 | `rustix`, `nix` |
-| `filelock` | §55 File locking | 4 | `rustix`, `nix` |
-| `files` | §15 File metadata | 7 | `rustix` |
-| `dirs_links` | §18 Directories & links | 8 | `rustix`, `nix` |
-| `xattr` | §16 Extended attributes | 2 | `rustix` |
-| `mmap` | §49 Memory-mapped files | 6 | `rustix` |
-| `memalloc` | §7 Memory allocation | 1 | `rustix` |
-| `vmem` | §50 Virtual memory | 4 | `rustix` |
-| `proc` | §6 Process environment | 9 | `rustix` |
-| `proccred` | §9 Process credentials | 1 | `rustix` |
-| `users_groups` | §8 Users & groups | 4 | `nix` |
-| `procexec` | §24–28 fork/exec/wait | 33 | `rustix`, `nix` |
-| `sysinfo` | §11–12 System info | 3 | `rustix` |
-| `signals` | §20–22 Signals | 19 | `nix`, `rustix` |
-| `time` | §10 Time & clocks | 6 | `rustix`, `libc` |
-| `timers` | §23 POSIX timers | 11 | `rustix`, `nix`, `libc` |
-| `pgsjc` | §34 Process groups & sessions | 6 | `rustix`, `nix` |
-| `altio` | §63 Multiplexed I/O | 8 | `nix`, `rustix` |
-| `acl` | §17 POSIX ACLs | 2 | `posix-acl` |
-| `io_uring` | §63 io_uring | 5 | `io-uring`, `libc` |
-| `sockets` | §56–61 Sockets | 31 | `rustix`, `nix` |
-| `pipes` | §44 Pipes & FIFOs | 7 | `rustix`, `nix` |
-| `pidfd` | §22 pidfds | 5 | `rustix`, `nix`, `libc` |
-| `procpri` | §35 Scheduling & priority | 6 | `nix`, `libc` |
-| `procres` | §36 Resource limits | 5 | `rustix` |
-| `progconc` | §30 POSIX semaphores (unnamed) | 1 | `libc` |
-| `daemons` | §37 Daemons | 4 | `rustix`, `libc` |
-| `threads` | §29–33 POSIX threads | 20 | `std::thread`, `std::sync`, `libc` |
-| `inotify` | §19 inotify / fanotify | 8 | `nix`, `rustix` |
-| `svipc` | §45 SysV IPC overview | 2 | `libc` |
-| `svmsg` | §46 SysV message queues | 9 | `libc` |
-| `svsem` | §47 SysV semaphores | 11 | `libc` |
-| `svshm` | §48 SysV shared memory | 9 | `libc` |
-| `pmsg` | §52 POSIX message queues | 11 | `nix`, `libc` |
-| `psem` | §53 POSIX semaphores (named) | 8 | `libc` |
-| `pshm` | §54 POSIX shared memory | 4 | `rustix` |
-| `loginacct` | §40 Login accounting | 3 | `libc` |
-| `tty` | §62 Terminals | 6 | `nix`, `libc` |
-| `pty` | §64 Pseudoterminals | 5 | `rustix`, `libc` |
-| `shlibs` | §41–42 Shared libraries | 4 | `libloading`, `elf`, `metagoblin` |
-| `cap` | §39 Capabilities | 9 | `caps` |
-| `seccomp` | §63 Seccomp / Landlock | 13 | `libseccomp`, `landlock` |
-| `namespaces` | §28 Linux namespaces | 17 | `rustix`, `nix` |
-| `cgroups` | §49 cgroups v2 | 7 | `cgroups-rs`, `rustix` |
-| `filesys` | §14 Filesystems | 7 | `rustix`, `libc` |
-| `vdso` | §3 vDSO | 1 | `libc` |
-| `syslim` | §11 System limits | 2 | `nix` |
+| [`tlpi_common`](tlpi_common/README.md) | shared library | — | `rustix`, `nix`, `thiserror` |
+| [`getopt`](getopt/README.md) | §20 getopt | 1 | `rustix` |
+| [`fileio`](fileio/README.md) | §4–5 File I/O | 9 | `rustix`, `nix` |
+| [`filebuff`](filebuff/README.md) | §13 Buffering | 5 | `rustix`, `nix` |
+| [`filelock`](filelock/README.md) | §55 File locking | 4 | `rustix`, `nix` |
+| [`files`](files/README.md) | §15 File metadata | 7 | `rustix` |
+| [`dirs_links`](dirs_links/README.md) | §18 Directories & links | 8 | `rustix`, `nix` |
+| [`xattr`](xattr/README.md) | §16 Extended attributes | 2 | `rustix` |
+| [`mmap`](mmap/README.md) | §49 Memory-mapped files | 6 | `rustix` |
+| [`memalloc`](memalloc/README.md) | §7 Memory allocation | 1 | `rustix` |
+| [`vmem`](vmem/README.md) | §50 Virtual memory | 4 | `rustix` |
+| [`proc`](proc/README.md) | §6 Process environment | 9 | `rustix` |
+| [`proccred`](proccred/README.md) | §9 Process credentials | 1 | `rustix` |
+| [`users_groups`](users_groups/README.md) | §8 Users & groups | 4 | `nix` |
+| [`procexec`](procexec/README.md) | §24–28 fork/exec/wait | 33 | `rustix`, `nix` |
+| [`sysinfo`](sysinfo/README.md) | §11–12 System info | 3 | `rustix` |
+| [`signals`](signals/README.md) | §20–22 Signals | 19 | `nix`, `rustix` |
+| [`time`](time/README.md) | §10 Time & clocks | 6 | `rustix`, `libc` |
+| [`timers`](timers/README.md) | §23 POSIX timers | 11 | `rustix`, `nix`, `libc` |
+| [`pgsjc`](pgsjc/README.md) | §34 Process groups & sessions | 6 | `rustix`, `nix` |
+| [`altio`](altio/README.md) | §63 Multiplexed I/O | 8 | `nix`, `rustix` |
+| [`acl`](acl/README.md) | §17 POSIX ACLs | 2 | `posix-acl` |
+| [`io_uring`](io_uring/README.md) | §63 io_uring | 5 | `io-uring`, `libc` |
+| [`sockets`](sockets/README.md) | §56–61 Sockets | 31 | `rustix`, `nix` |
+| [`pipes`](pipes/README.md) | §44 Pipes & FIFOs | 7 | `rustix`, `nix` |
+| [`pidfd`](pidfd/README.md) | §22 pidfds | 5 | `rustix`, `nix`, `libc` |
+| [`procpri`](procpri/README.md) | §35 Scheduling & priority | 6 | `nix`, `libc` |
+| [`procres`](procres/README.md) | §36 Resource limits | 5 | `rustix` |
+| [`progconc`](progconc/README.md) | §30 POSIX semaphores (unnamed) | 1 | `libc` |
+| [`daemons`](daemons/README.md) | §37 Daemons | 4 | `rustix`, `libc` |
+| [`threads`](threads/README.md) | §29–33 POSIX threads | 20 | `std::thread`, `std::sync`, `libc` |
+| [`inotify`](inotify/README.md) | §19 inotify / fanotify | 8 | `nix`, `rustix` |
+| [`svipc`](svipc/README.md) | §45 SysV IPC overview | 2 | `libc` |
+| [`svmsg`](svmsg/README.md) | §46 SysV message queues | 9 | `libc` |
+| [`svsem`](svsem/README.md) | §47 SysV semaphores | 11 | `libc` |
+| [`svshm`](svshm/README.md) | §48 SysV shared memory | 9 | `libc` |
+| [`pmsg`](pmsg/README.md) | §52 POSIX message queues | 11 | `nix`, `libc` |
+| [`psem`](psem/README.md) | §53 POSIX semaphores (named) | 8 | `libc` |
+| [`pshm`](pshm/README.md) | §54 POSIX shared memory | 4 | `rustix` |
+| [`loginacct`](loginacct/README.md) | §40 Login accounting | 3 | `libc` |
+| [`tty`](tty/README.md) | §62 Terminals | 6 | `nix`, `libc` |
+| [`pty`](pty/README.md) | §64 Pseudoterminals | 5 | `rustix`, `libc` |
+| [`shlibs`](shlibs/README.md) | §41–42 Shared libraries | 4 | `libloading`, `elf`, `metagoblin` |
+| [`cap`](cap/README.md) | §39 Capabilities | 9 | `caps` |
+| [`seccomp`](seccomp/README.md) | §63 Seccomp / Landlock | 13 | `libseccomp`, `landlock` |
+| [`namespaces`](namespaces/README.md) | §28 Linux namespaces | 17 | `rustix`, `nix` |
+| [`cgroups`](cgroups/README.md) | §49 cgroups v2 | 7 | `cgroups-rs`, `rustix` |
+| [`filesys`](filesys/README.md) | §14 Filesystems | 7 | `rustix`, `libc` |
+| [`vdso`](vdso/README.md) | §3 vDSO | 1 | `libc` |
+| [`syslim`](syslim/README.md) | §11 System limits | 2 | `nix` |
 | **Total** | | **369** | |
 
 ---
