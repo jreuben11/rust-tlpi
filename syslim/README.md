@@ -8,9 +8,9 @@ TLPI reference: Chapter 11 (§11). C source: https://man7.org/tlpi/code/online/a
 
 ## Binaries
 
-### `t_fpathconf` — `src/bin/t_fpathconf.rs`
+### `t_fpathconf` — [`src/bin/t_fpathconf.rs`](src/bin/t_fpathconf.rs)
 
-**TLPI §11.1** | C source: `t_fpathconf.c`
+**TLPI §11.1** | C source: [`t_fpathconf.c`](https://man7.org/tlpi/code/online/dist/syslim/t_fpathconf.c.html)
 
 Queries filesystem-dependent limits for a given path using `fpathconf(3)`. Unlike `sysconf(3)`, these limits are per-filesystem: the same system can report different `NAME_MAX` values for ext4 vs. tmpfs vs. procfs. An `Ok(None)` result means the limit is indeterminate — POSIX allows this to mean either "no enforced limit" or "the value is implementation-defined"; callers must handle it explicitly rather than treating zero as a sentinel.
 
@@ -33,9 +33,9 @@ Queries filesystem-dependent limits for a given path using `fpathconf(3)`. Unlik
 
 ---
 
-### `t_sysconf` — `src/bin/t_sysconf.rs`
+### `t_sysconf` — [`src/bin/t_sysconf.rs`](src/bin/t_sysconf.rs)
 
-**TLPI §11.1** | C source: `t_sysconf.c`
+**TLPI §11.1** | C source: [`t_sysconf.c`](https://man7.org/tlpi/code/online/dist/syslim/t_sysconf.c.html)
 
 Queries system-wide runtime limits using `sysconf(3)`. These limits are system-global (not per-filesystem or per-path) and are determined at runtime rather than at compile time, because Linux kernels can be built with different values and some limits change between reboots. A return value of `-1` with `errno` unchanged means the limit is indeterminate (no enforced ceiling), which is distinct from an error.
 

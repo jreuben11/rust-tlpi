@@ -8,9 +8,9 @@ TLPI reference: Chapters 11–12 (§11–§12). C source: https://man7.org/tlpi/
 
 ## Binaries
 
-### `t_uname` — `src/bin/t_uname.rs`
+### `t_uname` — [`src/bin/t_uname.rs`](src/bin/t_uname.rs)
 
-**TLPI §11.1** | C source: `t_uname.c`
+**TLPI §11.1** | C source: [`t_uname.c`](https://man7.org/tlpi/code/online/dist/sysinfo/t_uname.c.html)
 
 `uname(2)` fills a `utsname` struct with NUL-terminated strings describing the running kernel.
 The five fields — `sysname`, `nodename`, `release`, `version`, and `machine` — are the same
@@ -26,9 +26,9 @@ feature usage (e.g. io_uring requires ≥ 5.1); `machine` returns the CPU archit
 
 ---
 
-### `procfs_pidmax` — `src/bin/procfs_pidmax.rs`
+### `procfs_pidmax` — [`src/bin/procfs_pidmax.rs`](src/bin/procfs_pidmax.rs)
 
-**TLPI §11.2** | C source: `procfs_pidmax.c`
+**TLPI §11.2** | C source: [`procfs_pidmax.c`](https://man7.org/tlpi/code/online/dist/sysinfo/procfs_pidmax.c.html)
 
 `/proc/sys` is a writeable pseudo-filesystem that exposes kernel tunable parameters as plain
 text files. Reading `/proc/sys/kernel/pid_max` returns the highest PID value the kernel will
@@ -44,9 +44,9 @@ the fly; there is no backing storage.
 
 ---
 
-### `procfs_user_exe` — `src/bin/procfs_user_exe.rs`
+### `procfs_user_exe` — [`src/bin/procfs_user_exe.rs`](src/bin/procfs_user_exe.rs)
 
-**TLPI §11.3** | C source: `procfs_user_exe.c`
+**TLPI §11.3** | C source: [`procfs_user_exe.c`](https://man7.org/tlpi/code/online/dist/sysinfo/procfs_user_exe.c.html)
 
 Every process directory under `/proc/<pid>/` contains an `exe` symlink maintained by the
 kernel in the process's `mm_struct`. It resolves to the absolute path of the executable

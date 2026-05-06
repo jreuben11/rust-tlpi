@@ -40,9 +40,9 @@ are used wherever possible (`curr_time`, `calendar_time`, `show_time`, `t_stime`
 
 ## Binaries
 
-### `curr_time` — `src/bin/curr_time.rs`
+### `curr_time` — [`src/bin/curr_time.rs`](src/bin/curr_time.rs)
 
-**TLPI §10.1** | C source: `curr_time.c`
+**TLPI §10.1** | C source: [`curr_time.c`](https://man7.org/tlpi/code/online/dist/time/curr_time.c.html)
 
 Reads both `CLOCK_REALTIME` and `CLOCK_MONOTONIC` via `clock_gettime(2)` and
 prints the raw seconds/nanoseconds of each.
@@ -69,9 +69,9 @@ concerns above into a single API.
 
 ---
 
-### `calendar_time` — `src/bin/calendar_time.rs`
+### `calendar_time` — [`src/bin/calendar_time.rs`](src/bin/calendar_time.rs)
 
-**TLPI §10.1** | C source: `calendar_time.c`
+**TLPI §10.1** | C source: [`calendar_time.c`](https://man7.org/tlpi/code/online/dist/time/calendar_time.c.html)
 
 Demonstrates the full time-representation conversion chain used throughout POSIX
 programs: epoch seconds → UTC broken-down time → local broken-down time → formatted
@@ -122,9 +122,9 @@ changes.
 
 ---
 
-### `show_time` — `src/bin/show_time.rs`
+### `show_time` — [`src/bin/show_time.rs`](src/bin/show_time.rs)
 
-**TLPI §10.2** | C source: `show_time.c`
+**TLPI §10.2** | C source: [`show_time.c`](https://man7.org/tlpi/code/online/dist/time/show_time.c.html)
 
 Reads `CLOCK_REALTIME`, converts to local broken-down time with `localtime_r`, and
 formats the result with `strftime` using a format string supplied on the command line
@@ -158,9 +158,9 @@ Example: `show_time "%A, %B %d %Y %T %z"`
 
 ---
 
-### `strtime` — `src/bin/strtime.rs`
+### `strtime` — [`src/bin/strtime.rs`](src/bin/strtime.rs)
 
-**TLPI §10.3** | C source: `strtime.c`
+**TLPI §10.3** | C source: [`strtime.c`](https://man7.org/tlpi/code/online/dist/time/strtime.c.html)
 
 Demonstrates `strptime(3)`, the inverse of `strftime`: parses a formatted time string
 according to a format pattern and fills a `struct tm` with the result.  Prints each
@@ -188,9 +188,9 @@ Example: `strtime "2024-03-15 14:30:00" "%Y-%m-%d %H:%M:%S"`
 
 ---
 
-### `process_time` — `src/bin/process_time.rs`
+### `process_time` — [`src/bin/process_time.rs`](src/bin/process_time.rs)
 
-**TLPI §10.6** | C source: `process_time.c`
+**TLPI §10.6** | C source: [`process_time.c`](https://man7.org/tlpi/code/online/dist/time/process_time.c.html)
 
 Measures per-process CPU consumption using `times(2)`.  Burns CPU in user mode
 (arithmetic loop), then reads `times` before and after to report user time, system
@@ -228,9 +228,9 @@ per-child split remains useful for process-accounting purposes.
 
 ---
 
-### `t_stime` — `src/bin/t_stime.rs`
+### `t_stime` — [`src/bin/t_stime.rs`](src/bin/t_stime.rs)
 
-**TLPI §10.1** | C source: `t_stime.c`
+**TLPI §10.1** | C source: [`t_stime.c`](https://man7.org/tlpi/code/online/dist/time/t_stime.c.html)
 
 Demonstrates `clock_settime(CLOCK_REALTIME)`, the modern syscall for adjusting the
 system realtime clock.  Reads the current time, sets the clock to the epoch value

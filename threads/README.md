@@ -44,8 +44,8 @@ Book home page: https://man7.org/tlpi/
 
 ## Binaries
 
-### `simple_thread` — `src/bin/simple_thread.rs`
-**TLPI §29.1** | C source: `simple_thread.c`
+### `simple_thread` — [`src/bin/simple_thread.rs`](src/bin/simple_thread.rs)
+**TLPI §29.1** | C source: [`simple_thread.c`](https://man7.org/tlpi/code/online/dist/threads/simple_thread.c.html)
 
 Basic thread lifecycle: create, run, and join.
 
@@ -59,8 +59,8 @@ Basic thread lifecycle: create, run, and join.
 
 ---
 
-### `thread_incr` — `src/bin/thread_incr.rs`
-**TLPI §30.1** | C source: `thread_incr.c`
+### `thread_incr` — [`src/bin/thread_incr.rs`](src/bin/thread_incr.rs)
+**TLPI §30.1** | C source: [`thread_incr.c`](https://man7.org/tlpi/code/online/dist/threads/thread_incr.c.html)
 
 Demonstrates lost updates caused by an unsynchronised read-modify-write. Two threads each
 perform `load` + `store` on a shared counter without holding any lock. The gap between the two
@@ -76,8 +76,8 @@ final counter value is typically much less than `2 × loops`.
 
 ---
 
-### `thread_incr_mutex` — `src/bin/thread_incr_mutex.rs`
-**TLPI §30.1** | C source: `thread_incr_mutex.c`
+### `thread_incr_mutex` — [`src/bin/thread_incr_mutex.rs`](src/bin/thread_incr_mutex.rs)
+**TLPI §30.1** | C source: [`thread_incr_mutex.c`](https://man7.org/tlpi/code/online/dist/threads/thread_incr_mutex.c.html)
 
 Fixes the lost-update problem with a `Mutex`. Every read-modify-write happens inside the
 critical section delimited by `lock()` / `MutexGuard` drop, so the final value is exactly
@@ -95,8 +95,8 @@ critical section delimited by `lock()` / `MutexGuard` drop, so the final value i
 
 ---
 
-### `thread_incr_rwlock` — `src/bin/thread_incr_rwlock.rs`
-**TLPI §30.3** | C source: `thread_incr_rwlock.c`
+### `thread_incr_rwlock` — [`src/bin/thread_incr_rwlock.rs`](src/bin/thread_incr_rwlock.rs)
+**TLPI §30.3** | C source: [`thread_incr_rwlock.c`](https://man7.org/tlpi/code/online/dist/threads/thread_incr_rwlock.c.html)
 
 Counter protected by `RwLock`. Both threads acquire write locks (`write()`), so correctness is
 identical to the mutex variant. The pedagogical point is showing `RwLock` as a drop-in replacement;
@@ -111,8 +111,8 @@ in a workload with many readers and few writers the read-lock path (`read()`) al
 
 ---
 
-### `thread_incr_spinlock` — `src/bin/thread_incr_spinlock.rs`
-**TLPI §30.3** (spinlock supplement) | C source: `thread_incr_spinlock.c`
+### `thread_incr_spinlock` — [`src/bin/thread_incr_spinlock.rs`](src/bin/thread_incr_spinlock.rs)
+**TLPI §30.3** (spinlock supplement) | C source: [`thread_incr_spinlock.c`](https://man7.org/tlpi/code/online/dist/threads/thread_incr_spinlock.c.html)
 
 Replaces `pthread_spinlock_t` with a single `AtomicU64::fetch_add`. A spinlock in POSIX spins
 in userspace (no kernel sleep) until the lock is free; Rust's lock-free atomic RMW is strictly
@@ -128,8 +128,8 @@ no spinning at all.
 
 ---
 
-### `thread_incr_psem_unnamed` — `src/bin/thread_incr_psem.rs`
-**TLPI §30.2** (semaphore variant) | C source: `thread_incr_psem.c`
+### `thread_incr_psem_unnamed` — [`src/bin/thread_incr_psem.rs`](src/bin/thread_incr_psem.rs)
+**TLPI §30.2** (semaphore variant) | C source: [`thread_incr_psem.c`](https://man7.org/tlpi/code/online/dist/threads/thread_incr_psem.c.html)
 
 Uses a POSIX unnamed semaphore (value 1) as a mutex. `sem_wait` decrements the semaphore,
 blocking if the value is zero; `sem_post` increments it and wakes a waiter. Because nix 0.29
@@ -154,8 +154,8 @@ does not wrap unnamed semaphores, all calls go through `libc` directly.
 
 ---
 
-### `thread_multijoin` — `src/bin/thread_multijoin.rs`
-**TLPI §30.4** | C source: `thread_multijoin.c`
+### `thread_multijoin` — [`src/bin/thread_multijoin.rs`](src/bin/thread_multijoin.rs)
+**TLPI §30.4** | C source: [`thread_multijoin.c`](https://man7.org/tlpi/code/online/dist/threads/thread_multijoin.c.html)
 
 Joins multiple threads as they terminate, without blocking on a specific order. The C original
 uses `pthread_cond_signal` to notify the main thread when any worker transitions to
@@ -175,8 +175,8 @@ uses `pthread_cond_signal` to notify the main thread when any worker transitions
 
 ---
 
-### `thread_cancel` — `src/bin/thread_cancel.rs`
-**TLPI §32.1** | C source: `thread_cancel.c`
+### `thread_cancel` — [`src/bin/thread_cancel.rs`](src/bin/thread_cancel.rs)
+**TLPI §32.1** | C source: [`thread_cancel.c`](https://man7.org/tlpi/code/online/dist/threads/thread_cancel.c.html)
 
 Models `pthread_cancel` with a cooperative stop flag. POSIX cancellation delivers a deferred
 cancellation request that interrupts the target thread at the next cancellation point
@@ -194,8 +194,8 @@ the worker checks in its loop.
 
 ---
 
-### `thread_cleanup` — `src/bin/thread_cleanup.rs`
-**TLPI §32.2** | C source: `thread_cleanup.c`
+### `thread_cleanup` — [`src/bin/thread_cleanup.rs`](src/bin/thread_cleanup.rs)
+**TLPI §32.2** | C source: [`thread_cleanup.c`](https://man7.org/tlpi/code/online/dist/threads/thread_cleanup.c.html)
 
 Shows how RAII `Drop` replaces `pthread_cleanup_push` / `pthread_cleanup_pop`. In POSIX,
 cleanup handlers are called when a thread exits due to cancellation or `pthread_exit`. Rust
@@ -214,8 +214,8 @@ strictly more powerful.
 
 ---
 
-### `detached_attrib` — `src/bin/detached_attrib.rs`
-**TLPI §29.2** | C source: `detached_attrib.c`
+### `detached_attrib` — [`src/bin/detached_attrib.rs`](src/bin/detached_attrib.rs)
+**TLPI §29.2** | C source: [`detached_attrib.c`](https://man7.org/tlpi/code/online/dist/threads/detached_attrib.c.html)
 
 Creates a thread in detached state using `thread::Builder`. In pthreads,
 `pthread_attr_setdetachstate(PTHREAD_CREATE_DETACHED)` tells the kernel to release the thread's
@@ -233,8 +233,8 @@ models detachment by dropping the `JoinHandle` without calling `join`.
 
 ---
 
-### `prod_condvar` — `src/bin/prod_condvar.rs`
-**TLPI §30.2** | C source: `prod_condvar.c`
+### `prod_condvar` — [`src/bin/prod_condvar.rs`](src/bin/prod_condvar.rs)
+**TLPI §30.2** | C source: [`prod_condvar.c`](https://man7.org/tlpi/code/online/dist/threads/prod_condvar.c.html)
 
 Producer/consumer synchronisation using `Condvar`. Each producer thread sleeps 1 ms per unit,
 increments a shared `avail` counter, then calls `notify_one`. The consumer waits on the
@@ -254,8 +254,8 @@ increments a shared `avail` counter, then calls `notify_one`. The consumer waits
 
 ---
 
-### `prod_no_condvar` — `src/bin/prod_no_condvar.rs`
-**TLPI §30.1** (comparison) | C source: `prod_no_condvar.c`
+### `prod_no_condvar` — [`src/bin/prod_no_condvar.rs`](src/bin/prod_no_condvar.rs)
+**TLPI §30.1** (comparison) | C source: [`prod_no_condvar.c`](https://man7.org/tlpi/code/online/dist/threads/prod_no_condvar.c.html)
 
 Negative example: producer/consumer with a busy-wait polling loop instead of a `Condvar`.
 The consumer re-acquires the `Mutex` on every iteration regardless of whether items are
@@ -270,8 +270,8 @@ available, wasting CPU time and causing high lock contention.
 
 ---
 
-### `one_time_init` — `src/bin/one_time_init.rs`
-**TLPI §31.1** | C source: `one_time_init.c`
+### `one_time_init` — [`src/bin/one_time_init.rs`](src/bin/one_time_init.rs)
+**TLPI §31.1** | C source: [`one_time_init.c`](https://man7.org/tlpi/code/online/dist/threads/one_time_init.c.html)
 
 Demonstrates `pthread_once` semantics: a function is called exactly once across all threads,
 even under concurrent access.
@@ -287,8 +287,8 @@ even under concurrent access.
 
 ---
 
-### `pthread_barrier_demo` — `src/bin/pthread_barrier_demo.rs`
-**TLPI §30.7** (barrier supplement) | C source: `pthread_barrier_demo.c`
+### `pthread_barrier_demo` — [`src/bin/pthread_barrier_demo.rs`](src/bin/pthread_barrier_demo.rs)
+**TLPI §30.7** (barrier supplement) | C source: [`pthread_barrier_demo.c`](https://man7.org/tlpi/code/online/dist/threads/pthread_barrier_demo.c.html)
 
 Demonstrates `pthread_barrier_t` semantics: all threads block at the barrier until the last
 one arrives, then all are released simultaneously.
@@ -304,8 +304,8 @@ one arrives, then all are released simultaneously.
 
 ---
 
-### `strerror` — `src/bin/strerror.rs`
-**TLPI §31.1** | C source: `strerror.c`
+### `strerror` — [`src/bin/strerror.rs`](src/bin/strerror.rs)
+**TLPI §31.1** | C source: [`strerror.c`](https://man7.org/tlpi/code/online/dist/threads/strerror.c.html)
 
 Demonstrates the thread-safety problem with the classic C `strerror(3)` (single static buffer)
 and shows that Rust's `std::io::Error::from_raw_os_error(err).to_string()` is thread-safe by
@@ -322,8 +322,8 @@ construction: each call allocates a fresh `String` on the heap.
 
 ---
 
-### `strerror_tsd` — `src/bin/strerror_tsd.rs`
-**TLPI §31.3** | C source: `strerror_tsd.c`
+### `strerror_tsd` — [`src/bin/strerror_tsd.rs`](src/bin/strerror_tsd.rs)
+**TLPI §31.3** | C source: [`strerror_tsd.c`](https://man7.org/tlpi/code/online/dist/threads/strerror_tsd.c.html)
 
 Models the C TSD (thread-specific data) pattern: `pthread_key_create` allocates a key;
 `pthread_setspecific` / `pthread_getspecific` associate a per-thread value with that key.
@@ -343,8 +343,8 @@ Rust's `thread_local!` macro provides the same semantics without explicit key ma
 
 ---
 
-### `strerror_tls` — `src/bin/strerror_tls.rs`
-**TLPI §31.4** | C source: `strerror_tls.c`
+### `strerror_tls` — [`src/bin/strerror_tls.rs`](src/bin/strerror_tls.rs)
+**TLPI §31.4** | C source: [`strerror_tls.c`](https://man7.org/tlpi/code/online/dist/threads/strerror_tls.c.html)
 
 Models the C `__thread` / `_Thread_local` pattern: a per-thread variable with static storage
 duration and automatic per-thread initialisation. Unlike TSD, `__thread` variables are
@@ -362,8 +362,8 @@ key lookup. `thread_local!` hides this implementation detail.
 
 ---
 
-### `strerror_test` — `src/bin/strerror_test.rs`
-**TLPI §31.2** | C source: `strerror_test.c`
+### `strerror_test` — [`src/bin/strerror_test.rs`](src/bin/strerror_test.rs)
+**TLPI §31.2** | C source: [`strerror_test.c`](https://man7.org/tlpi/code/online/dist/threads/strerror_test.c.html)
 
 Concurrency stress test for `strerror` thread-safety. The main thread saves a pointer to its
 `strerror(EINVAL)` result, spawns a second thread that calls `strerror(EPERM)`, and checks
@@ -379,8 +379,8 @@ after joining that the main thread's string was not overwritten. In C with a non
 
 ---
 
-### `thread_lock_speed` — `src/bin/thread_lock_speed.rs`
-**TLPI §33** (supplementary) | C source: `thread_lock_speed.c`
+### `thread_lock_speed` — [`src/bin/thread_lock_speed.rs`](src/bin/thread_lock_speed.rs)
+**TLPI §33** (supplementary) | C source: [`thread_lock_speed.c`](https://man7.org/tlpi/code/online/dist/threads/thread_lock_speed.c.html)
 
 Microbenchmark comparing three synchronisation primitives: `Mutex`, `AtomicU64`, and `RwLock`.
 Corresponds to the C benchmark of `pthread_mutex_t` vs `pthread_spinlock_t`.
@@ -399,7 +399,7 @@ Corresponds to the C benchmark of `pthread_mutex_t` vs `pthread_spinlock_t`.
 
 ---
 
-### `futex_waitv` — `src/bin/futex_waitv.rs`
+### `futex_waitv` — [`src/bin/futex_waitv.rs`](src/bin/futex_waitv.rs)
 **TLPI (new)** | Linux 5.16+ syscall
 
 Demonstrates `futex_waitv(2)`: waiting on a set of futexes simultaneously, analogous to

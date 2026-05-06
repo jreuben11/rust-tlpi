@@ -66,9 +66,9 @@ pattern in `cap_launcher`.
 
 ## Binaries
 
-### `cap_functions` — `src/bin/cap_functions.rs`
+### `cap_functions` — [`src/bin/cap_functions.rs`](src/bin/cap_functions.rs)
 
-**TLPI §39.3** | C source: `cap_functions.c`
+**TLPI §39.3** | C source: [`cap_functions.c`](https://man7.org/tlpi/code/online/dist/cap/cap_functions.c.html)
 
 Demonstrates reading all five capability sets for the calling process using the `caps`
 crate, then probing for a specific capability with `caps::has_cap`.
@@ -96,9 +96,9 @@ cap_functions
 
 ---
 
-### `cap_text` — `src/bin/cap_text.rs`
+### `cap_text` — [`src/bin/cap_text.rs`](src/bin/cap_text.rs)
 
-**TLPI §39.4** | C source: `cap_text.c`
+**TLPI §39.4** | C source: [`cap_text.c`](https://man7.org/tlpi/code/online/dist/cap/cap_text.c.html)
 
 Replicates the `cap_to_text(3)` output format (e.g. `cap_net_bind_service+eip`) by
 reading all five sets and for each capability present in any set, printing the name
@@ -124,9 +124,9 @@ cap_text
 
 ---
 
-### `t_cap_get_pid` — `src/bin/t_cap_get_pid.rs` `[C]`
+### `t_cap_get_pid` — [`src/bin/t_cap_get_pid.rs`](src/bin/t_cap_get_pid.rs) `[C]`
 
-**TLPI §39.3** | C source: `t_cap_get_pid.c`
+**TLPI §39.3** | C source: [`t_cap_get_pid.c`](https://man7.org/tlpi/code/online/dist/cap/t_cap_get_pid.c.html)
 
 Reads the Permitted, Inheritable, and Effective capability sets of an arbitrary process
 by PID.  The `[C]` guardrail reflects that a PID must be supplied as a CLI argument.
@@ -149,9 +149,9 @@ t_cap_get_pid <pid>
 
 ---
 
-### `t_cap_get_file` — `src/bin/t_cap_get_file.rs`
+### `t_cap_get_file` — [`src/bin/t_cap_get_file.rs`](src/bin/t_cap_get_file.rs)
 
-**TLPI §39.9** | C source: `t_cap_get_file.c`
+**TLPI §39.9** | C source: [`t_cap_get_file.c`](https://man7.org/tlpi/code/online/dist/cap/t_cap_get_file.c.html)
 
 Reads the raw `security.capability` xattr from a file and displays it as a hex dump,
 deferring full decoding to `view_cap_xattr`.  This demonstrates the `rustix` xattr API
@@ -171,9 +171,9 @@ t_cap_get_file <file>
 
 ---
 
-### `t_cap_set_file` — `src/bin/t_cap_set_file.rs` `[A]`
+### `t_cap_set_file` — [`src/bin/t_cap_set_file.rs`](src/bin/t_cap_set_file.rs) `[A]`
 
-**TLPI §39.9** | C source: `t_cap_set_file.c`
+**TLPI §39.9** | C source: [`t_cap_set_file.c`](https://man7.org/tlpi/code/online/dist/cap/t_cap_set_file.c.html)
 
 Writes a hand-crafted `vfs_cap_data` v2 structure into the `security.capability` xattr
 of a file, granting a specified capability in the Permitted set with the effective bit
@@ -219,9 +219,9 @@ t_cap_set_file /usr/local/bin/myprog CAP_NET_BIND_SERVICE
 
 ---
 
-### `view_cap_xattr` — `src/bin/view_cap_xattr.rs`
+### `view_cap_xattr` — [`src/bin/view_cap_xattr.rs`](src/bin/view_cap_xattr.rs)
 
-**TLPI §39.9** | C source: `view_cap_xattr.c`
+**TLPI §39.9** | C source: [`view_cap_xattr.c`](https://man7.org/tlpi/code/online/dist/cap/view_cap_xattr.c.html)
 
 Reads and fully decodes the `security.capability` xattr without going through libcap.
 Parses the magic-number header to detect the version (v1 / v2 / v3), extracts the
@@ -252,9 +252,9 @@ view_cap_xattr <file>
 
 ---
 
-### `demo_file_caps` — `src/bin/demo_file_caps.rs` `[A]`
+### `demo_file_caps` — [`src/bin/demo_file_caps.rs`](src/bin/demo_file_caps.rs) `[A]`
 
-**TLPI §39.9** | C source: `demo_file_caps.c`
+**TLPI §39.9** | C source: [`demo_file_caps.c`](https://man7.org/tlpi/code/online/dist/cap/demo_file_caps.c.html)
 
 Demonstrates the file-capability inheritance transformation by printing the calling
 process's Effective and Permitted sets.  When invoked with `--child`, it prints the
@@ -291,9 +291,9 @@ demo_file_caps --child
 
 ---
 
-### `cap_launcher` — `src/bin/cap_launcher.rs` `[A]`
+### `cap_launcher` — [`src/bin/cap_launcher.rs`](src/bin/cap_launcher.rs) `[A]`
 
-**TLPI §39.10** | C source: `cap_launcher.c`
+**TLPI §39.10** | C source: [`cap_launcher.c`](https://man7.org/tlpi/code/online/dist/cap/cap_launcher.c.html)
 
 Demonstrates the ambient capability mechanism (Linux 4.3+): raises a named capability
 into the Ambient set and then `execvp`s a command, so the child inherits the capability
@@ -335,9 +335,9 @@ cap_launcher CAP_NET_BIND_SERVICE /usr/local/bin/myserver --port 80
 
 ---
 
-### `check_password_caps` — `src/bin/check_password_caps.rs` `[A]`
+### `check_password_caps` — [`src/bin/check_password_caps.rs`](src/bin/check_password_caps.rs) `[A]`
 
-**TLPI §39** | C source: `check_password_caps.c`
+**TLPI §39** | C source: [`check_password_caps.c`](https://man7.org/tlpi/code/online/dist/cap/check_password_caps.c.html)
 
 Implements the **least-privilege principle**: the binary holds `CAP_DAC_READ_SEARCH` in
 its Permitted set (installed via file capabilities or run as root) but keeps it out of

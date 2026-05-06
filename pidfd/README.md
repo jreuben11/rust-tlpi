@@ -27,7 +27,7 @@ TLPI book: https://man7.org/tlpi/
 
 ## Binaries
 
-### `pidfd_open` — `src/bin/pidfd_open.rs`
+### `pidfd_open` — [`src/bin/pidfd_open.rs`](src/bin/pidfd_open.rs)
 
 **Linux 5.3 pidfd API** | C source: `pidfd_open_demo.c`
 
@@ -70,7 +70,7 @@ pidfd_open [pid]
 
 ---
 
-### `pidfd_send_signal` — `src/bin/pidfd_send_signal.rs`
+### `pidfd_send_signal` — [`src/bin/pidfd_send_signal.rs`](src/bin/pidfd_send_signal.rs)
 
 **Linux 5.1 race-free signalling** | C source: `pidfd_send_signal.c`
 
@@ -112,7 +112,7 @@ pidfd_send_signal <pid> <signal-num>
 
 ---
 
-### `pidfd_getfd` — `src/bin/pidfd_getfd.rs`
+### `pidfd_getfd` — [`src/bin/pidfd_getfd.rs`](src/bin/pidfd_getfd.rs)
 
 **Linux 5.6 cross-process fd duplication** | C source: `pidfd_getfd.c`
 
@@ -156,7 +156,7 @@ pidfd_getfd [pid [target-fd]]
 
 ---
 
-### `process_madvise` — `src/bin/process_madvise.rs`
+### `process_madvise` — [`src/bin/process_madvise.rs`](src/bin/process_madvise.rs)
 
 **Linux 5.10 cross-process memory advice** | C source: `process_madvise.c`
 
@@ -214,7 +214,7 @@ process_madvise [pid]
 
 ---
 
-### `clone3_pidfd` — `src/bin/clone3_pidfd.rs`
+### `clone3_pidfd` — [`src/bin/clone3_pidfd.rs`](src/bin/clone3_pidfd.rs)
 
 **Linux 5.3 atomic fork + pidfd** | C source: `clone3_pidfd.c`
 

@@ -44,8 +44,8 @@ C source listings: <https://man7.org/tlpi/code/online/all_files_by_chapter.html>
 
 ## Binaries
 
-### `t_fork` — `src/bin/t_fork.rs`
-**TLPI §24.2** | C source: `t_fork.c`
+### `t_fork` — [`src/bin/t_fork.rs`](src/bin/t_fork.rs)
+**TLPI §24.2** | C source: [`t_fork.c`](https://man7.org/tlpi/code/online/dist/procexec/t_fork.c.html)
 
 The simplest possible fork demonstration. `fork(2)` creates a nearly identical
 copy of the calling process: both processes resume execution from the instruction
@@ -68,8 +68,8 @@ point init adopts and reaps it).
 
 ---
 
-### `child_status` — `src/bin/child_status.rs`
-**TLPI §26.1** | C source: `child_status.c`
+### `child_status` — [`src/bin/child_status.rs`](src/bin/child_status.rs)
+**TLPI §26.1** | C source: [`child_status.c`](https://man7.org/tlpi/code/online/dist/procexec/child_status.c.html)
 
 Demonstrates the two most common wait outcomes: normal exit and signal termination.
 The program forks two children: the first calls `std::process::exit(42)`, which the
@@ -88,8 +88,8 @@ the intent self-documenting.
 
 ---
 
-### `t_execve` — `src/bin/t_execve.rs`
-**TLPI §27.2** | C source: `t_execve.c`
+### `t_execve` — [`src/bin/t_execve.rs`](src/bin/t_execve.rs)
+**TLPI §27.2** | C source: [`t_execve.c`](https://man7.org/tlpi/code/online/dist/procexec/t_execve.c.html)
 
 The fundamental exec demonstration. `execve(2)` is the single Linux syscall that
 replaces a process image. It accepts three arguments: the pathname of the new
@@ -106,8 +106,8 @@ next instruction executed is the new program's entry point.
 
 ---
 
-### `closeonexec` — `src/bin/closeonexec.rs`
-**TLPI §27.4** | C source: `closeonexec.c`
+### `closeonexec` — [`src/bin/closeonexec.rs`](src/bin/closeonexec.rs)
+**TLPI §27.4** | C source: [`closeonexec.c`](https://man7.org/tlpi/code/online/dist/procexec/closeonexec.c.html)
 
 Illustrates the close-on-exec mechanism. By default, all open file descriptors are
 inherited across `execve(2)` — a security and resource leak risk for long-running
@@ -129,8 +129,8 @@ output; the `O_CLOEXEC` one is gone.
 
 ---
 
-### `fork_file_sharing` — `src/bin/fork_file_sharing.rs`
-**TLPI §24.2** | C source: `fork_file_sharing.c`
+### `fork_file_sharing` — [`src/bin/fork_file_sharing.rs`](src/bin/fork_file_sharing.rs)
+**TLPI §24.2** | C source: [`fork_file_sharing.c`](https://man7.org/tlpi/code/online/dist/procexec/fork_file_sharing.c.html)
 
 Demonstrates that `fork(2)` duplicates the file-descriptor *table* but not the
 underlying kernel open-file *descriptions*. Each entry in the process's fd table is
@@ -154,8 +154,8 @@ which would produce two separate `struct file` objects with independent offsets.
 
 ---
 
-### `envargs` — `src/bin/envargs.rs`
-**TLPI §6.3** | C source: `envargs.c`
+### `envargs` — [`src/bin/envargs.rs`](src/bin/envargs.rs)
+**TLPI §6.3** | C source: [`envargs.c`](https://man7.org/tlpi/code/online/dist/procexec/envargs.c.html)
 
 A simple target binary used by the exec demos (`t_execve`, `t_execle`, etc.). It
 prints every element of `argv` and every environment variable, letting the caller
@@ -168,8 +168,8 @@ No special crate usage; uses only the Rust standard library.
 
 ---
 
-### `fork_whos_on_first` — `src/bin/fork_whos_on_first.rs`
-**TLPI §24.4** | C source: `fork_whos_on_first.c`
+### `fork_whos_on_first` — [`src/bin/fork_whos_on_first.rs`](src/bin/fork_whos_on_first.rs)
+**TLPI §24.4** | C source: [`fork_whos_on_first.c`](https://man7.org/tlpi/code/online/dist/procexec/fork_whos_on_first.c.html)
 
 After `fork(2)`, the Linux scheduler decides independently which process runs first.
 Historically Linux ran the parent first to avoid wasting a CoW copy if the child
@@ -185,8 +185,8 @@ allowing the caller to observe the actual scheduling interleave.
 
 ---
 
-### `fork_sig_sync` — `src/bin/fork_sig_sync.rs`
-**TLPI §24.5** | C source: `fork_sig_sync.c`
+### `fork_sig_sync` — [`src/bin/fork_sig_sync.rs`](src/bin/fork_sig_sync.rs)
+**TLPI §24.5** | C source: [`fork_sig_sync.c`](https://man7.org/tlpi/code/online/dist/procexec/fork_sig_sync.c.html)
 
 After fork, neither parent nor child can rely on a specific execution order. When
 the parent must wait for the child to complete some initialisation before proceeding,
@@ -209,8 +209,8 @@ by `pause()`.
 
 ---
 
-### `fork_stdio_buf` — `src/bin/fork_stdio_buf.rs`
-**TLPI §25.1** | C source: `fork_stdio_buf.c`
+### `fork_stdio_buf` — [`src/bin/fork_stdio_buf.rs`](src/bin/fork_stdio_buf.rs)
+**TLPI §25.1** | C source: [`fork_stdio_buf.c`](https://man7.org/tlpi/code/online/dist/procexec/fork_stdio_buf.c.html)
 
 User-space I/O buffers reside in the process's address space and are therefore
 duplicated by `fork`. If data has been written to a `BufWriter` (equivalent to C's
@@ -230,8 +230,8 @@ therefore appears exactly once regardless of fork.
 
 ---
 
-### `t_vfork` — `src/bin/t_vfork.rs`
-**TLPI §24.6** | C source: `vfork.c`
+### `t_vfork` — [`src/bin/t_vfork.rs`](src/bin/t_vfork.rs)
+**TLPI §24.6** | C source: [`vfork.c`](https://man7.org/tlpi/code/online/dist/procexec/vfork.c.html)
 
 `vfork(2)` is an optimised variant of `fork` intended for the fork-then-exec idiom.
 Unlike `fork`, it does not create a copy of the parent's address space: the child
@@ -255,7 +255,7 @@ child without running destructors or flushing stdio.
 
 ---
 
-### `vfork_fd_test` — `src/bin/vfork_fd_test.rs`
+### `vfork_fd_test` — [`src/bin/vfork_fd_test.rs`](src/bin/vfork_fd_test.rs)
 **TLPI §24.6 (Exercise 24-2)** | C source: (exercise)
 
 While `vfork` shares the parent's virtual address space, it does **not** share the
@@ -272,8 +272,8 @@ printed to stderr since stdout is closed before any output is attempted.
 
 ---
 
-### `t_execl` — `src/bin/t_execl.rs`
-**TLPI §27.2** | C source: `t_execl.c`
+### `t_execl` — [`src/bin/t_execl.rs`](src/bin/t_execl.rs)
+**TLPI §27.2** | C source: [`t_execl.c`](https://man7.org/tlpi/code/online/dist/procexec/t_execl.c.html)
 
 The C `execl(3)` function is a varargs wrapper around `execve(2)` that inherits the
 caller's environment. Rust has no variadic exec function, so the idiomatic equivalent
@@ -288,8 +288,8 @@ modification carries through to the new image.
 
 ---
 
-### `t_execle` — `src/bin/t_execle.rs`
-**TLPI §27.2** | C source: `t_execle.c`
+### `t_execle` — [`src/bin/t_execle.rs`](src/bin/t_execle.rs)
+**TLPI §27.2** | C source: [`t_execle.c`](https://man7.org/tlpi/code/online/dist/procexec/t_execle.c.html)
 
 The C `execle(3)` variant allows the caller to pass an explicit `envp` instead of
 inheriting `environ`. The Rust equivalent is `nix::unistd::execve` with both argv
@@ -304,8 +304,8 @@ replaces the environment rather than merging with it.
 
 ---
 
-### `t_execlp` — `src/bin/t_execlp.rs`
-**TLPI §27.2** | C source: `t_execlp.c`
+### `t_execlp` — [`src/bin/t_execlp.rs`](src/bin/t_execlp.rs)
+**TLPI §27.2** | C source: [`t_execlp.c`](https://man7.org/tlpi/code/online/dist/procexec/t_execlp.c.html)
 
 The C `execlp(3)` function searches the `PATH` environment variable when the
 filename contains no `/`. The Rust equivalent is `nix::unistd::execvp`. This demo
@@ -319,7 +319,7 @@ finds an executable named `echo`.
 
 ---
 
-### `execlp` — `src/bin/execlp.rs`
+### `execlp` — [`src/bin/execlp.rs`](src/bin/execlp.rs)
 **TLPI §27.2 (Exercise 27-2)** | C source: (exercise)
 
 A manual implementation of `execlp(3)` semantics, demonstrating how PATH-search
@@ -339,8 +339,8 @@ the path is used directly.
 
 ---
 
-### `necho_argv` — `src/bin/necho.rs`
-**TLPI §6.6 / §27** | C source: `necho_argv.c`
+### `necho_argv` — [`src/bin/necho.rs`](src/bin/necho.rs)
+**TLPI §6.6 / §27** | C source: [`necho_argv.c`](https://man7.org/tlpi/code/online/dist/procexec/necho_argv.c.html)
 
 A minimal argv printer used as a target for exec family demonstrations. Each element
 of `argv` is printed on its own line with its index. Exec'ing this binary lets the
@@ -349,8 +349,8 @@ to the new process image. No special crate usage; standard library only.
 
 ---
 
-### `print_wait_status` — `src/bin/print_wait_status.rs`
-**TLPI §26.1** | C source: `print_wait_status.c`
+### `print_wait_status` — [`src/bin/print_wait_status.rs`](src/bin/print_wait_status.rs)
+**TLPI §26.1** | C source: [`print_wait_status.c`](https://man7.org/tlpi/code/online/dist/procexec/print_wait_status.c.html)
 
 In TLPI the C `print_wait_status` function is a library utility shared by many
 examples. This binary exercises all four `waitpid` status variants in sequence by
@@ -373,8 +373,8 @@ The `format_status` helper is unit-tested independently of forking.
 
 ---
 
-### `multi_wait` — `src/bin/multi_wait.rs`
-**TLPI §26.1** | C source: `multi_wait.c`
+### `multi_wait` — [`src/bin/multi_wait.rs`](src/bin/multi_wait.rs)
+**TLPI §26.1** | C source: [`multi_wait.c`](https://man7.org/tlpi/code/online/dist/procexec/multi_wait.c.html)
 
 Forks one child per command-line sleep-time argument. Each child sleeps for the
 specified duration then exits. The parent calls `wait(2)` in a loop, printing the
@@ -392,8 +392,8 @@ reaped.
 
 ---
 
-### `multi_SIGCHLD` — `src/bin/multi_SIGCHLD.rs`
-**TLPI §26.3** | C source: `multi_SIGCHLD.c`
+### `multi_SIGCHLD` — [`src/bin/multi_SIGCHLD.rs`](src/bin/multi_SIGCHLD.rs)
+**TLPI §26.3** | C source: [`multi_SIGCHLD.c`](https://man7.org/tlpi/code/online/dist/procexec/multi_SIGCHLD.c.html)
 
 Asynchronous child reaping using a `SIGCHLD` handler. Because `SIGCHLD` signals are
 not queued — if N children exit simultaneously the parent may receive only one
@@ -418,8 +418,8 @@ async-signal-safe code that calls errno-setting syscalls.
 
 ---
 
-### `make_zombie` — `src/bin/make_zombie.rs`
-**TLPI §26.2** | C source: `make_zombie.c`
+### `make_zombie` — [`src/bin/make_zombie.rs`](src/bin/make_zombie.rs)
+**TLPI §26.2** | C source: [`make_zombie.c`](https://man7.org/tlpi/code/online/dist/procexec/make_zombie.c.html)
 
 A zombie process is one that has called `exit(2)` but whose parent has not yet
 called `wait(2)`. The kernel retains a minimal process-table entry (exit status,
@@ -441,8 +441,8 @@ then polls `/proc/<child>/status` for the `Z (zombie)` state string, sends
 
 ---
 
-### `orphan` — `src/bin/orphan.rs`
-**TLPI §26.2** | C source: `orphan.c`
+### `orphan` — [`src/bin/orphan.rs`](src/bin/orphan.rs)
+**TLPI §26.2** | C source: [`orphan.c`](https://man7.org/tlpi/code/online/dist/procexec/orphan.c.html)
 
 When a parent exits before its child, the child is **orphaned**: the kernel
 automatically reparents it to PID 1 (traditional `init`) or the nearest ancestor
@@ -459,8 +459,8 @@ original parent's PID to the new adopter, confirming that reparenting has occurr
 
 ---
 
-### `t_system` — `src/bin/t_system.rs`
-**TLPI §27.6** | C source: `t_system.c`
+### `t_system` — [`src/bin/t_system.rs`](src/bin/t_system.rs)
+**TLPI §27.6** | C source: [`t_system.c`](https://man7.org/tlpi/code/online/dist/procexec/t_system.c.html)
 
 A driver for the `system(3)` interface. `system(3)` is a libc convenience wrapper
 that forks, execs `/bin/sh -c <command>`, and waits for the shell to finish,
@@ -482,8 +482,8 @@ demonstrating the stdlib-level equivalent of `system(3)`.
 
 ---
 
-### `simple_system` — `src/bin/simple_system.rs`
-**TLPI §27.7** | C source: `simple_system.c`
+### `simple_system` — [`src/bin/simple_system.rs`](src/bin/simple_system.rs)
+**TLPI §27.7** | C source: [`simple_system.c`](https://man7.org/tlpi/code/online/dist/procexec/simple_system.c.html)
 
 The simplest possible `system(3)` implementation: fork, exec `/bin/sh -c <command>`,
 waitpid. This is correct for single-threaded programs with no `SIGCHLD` handler, but
@@ -504,8 +504,8 @@ for "command not found or shell not executable".
 
 ---
 
-### `system` — `src/bin/system.rs`
-**TLPI §27.7** | C source: `system.c`
+### `system` — [`src/bin/system.rs`](src/bin/system.rs)
+**TLPI §27.7** | C source: [`system.c`](https://man7.org/tlpi/code/online/dist/procexec/system.c.html)
 
 The POSIX-correct `system(3)` implementation, addressing both defects of
 `simple_system`. Three signal-management steps surround the fork:
@@ -530,8 +530,8 @@ shell receives signals as expected. `waitpid` loops on `EINTR` because the block
 
 ---
 
-### `exit_handlers` — `src/bin/exit_handlers.rs`
-**TLPI §25.1** | C source: `exit_handlers.c`
+### `exit_handlers` — [`src/bin/exit_handlers.rs`](src/bin/exit_handlers.rs)
+**TLPI §25.1** | C source: [`exit_handlers.c`](https://man7.org/tlpi/code/online/dist/procexec/exit_handlers.c.html)
 
 Rust's `Drop` trait is the idiomatic equivalent of C's `atexit(3)`. Values are
 dropped in **reverse declaration order** when they go out of scope — the same
@@ -552,8 +552,8 @@ skips the `Drop` impls.
 
 ---
 
-### `footprint` — `src/bin/footprint.rs`
-**TLPI §24.3** | C source: `footprint.c`
+### `footprint` — [`src/bin/footprint.rs`](src/bin/footprint.rs)
+**TLPI §24.3** | C source: [`footprint.c`](https://man7.org/tlpi/code/online/dist/procexec/footprint.c.html)
 
 Illustrates the fork-and-contain idiom: fork a child to perform a large memory
 allocation, then `wait` for it to exit. When the child calls `_exit`, the kernel
@@ -572,8 +572,8 @@ The `parse_vm_rss_kb` helper is unit-tested against synthesised `/proc` content.
 
 ---
 
-### `pdeath_signal` — `src/bin/pdeath_signal.rs`
-**TLPI §26.3.3** | C source: `pdeath_signal.c`
+### `pdeath_signal` — [`src/bin/pdeath_signal.rs`](src/bin/pdeath_signal.rs)
+**TLPI §26.3.3** | C source: [`pdeath_signal.c`](https://man7.org/tlpi/code/online/dist/procexec/pdeath_signal.c.html)
 
 Linux-specific `prctl(PR_SET_PDEATHSIG, signum)` requests that the calling thread
 receive the specified signal when the thread that created it terminates. This enables
@@ -595,8 +595,8 @@ parent-death signal delivery to the child.
 
 ---
 
-### `demo_clone` — `src/bin/demo_clone.rs`
-**TLPI §28.2** | C source: `demo_clone.c`
+### `demo_clone` — [`src/bin/demo_clone.rs`](src/bin/demo_clone.rs)
+**TLPI §28.2** | C source: [`demo_clone.c`](https://man7.org/tlpi/code/online/dist/procexec/demo_clone.c.html)
 
 Demonstrates `clone(2)` resource-sharing flags. `clone` is the primitive underlying
 both `fork(2)` (no sharing) and `pthread_create` (full sharing). Optional flags
@@ -620,8 +620,8 @@ Without `CLONE_VM` the child gets a CoW copy of the address space (identical to
 
 ---
 
-### `t_clone` — `src/bin/t_clone.rs`
-**TLPI §28.2** | C source: `t_clone.c` **[A]**
+### `t_clone` — [`src/bin/t_clone.rs`](src/bin/t_clone.rs)
+**TLPI §28.2** | C source: [`t_clone.c`](https://man7.org/tlpi/code/online/dist/procexec/t_clone.c.html) **[A]**
 
 Demonstrates `clone(2)` with Linux namespace-isolation flags: `CLONE_NEWUTS`,
 `CLONE_NEWPID`, `CLONE_NEWIPC`, `CLONE_NEWNET`. Each flag places the child in a
@@ -647,7 +647,7 @@ namespace). This binary is `[A]`-tagged and exits immediately unless
 
 ---
 
-### `clone3` — `src/bin/clone3.rs`
+### `clone3` — [`src/bin/clone3.rs`](src/bin/clone3.rs)
 **TLPI §28 supplement** | C source: (Linux 5.3+ extension) **[A]**
 
 `clone3(2)` (Linux 5.3) is the extensible replacement for `clone(2)`. Parameters
@@ -674,8 +674,8 @@ This binary is `[A]`-tagged; `clone3` is best exercised inside an isolated conta
 
 ---
 
-### `acct_on` — `src/bin/acct_on.rs`
-**TLPI §28.1** | C source: `acct_on.c` **[A]**
+### `acct_on` — [`src/bin/acct_on.rs`](src/bin/acct_on.rs)
+**TLPI §28.1** | C source: [`acct_on.c`](https://man7.org/tlpi/code/online/dist/procexec/acct_on.c.html) **[A]**
 
 Enables or disables BSD-style process accounting via `acct(2)`. When accounting is
 enabled, the kernel appends one `struct acct` record to the specified file each time
@@ -689,8 +689,8 @@ file must already exist; this binary creates it if necessary.
 
 ---
 
-### `acct_view` — `src/bin/acct_view.rs`
-**TLPI §28.2** | C source: `acct_view.c`
+### `acct_view` — [`src/bin/acct_view.rs`](src/bin/acct_view.rs)
+**TLPI §28.2** | C source: [`acct_view.c`](https://man7.org/tlpi/code/online/dist/procexec/acct_view.c.html)
 
 Reads and displays records from a process-accounting file in the original `struct
 acct` format (version 2). The kernel writes one fixed-size binary record per
@@ -713,8 +713,8 @@ has the correct alignment for a byte array). The `decode_comp_t` function and
 
 ---
 
-### `acct_v3_view` — `src/bin/acct_v3_view.rs`
-**TLPI §28.2** | C source: `acct_v3_view.c`
+### `acct_v3_view` — [`src/bin/acct_v3_view.rs`](src/bin/acct_v3_view.rs)
+**TLPI §28.2** | C source: [`acct_v3_view.c`](https://man7.org/tlpi/code/online/dist/procexec/acct_v3_view.c.html)
 
 Reads the extended `struct acct_v3` accounting format. Differences from `struct
 acct`: UIDs and GIDs are full 32-bit values; PID and PPID fields are present;

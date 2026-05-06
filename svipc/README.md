@@ -41,9 +41,9 @@ C source listings: <https://man7.org/tlpi/code/online/all_files_by_chapter.html>
 
 ## Binaries
 
-### `t_ftok` — `src/bin/t_ftok.rs`
+### `t_ftok` — [`src/bin/t_ftok.rs`](src/bin/t_ftok.rs)
 
-**TLPI §45.2** | C source: `t_ftok.c`
+**TLPI §45.2** | C source: [`t_ftok.c`](https://man7.org/tlpi/code/online/dist/svipc/t_ftok.c.html)
 
 Demonstrates the `ftok(3)` IPC key generation algorithm.  Given a pathname and a
 single-character project identifier, the program calls `ftok(3)` and then `stat(2)` to
@@ -102,9 +102,9 @@ key=0x41032481  inode=0x2481  device=0x3  proj=0x41
 
 ---
 
-### `svmsg_demo_server` — `src/bin/svmsg_demo_server.rs`
+### `svmsg_demo_server` — [`src/bin/svmsg_demo_server.rs`](src/bin/svmsg_demo_server.rs)
 
-**TLPI §45.1** | C source: `svmsg_demo_server.c`
+**TLPI §45.1** | C source: [`svmsg_demo_server.c`](https://man7.org/tlpi/code/online/dist/svipc/svmsg_demo_server.c.html)
 
 Demonstrates the recommended server-side pattern for creating a SysV message queue with a
 well-known `ftok`-derived key.  The program attempts `msgget(IPC_CREAT | IPC_EXCL)` in a

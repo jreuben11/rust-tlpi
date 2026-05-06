@@ -28,9 +28,9 @@ C source listings: https://man7.org/tlpi/code/online/all_files_by_chapter.html
 
 ## Binaries
 
-### `svsem_create` — `src/bin/svsem_create.rs`
+### `svsem_create` — [`src/bin/svsem_create.rs`](src/bin/svsem_create.rs)
 
-**TLPI §47.1** | C source: `svsem_create.c`
+**TLPI §47.1** | C source: [`svsem_create.c`](https://man7.org/tlpi/code/online/dist/svsem/svsem_create.c.html)
 
 Creates a new SysV semaphore set or opens an existing one, then prints the integer semaphore
 ID to stdout.
@@ -58,9 +58,9 @@ error path (`nsems=0` returns `EINVAL` on Linux).
 
 ---
 
-### `svsem_op` — `src/bin/svsem_op.rs`
+### `svsem_op` — [`src/bin/svsem_op.rs`](src/bin/svsem_op.rs)
 
-**TLPI §47.2** | C source: `svsem_op.c`
+**TLPI §47.2** | C source: [`svsem_op.c`](https://man7.org/tlpi/code/online/dist/svsem/svsem_op.c.html)
 
 Applies one or more semaphore operations to an existing set. Operations are specified on the
 command line and passed as a single atomic `semop(2)` call.
@@ -90,9 +90,9 @@ sign character. `SEM_UNDO` is `0x1000 = 4096`, which fits in `i16` (max 32767); 
 
 ---
 
-### `svsem_setall` — `src/bin/svsem_setall.rs`
+### `svsem_setall` — [`src/bin/svsem_setall.rs`](src/bin/svsem_setall.rs)
 
-**TLPI §47.3** | C source: `svsem_setall.c`
+**TLPI §47.3** | C source: [`svsem_setall.c`](https://man7.org/tlpi/code/online/dist/svsem/svsem_setall.c.html)
 
 Bulk-initializes all semaphores in an existing set to specified values using `semctl(SETALL)`.
 
@@ -115,9 +115,9 @@ since it exists only to support the round-trip test.
 
 ---
 
-### `svsem_mon` — `src/bin/svsem_mon.rs`
+### `svsem_mon` — [`src/bin/svsem_mon.rs`](src/bin/svsem_mon.rs)
 
-**TLPI §47.4** | C source: `svsem_mon.c`
+**TLPI §47.4** | C source: [`svsem_mon.c`](https://man7.org/tlpi/code/online/dist/svsem/svsem_mon.c.html)
 
 Displays detailed status of a semaphore set: metadata, timestamps, per-semaphore values,
 and wait-queue counts.
@@ -146,9 +146,9 @@ panic in the loop bound.
 
 ---
 
-### `svsem_info` — `src/bin/svsem_info.rs`
+### `svsem_info` — [`src/bin/svsem_info.rs`](src/bin/svsem_info.rs)
 
-**TLPI §47.5** | C source: `svsem_info.c`
+**TLPI §47.5** | C source: [`svsem_info.c`](https://man7.org/tlpi/code/online/dist/svsem/svsem_info.c.html)
 
 Displays system-wide SysV semaphore resource limits and current usage counts.
 
@@ -172,9 +172,9 @@ because `semctl`'s variadic fourth argument is typed as `*mut seminfo` for this 
 
 ---
 
-### `svsem_rm` — `src/bin/svsem_rm.rs`
+### `svsem_rm` — [`src/bin/svsem_rm.rs`](src/bin/svsem_rm.rs)
 
-**TLPI §47.6** | C source: `svsem_rm.c`
+**TLPI §47.6** | C source: [`svsem_rm.c`](https://man7.org/tlpi/code/online/dist/svsem/svsem_rm.c.html)
 
 Removes one or more SysV semaphore sets by their integer IDs.
 
@@ -196,9 +196,9 @@ ID returns an error.
 
 ---
 
-### `svsem_demo` — `src/bin/svsem_demo.rs`
+### `svsem_demo` — [`src/bin/svsem_demo.rs`](src/bin/svsem_demo.rs)
 
-**TLPI §47.7** | C source: `svsem_demo.c`
+**TLPI §47.7** | C source: [`svsem_demo.c`](https://man7.org/tlpi/code/online/dist/svsem/svsem_demo.c.html)
 
 Demonstrates mutual exclusion using a binary SysV semaphore. Forks `nchildren` child
 processes; each acquires the semaphore, prints its PID, sleeps briefly, then releases it.
@@ -228,9 +228,9 @@ in-critical-section delay. The `SETVAL` command (16) is defined as a local const
 
 ---
 
-### `svsem_good_init` — `src/bin/svsem_good_init.rs`
+### `svsem_good_init` — [`src/bin/svsem_good_init.rs`](src/bin/svsem_good_init.rs)
 
-**TLPI §47.8** | C source: `svsem_good_init.c`
+**TLPI §47.8** | C source: [`svsem_good_init.c`](https://man7.org/tlpi/code/online/dist/svsem/svsem_good_init.c.html)
 
 Demonstrates the race-free initialization pattern for a named (keyed) SysV semaphore set.
 
@@ -270,9 +270,9 @@ using `std::thread::sleep` rather than a busy-spin.
 
 ---
 
-### `svsem_bad_init` — `src/bin/svsem_bad_init.rs`
+### `svsem_bad_init` — [`src/bin/svsem_bad_init.rs`](src/bin/svsem_bad_init.rs)
 
-**TLPI §47.8** | C source: `svsem_bad_init.c`
+**TLPI §47.8** | C source: [`svsem_bad_init.c`](https://man7.org/tlpi/code/online/dist/svsem/svsem_bad_init.c.html)
 
 Demonstrates the *incorrect* (racy) initialization pattern as a pedagogical contrast to
 `svsem_good_init`.
@@ -300,9 +300,9 @@ tests.
 
 ---
 
-### `binary_sems` — `src/bin/binary_sems.rs`
+### `binary_sems` — [`src/bin/binary_sems.rs`](src/bin/binary_sems.rs)
 
-**TLPI §47.8** | C source: `binary_sems.c`
+**TLPI §47.8** | C source: [`binary_sems.c`](https://man7.org/tlpi/code/online/dist/svsem/binary_sems.c.html)
 
 Implements a reusable binary semaphore abstraction over a SysV semaphore set, with
 `SEM_UNDO` for automatic cleanup on process death.
@@ -334,9 +334,9 @@ struct; this keeps the code close to the TLPI example while remaining idiomatic 
 
 ---
 
-### `event_flags` — `src/bin/event_flags.rs`
+### `event_flags` — [`src/bin/event_flags.rs`](src/bin/event_flags.rs)
 
-**TLPI §47.9** | C source: `event_flags.c`
+**TLPI §47.9** | C source: [`event_flags.c`](https://man7.org/tlpi/code/online/dist/svsem/event_flags.c.html)
 
 Implements an event-flag abstraction over a SysV semaphore: a one-shot or level-triggered
 signalling mechanism where a producer raises the flag and a consumer waits for it.

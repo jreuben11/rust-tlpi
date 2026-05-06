@@ -14,7 +14,7 @@ TLPI reference: Chapter 3 supplement / Appendix A. C source: https://man7.org/tl
 
 ## Binaries
 
-### `gettimeofday` — `src/bin/gettimeofday.rs`
+### `gettimeofday` — [`src/bin/gettimeofday.rs`](src/bin/gettimeofday.rs)
 
 **vDSO latency benchmark (Linux x86-64)**
 

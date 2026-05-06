@@ -50,8 +50,8 @@ The crate ships a shared helper library used by all binaries.
 
 ## Binaries
 
-### `socknames` — `src/bin/socknames.rs`
-**TLPI §56.5** | C source: `socknames.c`
+### `socknames` — [`src/bin/socknames.rs`](src/bin/socknames.rs)
+**TLPI §56.5** | C source: [`socknames.c`](https://man7.org/tlpi/code/online/dist/sockets/socknames.c.html)
 
 Demonstrates `getsockname(2)` and `getpeername(2)` on a live TCP connection. After `bind`/`listen`/`accept`/`connect`, both the local socket address and the remote peer address are available as a four-tuple (local-ip, local-port, remote-ip, remote-port) that uniquely identifies the connection in the kernel's socket table.
 
@@ -64,8 +64,8 @@ Implementation uses `std::net::TcpListener` and `std::net::TcpStream` from the s
 
 ---
 
-### `t_gethostbyname` — `src/bin/t_gethostbyname.rs`
-**TLPI §59.8** | C source: `t_gethostbyname.c`
+### `t_gethostbyname` — [`src/bin/t_gethostbyname.rs`](src/bin/t_gethostbyname.rs)
+**TLPI §59.8** | C source: [`t_gethostbyname.c`](https://man7.org/tlpi/code/online/dist/sockets/t_gethostbyname.c.html)
 
 Hostname-to-address lookup using the modern `getaddrinfo(3)` API (the binary is named after the deprecated `gethostbyname(3)` it replaces). `gethostbyname` is not thread-safe (uses a static internal buffer), IPv4-only, and returns limited error information. `getaddrinfo` is thread-safe, protocol-agnostic (`AF_UNSPEC` returns both A and AAAA records), and provides detailed error codes.
 
@@ -79,8 +79,8 @@ Uses `AI_CANONNAME` to populate `ai_canonname` in the first result with the cano
 
 ---
 
-### `t_getservbyname` — `src/bin/t_getservbyname.rs`
-**TLPI §59.9** | C source: `t_getservbyname.c`
+### `t_getservbyname` — [`src/bin/t_getservbyname.rs`](src/bin/t_getservbyname.rs)
+**TLPI §59.9** | C source: [`t_getservbyname.c`](https://man7.org/tlpi/code/online/dist/sockets/t_getservbyname.c.html)
 
 Service-name to port number lookup via `getservbyname(3)`, which reads `/etc/services` (or NSS equivalents). Demonstrates the legacy API and its limitations: not thread-safe (static internal buffer), returns no detailed error information. The `s_port` field is in network byte order and must be converted with `u16::from_be`.
 
@@ -90,8 +90,8 @@ Service-name to port number lookup via `getservbyname(3)`, which reads `/etc/ser
 
 ---
 
-### `list_host_addresses` — `src/bin/list_host_addresses.rs`
-**TLPI §59.8** | C source: `list_host_addresses.c`
+### `list_host_addresses` — [`src/bin/list_host_addresses.rs`](src/bin/list_host_addresses.rs)
+**TLPI §59.8** | C source: [`list_host_addresses.c`](https://man7.org/tlpi/code/online/dist/sockets/list_host_addresses.c.html)
 
 Enumerates all IPv4 and IPv6 addresses for a hostname by iterating the full `addrinfo` linked list returned by `getaddrinfo`. A hostname may resolve to multiple addresses (DNS round-robin load balancing, multi-homed hosts, or both A and AAAA records). `AF_UNSPEC` with no `AI_CANONNAME` flag returns records in RFC 6724 preference order (IPv6 preferred on dual-stack hosts).
 
@@ -101,8 +101,8 @@ Enumerates all IPv4 and IPv6 addresses for a hostname by iterating the full `add
 
 ---
 
-### `us_xfr_sv` — `src/bin/us_xfr_sv.rs`
-**TLPI §57.3** | C source: `us_xfr_sv.c`
+### `us_xfr_sv` — [`src/bin/us_xfr_sv.rs`](src/bin/us_xfr_sv.rs)
+**TLPI §57.3** | C source: [`us_xfr_sv.c`](https://man7.org/tlpi/code/online/dist/sockets/us_xfr_sv.c.html)
 
 Iterative Unix-domain `SOCK_STREAM` server. Binds to the filesystem path `/tmp/us_xfr`, accepts one client at a time, copies received data to stdout. Unix-domain stream sockets have lower overhead than TCP (no IP or TCP headers, no network stack processing) and inherit Unix filesystem permission semantics: the socket file's mode bits and owning user/group control who can connect.
 
@@ -116,8 +116,8 @@ The server removes any stale socket file from a previous run with `std::fs::remo
 
 ---
 
-### `us_xfr_cl` — `src/bin/us_xfr_cl.rs`
-**TLPI §57.3** | C source: `us_xfr_cl.c`
+### `us_xfr_cl` — [`src/bin/us_xfr_cl.rs`](src/bin/us_xfr_cl.rs)
+**TLPI §57.3** | C source: [`us_xfr_cl.c`](https://man7.org/tlpi/code/online/dist/sockets/us_xfr_cl.c.html)
 
 Unix-domain stream client: connects to `/tmp/us_xfr` and pipes stdin to the server. Does not bind to a path because the kernel assigns an anonymous address automatically for a client that only writes; the server does not need to reply. Demonstrates the minimal client pattern: `socket` → `connect` → `write`.
 
@@ -127,8 +127,8 @@ Unix-domain stream client: connects to `/tmp/us_xfr` and pipes stdin to the serv
 
 ---
 
-### `us_abstract_bind` — `src/bin/us_abstract_bind.rs`
-**TLPI §57.6** | C source: `us_abstract.c`
+### `us_abstract_bind` — [`src/bin/us_abstract_bind.rs`](src/bin/us_abstract_bind.rs)
+**TLPI §57.6** | C source: [`us_abstract.c`](https://man7.org/tlpi/code/online/dist/sockets/us_abstract.c.html)
 
 Demonstrates Linux's abstract Unix-domain socket namespace. Names beginning with a NUL byte (`\0`) exist only in kernel memory, not on the filesystem. Benefits over pathname sockets: no stale files after crashes, no permission issues related to filesystem directories, automatic cleanup when all file descriptors referencing the name are closed.
 
@@ -141,8 +141,8 @@ Demonstrates Linux's abstract Unix-domain socket namespace. Names beginning with
 
 ---
 
-### `ud_ucase_sv` — `src/bin/ud_ucase_sv.rs`
-**TLPI §57.4** | C source: `ud_ucase_sv.c`
+### `ud_ucase_sv` — [`src/bin/ud_ucase_sv.rs`](src/bin/ud_ucase_sv.rs)
+**TLPI §57.4** | C source: [`ud_ucase_sv.c`](https://man7.org/tlpi/code/online/dist/sockets/ud_ucase_sv.c.html)
 
 Unix-domain datagram (`SOCK_DGRAM`) uppercase server. Illustrates an important property of `AF_UNIX SOCK_DGRAM`: unlike UDP, Unix datagrams are reliable, ordered, and message-boundary-preserving within a single host. The server must bind to a known path so clients can address it. `recvfrom` returns the sender's bound socket path alongside the data; the server uses that address with `sendto` to send the reply.
 
@@ -153,8 +153,8 @@ Unix-domain datagram (`SOCK_DGRAM`) uppercase server. Illustrates an important p
 
 ---
 
-### `ud_ucase_cl` — `src/bin/ud_ucase_cl.rs`
-**TLPI §57.4** | C source: `ud_ucase_cl.c`
+### `ud_ucase_cl` — [`src/bin/ud_ucase_cl.rs`](src/bin/ud_ucase_cl.rs)
+**TLPI §57.4** | C source: [`ud_ucase_cl.c`](https://man7.org/tlpi/code/online/dist/sockets/ud_ucase_cl.c.html)
 
 Unix-domain datagram client. Differs from the stream client in two ways: it must explicitly bind to a path (`/tmp/ud_ucase_cl_<pid>`) so the server has a reply address, and each `sendto` specifies the server's path. The per-pid path avoids collisions between concurrent clients. The socket file is removed on exit.
 
@@ -166,8 +166,8 @@ Unix-domain datagram client. Differs from the stream client in two ways: it must
 
 ---
 
-### `is_echo_sv` — `src/bin/is_echo_sv.rs`
-**TLPI §60.2** | C source: `is_echo_sv.c`
+### `is_echo_sv` — [`src/bin/is_echo_sv.rs`](src/bin/is_echo_sv.rs)
+**TLPI §60.2** | C source: [`is_echo_sv.c`](https://man7.org/tlpi/code/online/dist/sockets/is_echo_sv.c.html)
 
 Iterative (single-threaded) TCP echo server. Accepts one connection at a time; while serving a client, all other incoming connections queue in the kernel's accept backlog. The server loops: accept → echo lines → detect EOF (client close) → go back to accept.
 
@@ -178,8 +178,8 @@ Iterative (single-threaded) TCP echo server. Accepts one connection at a time; w
 
 ---
 
-### `is_echo_cl` — `src/bin/is_echo_cl.rs`
-**TLPI §60.2** | C source: `is_echo_cl.c`
+### `is_echo_cl` — [`src/bin/is_echo_cl.rs`](src/bin/is_echo_cl.rs)
+**TLPI §60.2** | C source: [`is_echo_cl.c`](https://man7.org/tlpi/code/online/dist/sockets/is_echo_cl.c.html)
 
 TCP echo client. Sends each line of stdin to the server and prints the echoed response. Uses `libc::SOCK_STREAM` as the sock_type argument to `inet_connect` so the underlying `getaddrinfo`+`socket`+`connect` path creates a TCP socket.
 
@@ -190,8 +190,8 @@ TCP echo client. Sends each line of stdin to the server and prints the echoed re
 
 ---
 
-### `is_echo_v2_sv` — `src/bin/is_echo_v2_sv.rs`
-**TLPI §59.11** | C source: `is_echo_v2_sv.c`
+### `is_echo_v2_sv` — [`src/bin/is_echo_v2_sv.rs`](src/bin/is_echo_v2_sv.rs)
+**TLPI §59.11** | C source: [`is_echo_v2_sv.c`](https://man7.org/tlpi/code/online/dist/sockets/is_echo_v2_sv.c.html)
 
 Concurrent TCP echo server: spawns one OS thread per accepted connection via `std::thread::spawn`. The `OwnedFd` is moved into the thread closure; Rust's ownership system guarantees the fd is closed (and a TCP FIN is sent) when the thread exits, with no explicit cleanup code required. This is thread-per-client concurrency, which works for small numbers of clients but does not scale to thousands (use an async executor for that).
 
@@ -202,8 +202,8 @@ Concurrent TCP echo server: spawns one OS thread per accepted connection via `st
 
 ---
 
-### `is_echo_inetd_sv` — `src/bin/is_echo_inetd_sv.rs`
-**TLPI §60.x** | C source: `is_echo_inetd.c`
+### `is_echo_inetd_sv` — [`src/bin/is_echo_inetd_sv.rs`](src/bin/is_echo_inetd_sv.rs)
+**TLPI §60.x** | C source: [`is_echo_inetd.c`](https://man7.org/tlpi/code/online/dist/sockets/is_echo_inetd.c.html)
 
 Demonstrates the `inetd`/`xinetd` super-server model. `inetd` listens on configured ports, accepts connections, forks a child, and replaces the child's stdin/stdout/stderr with the connected socket fd using `dup2(2)`. The child service then simply reads from `stdin` and writes to `stdout`, unaware it is communicating over a socket. This binary implements that child-side pattern.
 
@@ -213,8 +213,8 @@ Demonstrates the `inetd`/`xinetd` super-server model. `inetd` listens on configu
 
 ---
 
-### `is_seqnum_sv` — `src/bin/is_seqnum_sv.rs`
-**TLPI §60.1** | C source: `is_seqnum_sv.c`
+### `is_seqnum_sv` — [`src/bin/is_seqnum_sv.rs`](src/bin/is_seqnum_sv.rs)
+**TLPI §60.1** | C source: [`is_seqnum_sv.c`](https://man7.org/tlpi/code/online/dist/sockets/is_seqnum_sv.c.html)
 
 Iterative TCP server that allocates globally-monotonic sequence numbers. Each client sends a text line containing a count N; the server responds with the current counter value and advances the counter by N. Demonstrates a simple stateful request/response protocol over TCP.
 
@@ -227,8 +227,8 @@ Uses `std::sync::atomic::AtomicU64` with `Ordering::Relaxed` for the counter —
 
 ---
 
-### `is_seqnum_cl` — `src/bin/is_seqnum_cl.rs`
-**TLPI §60.1** | C source: `is_seqnum_cl.c`
+### `is_seqnum_cl` — [`src/bin/is_seqnum_cl.rs`](src/bin/is_seqnum_cl.rs)
+**TLPI §60.1** | C source: [`is_seqnum_cl.c`](https://man7.org/tlpi/code/online/dist/sockets/is_seqnum_cl.c.html)
 
 TCP sequence-number client. Connects to the server, sends a count as a text line, and prints the returned sequence number. Illustrates a minimal text-line protocol compatible with `telnet`/`nc` debugging.
 
@@ -239,8 +239,8 @@ TCP sequence-number client. Connects to the server, sends a count as a text line
 
 ---
 
-### `is_seqnum_v2_sv` — `src/bin/is_seqnum_v2_sv.rs`
-**TLPI §59.12** | C source: `is_seqnum_v2_sv.c`
+### `is_seqnum_v2_sv` — [`src/bin/is_seqnum_v2_sv.rs`](src/bin/is_seqnum_v2_sv.rs)
+**TLPI §59.12** | C source: [`is_seqnum_v2_sv.c`](https://man7.org/tlpi/code/online/dist/sockets/is_seqnum_v2_sv.c.html)
 
 Sequence-number server variant that explicitly demonstrates `SO_REUSEADDR`. Without this option, restarting a server that was recently killed may fail with `EADDRINUSE` for up to 2×MSL (≈ 60 seconds) while old connections linger in TCP's `TIME_WAIT` state. `SO_REUSEADDR` allows re-binding to a port held by a `TIME_WAIT` connection; it does not allow two active servers on the same port simultaneously (that would require `SO_REUSEPORT`).
 
@@ -252,8 +252,8 @@ Sequence-number server variant that explicitly demonstrates `SO_REUSEADDR`. With
 
 ---
 
-### `is_seqnum_v2_cl` — `src/bin/is_seqnum_v2_cl.rs`
-**TLPI §59.12** | C source: `is_seqnum_v2_cl.c`
+### `is_seqnum_v2_cl` — [`src/bin/is_seqnum_v2_cl.rs`](src/bin/is_seqnum_v2_cl.rs)
+**TLPI §59.12** | C source: [`is_seqnum_v2_cl.c`](https://man7.org/tlpi/code/online/dist/sockets/is_seqnum_v2_cl.c.html)
 
 Client for the v2 sequence-number server. Functionally identical to `is_seqnum_cl`; the `_v2` suffix reflects the server-side `SO_REUSEADDR` demonstration.
 
@@ -263,8 +263,8 @@ Client for the v2 sequence-number server. Functionally identical to `is_seqnum_c
 
 ---
 
-### `id_echo_sv` — `src/bin/id_echo_sv.rs`
-**TLPI §61.1** | C source: `id_echo_sv.c`
+### `id_echo_sv` — [`src/bin/id_echo_sv.rs`](src/bin/id_echo_sv.rs)
+**TLPI §61.1** | C source: [`id_echo_sv.c`](https://man7.org/tlpi/code/online/dist/sockets/id_echo_sv.c.html)
 
 Iterative UDP (`AF_INET SOCK_DGRAM`) echo server. Unlike TCP, there is no `listen`/`accept`; the server binds to a port and immediately enters the `recvfrom` loop. Each call to `recvfrom` returns one complete datagram (message boundaries are preserved in UDP) along with the sender's `SocketAddr`. The server echoes the datagram back using `sendto` with the sender's address.
 
@@ -278,8 +278,8 @@ Iterative UDP (`AF_INET SOCK_DGRAM`) echo server. Unlike TCP, there is no `liste
 
 ---
 
-### `id_echo_cl` — `src/bin/id_echo_cl.rs`
-**TLPI §61.1** | C source: `id_echo_cl.c`
+### `id_echo_cl` — [`src/bin/id_echo_cl.rs`](src/bin/id_echo_cl.rs)
+**TLPI §61.1** | C source: [`id_echo_cl.c`](https://man7.org/tlpi/code/online/dist/sockets/id_echo_cl.c.html)
 
 UDP echo client. Uses `connect(2)` on a `SOCK_DGRAM` socket to set a default destination address. Despite the name, `connect` on a UDP socket does not perform any handshake or send any packets; it records the peer address in the socket state so that subsequent `send(2)` calls need not specify a destination. It also filters incoming datagrams so that only those from the connected peer are received by `read(2)`.
 
@@ -291,8 +291,8 @@ UDP echo client. Uses `connect(2)` on a `SOCK_DGRAM` socket to set a default des
 
 ---
 
-### `i6d_ucase_sv` — `src/bin/i6d_ucase_sv.rs`
-**TLPI §61.2** | C source: `i6d_ucase_sv.c`
+### `i6d_ucase_sv` — [`src/bin/i6d_ucase_sv.rs`](src/bin/i6d_ucase_sv.rs)
+**TLPI §61.2** | C source: [`i6d_ucase_sv.c`](https://man7.org/tlpi/code/online/dist/sockets/i6d_ucase_sv.c.html)
 
 IPv6 UDP uppercase server. Identical structure to `id_echo_sv` but uses `AF_INET6` and `SocketAddrV6`. `Ipv6Addr::UNSPECIFIED` (`::`) is the IPv6 equivalent of `INADDR_ANY`. On dual-stack Linux systems without `IPV6_V6ONLY`, this socket may also accept IPv4-mapped addresses (`::ffff:x.y.z.w`).
 
@@ -303,8 +303,8 @@ IPv6 UDP uppercase server. Identical structure to `id_echo_sv` but uses `AF_INET
 
 ---
 
-### `i6d_ucase_cl` — `src/bin/i6d_ucase_cl.rs`
-**TLPI §61.2** | C source: `i6d_ucase_cl.c`
+### `i6d_ucase_cl` — [`src/bin/i6d_ucase_cl.rs`](src/bin/i6d_ucase_cl.rs)
+**TLPI §61.2** | C source: [`i6d_ucase_cl.c`](https://man7.org/tlpi/code/online/dist/sockets/i6d_ucase_cl.c.html)
 
 IPv6 UDP client. Uses `connect(2)` on the `SOCK_DGRAM` socket (same semantics as `id_echo_cl`: no handshake, just records the peer for subsequent `send`/`recv`). Parses the IPv6 address from the command line directly into `std::net::Ipv6Addr`, bypassing `getaddrinfo` since a literal address string is provided.
 
@@ -315,8 +315,8 @@ IPv6 UDP client. Uses `connect(2)` on the `SOCK_DGRAM` socket (same semantics as
 
 ---
 
-### `sendfile` — `src/bin/sendfile.rs`
-**TLPI §61.x** | C source: `sendfile.c`
+### `sendfile` — [`src/bin/sendfile.rs`](src/bin/sendfile.rs)
+**TLPI §61.x** | C source: [`sendfile.c`](https://man7.org/tlpi/code/online/dist/sockets/sendfile.c.html)
 
 Demonstrates `sendfile(2)` zero-copy transfer from a regular file to a socket. The kernel transfers data directly from the page cache to the socket send buffer without copying through a userspace buffer, saving two context switches and two memory copies compared to a `read`/`write` loop. This makes it significantly faster for serving static files (e.g., in an HTTP server).
 
@@ -332,12 +332,12 @@ Uses `rustix::net::socketpair` to create a connected `AF_UNIX SOCK_STREAM` socke
 
 ---
 
-### `is_echo_v2_sv` — `src/bin/is_echo_v2_sv.rs`
+### `is_echo_v2_sv` — [`src/bin/is_echo_v2_sv.rs`](src/bin/is_echo_v2_sv.rs)
 *(documented above in the sequential listing)*
 
 ---
 
-### `read_line_buf` — `src/bin/read_line_buf.rs`
+### `read_line_buf` — [`src/bin/read_line_buf.rs`](src/bin/read_line_buf.rs)
 **TLPI §61.x** | C source: (library utility demonstration)
 
 Shows that a socket file descriptor can be wrapped in `std::io::BufReader` for efficient line-at-a-time reading. Without buffering, each `read_line` call would issue one `read(2)` syscall per character. `BufReader` amortises this by reading large chunks and buffering internally.
@@ -353,8 +353,8 @@ The `OwnedFd` is converted to a `std::fs::File` via `from_raw_fd(into_raw_fd())`
 
 ---
 
-### `us_xfr_v2_sv` — `src/bin/us_xfr_v2_sv.rs`
-**TLPI §57.5** | C source: `us_xfr_v2_sv.c`
+### `us_xfr_v2_sv` — [`src/bin/us_xfr_v2_sv.rs`](src/bin/us_xfr_v2_sv.rs)
+**TLPI §57.5** | C source: [`us_xfr_v2_sv.c`](https://man7.org/tlpi/code/online/dist/sockets/us_xfr_v2_sv.c.html)
 
 Unix-domain stream server that performs credential checking via `SO_PASSCRED`. When `SO_PASSCRED` is set on the connected socket (not the listener), the kernel automatically attaches kernel-verified `SCM_CREDENTIALS` ancillary data to the first message from the peer, regardless of whether the peer explicitly sends credentials. The server reads and logs the client's PID, UID, and GID before processing data — enabling access control decisions without a higher-level authentication protocol. This is how `sudo` and D-Bus verify caller identity over IPC.
 
@@ -367,8 +367,8 @@ Unix-domain stream server that performs credential checking via `SO_PASSCRED`. W
 
 ---
 
-### `us_xfr_v2_cl` — `src/bin/us_xfr_v2_cl.rs`
-**TLPI §57.5** | C source: `us_xfr_v2_cl.c`
+### `us_xfr_v2_cl` — [`src/bin/us_xfr_v2_cl.rs`](src/bin/us_xfr_v2_cl.rs)
+**TLPI §57.5** | C source: [`us_xfr_v2_cl.c`](https://man7.org/tlpi/code/online/dist/sockets/us_xfr_v2_cl.c.html)
 
 Unix-domain stream client that sends `SCM_CREDENTIALS` as the first message after connecting. The credential message uses `sendmsg` with a `SCM_CREDENTIALS` control message carrying this process's real PID, UID, and GID (obtained from `rustix::process::getpid/uid/gid`). Subsequent data is sent with the simpler `writen` helper.
 
@@ -383,8 +383,8 @@ The kernel validates credentials before delivery: an unprivileged process may on
 
 ---
 
-### `scm_rights_send` — `src/bin/scm_rights_send.rs`
-**TLPI §61.13** | C source: `scm_rights_send.c`
+### `scm_rights_send` — [`src/bin/scm_rights_send.rs`](src/bin/scm_rights_send.rs)
+**TLPI §61.13** | C source: [`scm_rights_send.c`](https://man7.org/tlpi/code/online/dist/sockets/scm_rights_send.c.html)
 
 Opens a file, binds to an abstract Unix stream socket (`\0rust_tlpi_scm_rights`), accepts one connection, and passes the open fd to the peer via `SCM_RIGHTS`. The kernel duplicates the fd into the receiver's file descriptor table; the receiver may end up with a different fd number but shares the same underlying open file description (same inode, same file offset, same access flags).
 
@@ -397,8 +397,8 @@ This mechanism is used by `systemd-socket-activation` and other privileged helpe
 
 ---
 
-### `scm_rights_recv` — `src/bin/scm_rights_recv.rs`
-**TLPI §61.13** | C source: `scm_rights_recv.c`
+### `scm_rights_recv` — [`src/bin/scm_rights_recv.rs`](src/bin/scm_rights_recv.rs)
+**TLPI §61.13** | C source: [`scm_rights_recv.c`](https://man7.org/tlpi/code/online/dist/sockets/scm_rights_recv.c.html)
 
 Connects to the abstract Unix stream socket and receives an open fd via `SCM_RIGHTS`, then reads file content through the transferred fd. The received fd is independent of the sender's: closing the sender's fd does not invalidate the receiver's copy. Both fds share the same open file description, so the receiver can read the file even though it never called `open(2)`.
 
@@ -409,8 +409,8 @@ Connects to the abstract Unix stream socket and receives an open fd via `SCM_RIG
 
 ---
 
-### `scm_cred_send` — `src/bin/scm_cred_send.rs`
-**TLPI §61.13** | C source: `scm_cred_send.c`
+### `scm_cred_send` — [`src/bin/scm_cred_send.rs`](src/bin/scm_cred_send.rs)
+**TLPI §61.13** | C source: [`scm_cred_send.c`](https://man7.org/tlpi/code/online/dist/sockets/scm_cred_send.c.html)
 
 Sends process credentials via `SCM_CREDENTIALS` over an abstract Unix datagram socket (`\0rust_tlpi_scm_cred`). Uses `connect(2)` on the `SOCK_DGRAM` socket to set the default destination address so subsequent `sendmsg` needs no address argument. The kernel validates credentials: an unprivileged process may only claim its own real PID, UID, and GID.
 
@@ -421,8 +421,8 @@ Sends process credentials via `SCM_CREDENTIALS` over an abstract Unix datagram s
 
 ---
 
-### `scm_cred_recv` — `src/bin/scm_cred_recv.rs`
-**TLPI §61.13** | C source: `scm_cred_recv.c`
+### `scm_cred_recv` — [`src/bin/scm_cred_recv.rs`](src/bin/scm_cred_recv.rs)
+**TLPI §61.13** | C source: [`scm_cred_recv.c`](https://man7.org/tlpi/code/online/dist/sockets/scm_cred_recv.c.html)
 
 Receives kernel-verified process credentials via `SCM_CREDENTIALS`. `SO_PASSCRED` must be set on the receiving socket before calling `recvmsg`; without it, `SCM_CREDENTIALS` messages are silently discarded. After `recvmsg`, the ancillary buffer is drained to extract `ScmCredentials` records.
 
@@ -434,8 +434,8 @@ Receives kernel-verified process credentials via `SCM_CREDENTIALS`. `SO_PASSCRED
 
 ---
 
-### `scm_multi_send` — `src/bin/scm_multi_send.rs`
-**TLPI §61.13** | C source: `scm_multi_send.c`
+### `scm_multi_send` — [`src/bin/scm_multi_send.rs`](src/bin/scm_multi_send.rs)
+**TLPI §61.13** | C source: [`scm_multi_send.c`](https://man7.org/tlpi/code/online/dist/sockets/scm_multi_send.c.html)
 
 Sends both an open file descriptor (`SCM_RIGHTS`) and process credentials (`SCM_CREDENTIALS`) in a single `sendmsg` call. Multiple control messages are pushed into a `SendAncillaryBuffer` in sequence; `rustix::cmsg_space!(ScmRights(1), ScmCredentials(1))` computes the combined buffer size. The kernel delivers both control messages atomically within the same `recvmsg` on the receiver side.
 
@@ -447,8 +447,8 @@ Sends both an open file descriptor (`SCM_RIGHTS`) and process credentials (`SCM_
 
 ---
 
-### `scm_multi_recv` — `src/bin/scm_multi_recv.rs`
-**TLPI §61.13** | C source: `scm_multi_recv.c`
+### `scm_multi_recv` — [`src/bin/scm_multi_recv.rs`](src/bin/scm_multi_recv.rs)
+**TLPI §61.13** | C source: [`scm_multi_recv.c`](https://man7.org/tlpi/code/online/dist/sockets/scm_multi_recv.c.html)
 
 Receives both `SCM_RIGHTS` and `SCM_CREDENTIALS` from a single `recvmsg`. Demonstrates that multiple independent control messages are concatenated in the ancillary buffer as a chain of `cmsghdr` structs, each with its own `cmsg_level`/`cmsg_type` header. `RecvAncillaryBuffer::drain()` iterates them in order.
 

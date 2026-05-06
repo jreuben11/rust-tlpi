@@ -24,9 +24,9 @@ C source listings: https://man7.org/tlpi/code/online/all_files_by_chapter.html
 
 ## Binaries
 
-### `t_flock` — `src/bin/t_flock.rs`
+### `t_flock` — [`src/bin/t_flock.rs`](src/bin/t_flock.rs)
 
-**TLPI §55.2** | C source: `filelock/t_flock.c`
+**TLPI §55.2** | C source: [`filelock/t_flock.c`](https://man7.org/tlpi/code/online/dist/filelock/filelock/t_flock.c.html)
 
 Demonstrates `flock(2)` whole-file advisory locking. The binary opens (or creates) a
 file, acquires the requested lock type — shared (`LOCK_SH`), exclusive (`LOCK_EX`), or
@@ -67,9 +67,9 @@ Usage: t_flock file {s|x|u} [nb]
 
 ---
 
-### `i_fcntl_locking` — `src/bin/i_fcntl_locking.rs`
+### `i_fcntl_locking` — [`src/bin/i_fcntl_locking.rs`](src/bin/i_fcntl_locking.rs)
 
-**TLPI §55.3** | C source: `filelock/i_fcntl_locking.c`
+**TLPI §55.3** | C source: [`filelock/i_fcntl_locking.c`](https://man7.org/tlpi/code/online/dist/filelock/filelock/i_fcntl_locking.c.html)
 
 Demonstrates POSIX record (byte-range) locking with `fcntl(F_SETLK)` and
 `fcntl(F_SETLKW)`. The binary locks an arbitrary byte range of a file with a read or
@@ -117,9 +117,9 @@ Usage: i_fcntl_locking file {r|w|u} start length [wait]
 
 ---
 
-### `region_locking` — `src/bin/region_locking.rs`
+### `region_locking` — [`src/bin/region_locking.rs`](src/bin/region_locking.rs)
 
-**TLPI §55.3** | C source: `filelock/region_locking.c`
+**TLPI §55.3** | C source: [`filelock/region_locking.c`](https://man7.org/tlpi/code/online/dist/filelock/filelock/region_locking.c.html)
 
 Demonstrates `fcntl(F_GETLK)` — the lock-query facility. Rather than acquiring a lock,
 the binary asks the kernel: "would the lock I describe here conflict with any existing
@@ -156,9 +156,9 @@ Usage: region_locking file {r|w} start length
 
 ---
 
-### `create_pid_file` — `src/bin/create_pid_file.rs`
+### `create_pid_file` — [`src/bin/create_pid_file.rs`](src/bin/create_pid_file.rs)
 
-**TLPI §55.6** | C source: `filelock/create_pid_file.c`
+**TLPI §55.6** | C source: [`filelock/create_pid_file.c`](https://man7.org/tlpi/code/online/dist/filelock/filelock/create_pid_file.c.html)
 
 Demonstrates the standard daemon singleton pattern: use `fcntl F_SETLK` on a PID file
 to guarantee at most one instance is running, even if the previous instance died without

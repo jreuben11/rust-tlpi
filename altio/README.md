@@ -19,9 +19,9 @@ Book homepage: <https://man7.org/tlpi/>
 
 ## Binaries
 
-### `t_select` — `src/bin/t_select.rs`
+### `t_select` — [`src/bin/t_select.rs`](src/bin/t_select.rs)
 
-**TLPI §63.1** | C source: `t_select.c`
+**TLPI §63.1** | C source: [`t_select.c`](https://man7.org/tlpi/code/online/dist/altio/t_select.c.html)
 
 Demonstrates `select(2)` — the original POSIX I/O multiplexing primitive — by accepting fd numbers with `r`/`w` suffixes on the command line, constructing `FdSet` bitmasks, and calling `select` once.
 
@@ -46,9 +46,9 @@ t_select {timeout|-} fd-num[rw]...
 
 ---
 
-### `poll_pipes` — `src/bin/poll_pipes.rs`
+### `poll_pipes` — [`src/bin/poll_pipes.rs`](src/bin/poll_pipes.rs)
 
-**TLPI §63.2** | C source: `poll_pipes.c`
+**TLPI §63.2** | C source: [`poll_pipes.c`](https://man7.org/tlpi/code/online/dist/altio/poll_pipes.c.html)
 
 Demonstrates `poll(2)` by creating `N` pipes, writing to a random subset, and then calling `poll` with a zero timeout to check which read ends are immediately ready.
 
@@ -72,9 +72,9 @@ poll_pipes num-pipes [num-writes]
 
 ---
 
-### `epoll_input` — `src/bin/epoll_input.rs`
+### `epoll_input` — [`src/bin/epoll_input.rs`](src/bin/epoll_input.rs)
 
-**TLPI §63.5** | C source: `epoll_input.c`
+**TLPI §63.5** | C source: [`epoll_input.c`](https://man7.org/tlpi/code/online/dist/altio/epoll_input.c.html)
 
 Demonstrates the three fundamental `epoll` syscalls by opening a set of files, registering them with an epoll instance, and running an event loop that drains each file as it becomes readable.
 
@@ -103,9 +103,9 @@ epoll_input file...
 
 ---
 
-### `epoll_flags_fork` — `src/bin/epoll_flags_fork.rs`
+### `epoll_flags_fork` — [`src/bin/epoll_flags_fork.rs`](src/bin/epoll_flags_fork.rs)
 
-**TLPI §63 supplement** | C source: `epoll_flags_fork.c`
+**TLPI §63 supplement** | C source: [`epoll_flags_fork.c`](https://man7.org/tlpi/code/online/dist/altio/epoll_flags_fork.c.html)
 
 Lets you experiment with all four epoll delivery modes — level-triggered (default), `EPOLLET`, `EPOLLEXCLUSIVE`, and `EPOLLONESHOT` — across multiple forked children, with or without a shared epoll file descriptor.
 
@@ -147,7 +147,7 @@ epoll_flags_fork [-eloprsx] <FIFO> <num-children>
 
 ---
 
-### `multithread_epoll_wait` — `src/bin/multithread_epoll_wait.rs`
+### `multithread_epoll_wait` — [`src/bin/multithread_epoll_wait.rs`](src/bin/multithread_epoll_wait.rs)
 
 **TLPI §63 supplement** | C source: (no direct C equivalent; illustrates §63.4.5 threading behaviour)
 
@@ -174,9 +174,9 @@ multithread_epoll_wait x      # edge-triggered: only 1 thread wakes
 
 ---
 
-### `select_mq` — `src/bin/select_mq.rs`
+### `select_mq` — [`src/bin/select_mq.rs`](src/bin/select_mq.rs)
 
-**TLPI §63 exercise** | C source: `select_mq.c`
+**TLPI §63 exercise** | C source: [`select_mq.c`](https://man7.org/tlpi/code/online/dist/altio/select_mq.c.html)
 
 Demonstrates the classic workaround for monitoring non-fd kernel objects with `select`: a per-queue child process blocks on `msgrcv(2)`, serialises each message into a length-prefixed packet, and writes it to a shared pipe.  The parent uses `select` to wait on both `stdin` and the pipe read end simultaneously.
 
@@ -213,9 +213,9 @@ select_mq msqid...
 
 ---
 
-### `self_pipe` — `src/bin/self_pipe.rs`
+### `self_pipe` — [`src/bin/self_pipe.rs`](src/bin/self_pipe.rs)
 
-**TLPI §63.9** | C source: `self_pipe.c`
+**TLPI §63.9** | C source: [`self_pipe.c`](https://man7.org/tlpi/code/online/dist/altio/self_pipe.c.html)
 
 Implements the **self-pipe trick** to eliminate the race condition between signal delivery and `select(2)`.
 
@@ -251,9 +251,9 @@ self_pipe {timeout|-} fd...
 
 ---
 
-### `demo_sigio` — `src/bin/demo_sigio.rs`
+### `demo_sigio` — [`src/bin/demo_sigio.rs`](src/bin/demo_sigio.rs)
 
-**TLPI §63.3** | C source: `demo_sigio.c` | Guardrail: `[C]` (requires interactive terminal)
+**TLPI §63.3** | C source: [`demo_sigio.c`](https://man7.org/tlpi/code/online/dist/altio/demo_sigio.c.html) | Guardrail: `[C]` (requires interactive terminal)
 
 Demonstrates **signal-driven I/O** (`O_ASYNC` + `SIGIO`) on `stdin`: the kernel sends `SIGIO` whenever input becomes available, so the main loop can perform other work and only service input when the signal fires.
 

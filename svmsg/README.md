@@ -40,9 +40,9 @@ C source listings: https://man7.org/tlpi/code/online/all_files_by_chapter.html
 
 ## Binaries
 
-### `svmsg_create` — `src/bin/svmsg_create.rs`
+### `svmsg_create` — [`src/bin/svmsg_create.rs`](src/bin/svmsg_create.rs)
 
-**TLPI §46.1** | C source: `svmsg_create.c`
+**TLPI §46.1** | C source: [`svmsg_create.c`](https://man7.org/tlpi/code/online/dist/svmsg/svmsg_create.c.html)
 
 Creates or opens a System V message queue.  The program maps its flags
 (`-c`, `-x`, `-k`, `-p`) onto the `IPC_CREAT` / `IPC_EXCL` bit mask and
@@ -69,9 +69,9 @@ present, preventing silent reuse of a stale IPC object.
 
 ---
 
-### `svmsg_send` — `src/bin/svmsg_send.rs`
+### `svmsg_send` — [`src/bin/svmsg_send.rs`](src/bin/svmsg_send.rs)
 
-**TLPI §46.2** | C source: `svmsg_send.c`
+**TLPI §46.2** | C source: [`svmsg_send.c`](https://man7.org/tlpi/code/online/dist/svmsg/svmsg_send.c.html)
 
 Appends a typed text message to an existing queue.  The `#[repr(C)]` struct
 `MsgBuf` models the kernel `msgbuf` layout exactly: a `c_long mtype` header
@@ -96,9 +96,9 @@ until another process consumes a message.
 
 ---
 
-### `svmsg_receive` — `src/bin/svmsg_receive.rs`
+### `svmsg_receive` — [`src/bin/svmsg_receive.rs`](src/bin/svmsg_receive.rs)
 
-**TLPI §46.3** | C source: `svmsg_receive.c`
+**TLPI §46.3** | C source: [`svmsg_receive.c`](https://man7.org/tlpi/code/online/dist/svmsg/svmsg_receive.c.html)
 
 Removes and returns one message from a queue.  The type-selection semantics
 of `msgrcv` are exercised via the `-t` flag:
@@ -129,9 +129,9 @@ after confirming it is non-negative.
 
 ---
 
-### `svmsg_rm` — `src/bin/svmsg_rm.rs`
+### `svmsg_rm` — [`src/bin/svmsg_rm.rs`](src/bin/svmsg_rm.rs)
 
-**TLPI §46.4** | C source: `svmsg_rm.c`
+**TLPI §46.4** | C source: [`svmsg_rm.c`](https://man7.org/tlpi/code/online/dist/svmsg/svmsg_rm.c.html)
 
 Destroys one or more message queues given their numeric identifiers.
 `msgctl(IPC_RMID)` is immediate and unconditional: the queue object is
@@ -150,9 +150,9 @@ Because this is a system-wide destructive operation the binary is tagged
 
 ---
 
-### `svmsg_chqbytes` — `src/bin/svmsg_chqbytes.rs`
+### `svmsg_chqbytes` — [`src/bin/svmsg_chqbytes.rs`](src/bin/svmsg_chqbytes.rs)
 
-**TLPI §46.5** | C source: `svmsg_chqbytes.c`
+**TLPI §46.5** | C source: [`svmsg_chqbytes.c`](https://man7.org/tlpi/code/online/dist/svmsg/svmsg_chqbytes.c.html)
 
 Updates the `msg_qbytes` field of a queue's `msqid_ds` structure, which
 controls the maximum total byte capacity of all messages the queue may hold
@@ -182,9 +182,9 @@ returns `EPERM` otherwise.  The Rust type `libc::msglen_t` is used for
 
 ---
 
-### `svmsg_info` — `src/bin/svmsg_info.rs`
+### `svmsg_info` — [`src/bin/svmsg_info.rs`](src/bin/svmsg_info.rs)
 
-**TLPI §46.6** | C source: `svmsg_info.c`
+**TLPI §46.6** | C source: [`svmsg_info.c`](https://man7.org/tlpi/code/online/dist/svmsg/svmsg_info.c.html)
 
 Displays the full `msqid_ds` metadata for a single queue: message count
 (`msg_qnum`), byte capacity (`msg_qbytes`), PIDs of the last sender
@@ -211,9 +211,9 @@ epoch integers.
 
 ---
 
-### `svmsg_ls` — `src/bin/svmsg_ls.rs`
+### `svmsg_ls` — [`src/bin/svmsg_ls.rs`](src/bin/svmsg_ls.rs)
 
-**TLPI §46.7** | C source: `svmsg_ls.c`
+**TLPI §46.7** | C source: [`svmsg_ls.c`](https://man7.org/tlpi/code/online/dist/svmsg/svmsg_ls.c.html)
 
 Lists all System V message queues currently live on the system by reading
 `/proc/sysvipc/msg`.  The Linux kernel maintains this pseudo-file directly;
@@ -235,9 +235,9 @@ exist) contains the string `"key"`, confirming that the kernel has the
 
 ---
 
-### `svmsg_file_server` — `src/bin/svmsg_file_server.rs`
+### `svmsg_file_server` — [`src/bin/svmsg_file_server.rs`](src/bin/svmsg_file_server.rs)
 
-**TLPI §46.8** | C source: `svmsg_file_server.c`
+**TLPI §46.8** | C source: [`svmsg_file_server.c`](https://man7.org/tlpi/code/online/dist/svmsg/svmsg_file_server.c.html)
 
 A concurrent file-content server that communicates exclusively over System V
 message queues.  This binary demonstrates a complete IPC protocol built on
@@ -296,9 +296,9 @@ struct.
 
 ---
 
-### `svmsg_file_client` — `src/bin/svmsg_file_client.rs`
+### `svmsg_file_client` — [`src/bin/svmsg_file_client.rs`](src/bin/svmsg_file_client.rs)
 
-**TLPI §46.9** | C source: `svmsg_file_client.c`
+**TLPI §46.9** | C source: [`svmsg_file_client.c`](https://man7.org/tlpi/code/online/dist/svmsg/svmsg_file_client.c.html)
 
 The client side of the file-serving protocol.  It demonstrates how an
 `IPC_PRIVATE` queue provides a secure, per-process reply channel without

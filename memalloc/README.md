@@ -14,9 +14,9 @@ TLPI reference: Chapter 7 (§7). C source: https://man7.org/tlpi/code/online/all
 
 ## Binaries
 
-### `free_and_sbrk` — `src/bin/free_and_sbrk.rs`
+### `free_and_sbrk` — [`src/bin/free_and_sbrk.rs`](src/bin/free_and_sbrk.rs)
 
-**TLPI §7.1** | C source: `free_and_sbrk.c`
+**TLPI §7.1** | C source: [`free_and_sbrk.c`](https://man7.org/tlpi/code/online/dist/memalloc/free_and_sbrk.c.html)
 
 Allocates a configurable number of fixed-size heap blocks via `malloc`, then frees a configurable strided subset of them, printing the program break before allocation, after allocation, and after the selective frees. This makes the M_TRIM_THRESHOLD behaviour observable: freeing interior blocks does not lower the break; only freeing the topmost block (when the resulting free region is large enough) causes glibc to call `brk` to shrink the heap. The heap delta after allocation typically exceeds `num_allocs * block_size` because each `malloc` block carries an 8- or 16-byte metadata header and glibc may over-allocate to fill its internal arena slabs or align to page boundaries.
 

@@ -23,9 +23,9 @@ Book home: <https://man7.org/tlpi/>
 
 ## Binaries
 
-### `t_mmap` — `src/bin/t_mmap.rs`
+### `t_mmap` — [`src/bin/t_mmap.rs`](src/bin/t_mmap.rs)
 
-**TLPI §49.2** | C source: `mmap/t_mmap.c`
+**TLPI §49.2** | C source: [`mmap/t_mmap.c`](https://man7.org/tlpi/code/online/dist/mmap/mmap/t_mmap.c.html)
 
 Core `mmap(2)` mechanics: `MAP_SHARED`/`MAP_PRIVATE` and `PROT_READ | PROT_WRITE`. Opens or
 creates a file at the given path, extends it to `length` bytes with `ftruncate(2)`, then maps
@@ -51,9 +51,9 @@ t_mmap file length [r|w]
 
 ---
 
-### `mmcat` — `src/bin/mmcat.rs`
+### `mmcat` — [`src/bin/mmcat.rs`](src/bin/mmcat.rs)
 
-**TLPI §49.4** | C source: `mmap/mmcat.c`
+**TLPI §49.4** | C source: [`mmap/mmcat.c`](https://man7.org/tlpi/code/online/dist/mmap/mmap/mmcat.c.html)
 
 Implements `cat(1)` using `mmap(2)` plus a single `write(2)` rather than a `read`/`write` loop.
 The file is mapped `MAP_PRIVATE | PROT_READ`: the `MAP_PRIVATE` flag means any speculative
@@ -81,9 +81,9 @@ mmcat file...
 
 ---
 
-### `mmcopy` — `src/bin/mmcopy.rs`
+### `mmcopy` — [`src/bin/mmcopy.rs`](src/bin/mmcopy.rs)
 
-**TLPI §49.4** | C source: `mmap/mmcopy.c`
+**TLPI §49.4** | C source: [`mmap/mmcopy.c`](https://man7.org/tlpi/code/online/dist/mmap/mmap/mmcopy.c.html)
 
 Copies a file using two `mmap` regions — no `read(2)` or `write(2)` loop. The source is mapped
 `MAP_PRIVATE | PROT_READ` (reads-only; any CoW copy stays private). The destination is mapped
@@ -111,9 +111,9 @@ mmcopy src dst
 
 ---
 
-### `anon_mmap` — `src/bin/anon_mmap.rs`
+### `anon_mmap` — [`src/bin/anon_mmap.rs`](src/bin/anon_mmap.rs)
 
-**TLPI §49.7** | C source: `mmap/anon_mmap.c`
+**TLPI §49.7** | C source: [`mmap/anon_mmap.c`](https://man7.org/tlpi/code/online/dist/mmap/mmap/anon_mmap.c.html)
 
 Demonstrates `MAP_ANONYMOUS | MAP_SHARED` as the simplest inter-process shared-memory
 mechanism — no `shm_open`, no `shmget`, no file descriptor involved. `mmap_anonymous` calls
@@ -145,9 +145,9 @@ anon_mmap
 
 ---
 
-### `t_remap_file_pages` — `src/bin/t_remap_file_pages.rs`
+### `t_remap_file_pages` — [`src/bin/t_remap_file_pages.rs`](src/bin/t_remap_file_pages.rs)
 
-**TLPI §49 (supplement)** | C source: `mmap/t_remap_file_pages.c`
+**TLPI §49 (supplement)** | C source: [`mmap/t_remap_file_pages.c`](https://man7.org/tlpi/code/online/dist/mmap/mmap/t_remap_file_pages.c.html)
 
 Demonstrates `remap_file_pages(2)`, which performs non-linear file mappings: individual
 virtual pages within a `MAP_SHARED` mapping can be redirected to arbitrary file page offsets
@@ -179,7 +179,7 @@ t_remap_file_pages [file]
 
 ---
 
-### `memfd_secret` — `src/bin/memfd_secret.rs`
+### `memfd_secret` — [`src/bin/memfd_secret.rs`](src/bin/memfd_secret.rs)
 
 **TLPI §49 (supplement)** | Linux 5.14+ | C source: *(new, no TLPI C listing)*
 

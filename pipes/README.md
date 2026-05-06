@@ -21,9 +21,9 @@ Book home page: <https://man7.org/tlpi/>
 
 ## Binaries
 
-### `simple_pipe` — `src/bin/simple_pipe.rs`
+### `simple_pipe` — [`src/bin/simple_pipe.rs`](src/bin/simple_pipe.rs)
 
-**TLPI §44.2** | C source: `pipes/simple_pipe.c`
+**TLPI §44.2** | C source: [`pipes/simple_pipe.c`](https://man7.org/tlpi/code/online/dist/pipes/pipes/simple_pipe.c.html)
 
 Demonstrates the canonical anonymous-pipe parent-to-child message pattern. `pipe(2)` is
 called before `fork(2)`, producing two file descriptors that share a single kernel ring
@@ -57,9 +57,9 @@ I/O state if they ran in the forked address space.
 
 ---
 
-### `pipe_sync` — `src/bin/pipe_sync.rs`
+### `pipe_sync` — [`src/bin/pipe_sync.rs`](src/bin/pipe_sync.rs)
 
-**TLPI §44.3** | C source: `pipes/pipe_sync.c`
+**TLPI §44.3** | C source: [`pipes/pipe_sync.c`](https://man7.org/tlpi/code/online/dist/pipes/pipes/pipe_sync.c.html)
 
 Shows how to use pipe EOF as a lightweight process-synchronisation barrier. The parent
 opens a single pipe before spawning N children. Every child inherits both ends of the pipe.
@@ -90,9 +90,9 @@ many children exited.
 
 ---
 
-### `pipe_ls_wc` — `src/bin/pipe_ls_wc.rs`
+### `pipe_ls_wc` — [`src/bin/pipe_ls_wc.rs`](src/bin/pipe_ls_wc.rs)
 
-**TLPI §44.4** | C source: `pipes/pipe_ls_wc.c`
+**TLPI §44.4** | C source: [`pipes/pipe_ls_wc.c`](https://man7.org/tlpi/code/online/dist/pipes/pipes/pipe_ls_wc.c.html)
 
 Replicates the shell pipeline `ls | wc -l` entirely in user space without calling
 `pipe(2)` or `dup2(2)` directly. The shell's `|` operator is internally implemented as
@@ -117,7 +117,7 @@ but `ls.wait()` must be called explicitly to reap the `ls` child and avoid a zom
 
 ---
 
-### `change_case` — `src/bin/change_case.rs`
+### `change_case` — [`src/bin/change_case.rs`](src/bin/change_case.rs)
 
 **TLPI §44 exercise** | C source: (exercise — no direct C listing)
 
@@ -155,9 +155,9 @@ level and preventing deadlock from both sides blocking on full buffers simultane
 
 ---
 
-### `popen_glob` — `src/bin/popen_glob.rs`
+### `popen_glob` — [`src/bin/popen_glob.rs`](src/bin/popen_glob.rs)
 
-**TLPI §44.5** | C source: `pipes/popen_glob.c`
+**TLPI §44.5** | C source: [`pipes/popen_glob.c`](https://man7.org/tlpi/code/online/dist/pipes/pipes/popen_glob.c.html)
 
 Illustrates the `popen(3)` pattern: running a shell command and reading its output through
 a pipe. Rust's `std::process::Command` is the idiomatic equivalent of `popen(3)`. The
@@ -180,9 +180,9 @@ mirroring the C `pclose()` return convention. `sh -c` invocations internally per
 
 ---
 
-### `fifo_seqnum_server` — `src/bin/fifo_seqnum_server.rs`
+### `fifo_seqnum_server` — [`src/bin/fifo_seqnum_server.rs`](src/bin/fifo_seqnum_server.rs)
 
-**TLPI §44.7** | C source: `pipes/fifo_seqnum_server.c`
+**TLPI §44.7** | C source: [`pipes/fifo_seqnum_server.c`](https://man7.org/tlpi/code/online/dist/pipes/pipes/fifo_seqnum_server.c.html)
 
 Implements the server side of a FIFO-based client/server protocol that dispenses
 monotonically-increasing sequence numbers. The server creates a well-known FIFO at
@@ -225,9 +225,9 @@ write returns `EPIPE` instead of killing the server.
 
 ---
 
-### `fifo_seqnum_client` — `src/bin/fifo_seqnum_client.rs`
+### `fifo_seqnum_client` — [`src/bin/fifo_seqnum_client.rs`](src/bin/fifo_seqnum_client.rs)
 
-**TLPI §44.8** | C source: `pipes/fifo_seqnum_client.c`
+**TLPI §44.8** | C source: [`pipes/fifo_seqnum_client.c`](https://man7.org/tlpi/code/online/dist/pipes/pipes/fifo_seqnum_client.c.html)
 
 Implements the client side of the sequence-number protocol. The client first creates its
 own reply FIFO at `/tmp/seqnum_cl.<pid>` before sending any request. Creating the reply

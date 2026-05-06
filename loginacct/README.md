@@ -33,9 +33,9 @@ TLPI book page: <https://man7.org/tlpi/>
 
 ## Binaries
 
-### `dump_utmpx` — `src/bin/dump_utmpx.rs`
+### `dump_utmpx` — [`src/bin/dump_utmpx.rs`](src/bin/dump_utmpx.rs)
 
-**TLPI §40.2** | C source: `dump_utmpx.c`
+**TLPI §40.2** | C source: [`dump_utmpx.c`](https://man7.org/tlpi/code/online/dist/loginacct/dump_utmpx.c.html)
 
 Iterates over all records in a utmpx-format file (default: `/var/run/utmp`; any path
 may be supplied as an argument) and prints a formatted table showing every field.  The
@@ -92,9 +92,9 @@ any non-UTF-8 terminal names are replaced with `U+FFFD` rather than panicking.
 
 ---
 
-### `utmpx_login` — `src/bin/utmpx_login.rs`
+### `utmpx_login` — [`src/bin/utmpx_login.rs`](src/bin/utmpx_login.rs)
 
-**TLPI §40.3** | C source: `utmpx_login.c`
+**TLPI §40.3** | C source: [`utmpx_login.c`](https://man7.org/tlpi/code/online/dist/loginacct/utmpx_login.c.html)
 
 Demonstrates the full login/logout record update cycle.  When a real login program
 (e.g. `login(1)`) starts a user session it must:
@@ -151,9 +151,9 @@ so that `who(1)` does not show them as active sessions.
 
 ---
 
-### `view_lastlog` — `src/bin/view_lastlog.rs`
+### `view_lastlog` — [`src/bin/view_lastlog.rs`](src/bin/view_lastlog.rs)
 
-**TLPI §40.5** | C source: `view_lastlog.c`
+**TLPI §40.5** | C source: [`view_lastlog.c`](https://man7.org/tlpi/code/online/dist/loginacct/view_lastlog.c.html)
 
 Reads `/var/log/lastlog` for each username given on the command line and prints the
 most recent login time, terminal line, and source hostname.  The lastlog file is a

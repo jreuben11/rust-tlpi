@@ -18,9 +18,9 @@ TLPI book home: https://man7.org/tlpi/
 
 ## Binaries
 
-### `t_nanosleep` — `src/bin/t_nanosleep.rs`
+### `t_nanosleep` — [`src/bin/t_nanosleep.rs`](src/bin/t_nanosleep.rs)
 
-**TLPI §23.4** | C source: `t_nanosleep.c`
+**TLPI §23.4** | C source: [`t_nanosleep.c`](https://man7.org/tlpi/code/online/dist/timers/t_nanosleep.c.html)
 
 Demonstrates `nanosleep(2)`, the POSIX replacement for `sleep(3)` and `usleep(3)`.
 `nanosleep` takes a `struct timespec` (whole seconds + nanoseconds) and suspends the
@@ -44,9 +44,9 @@ drift-free periodic wakeups, use `clock_nanosleep` with `TIMER_ABSTIME` (see
 
 ---
 
-### `t_clock_nanosleep` — `src/bin/t_clock_nanosleep.rs`
+### `t_clock_nanosleep` — [`src/bin/t_clock_nanosleep.rs`](src/bin/t_clock_nanosleep.rs)
 
-**TLPI §23.6** | C source: `t_clock_nanosleep.c`
+**TLPI §23.6** | C source: [`t_clock_nanosleep.c`](https://man7.org/tlpi/code/online/dist/timers/t_clock_nanosleep.c.html)
 
 Demonstrates `clock_nanosleep(2)`, which extends `nanosleep(2)` in two ways:
 
@@ -68,9 +68,9 @@ absolute target.  Without `abs` the call behaves like `nanosleep`.
 
 ---
 
-### `demo_timerfd` — `src/bin/demo_timerfd.rs`
+### `demo_timerfd` — [`src/bin/demo_timerfd.rs`](src/bin/demo_timerfd.rs)
 
-**TLPI §23.8** | C source: `demo_timerfd.c`
+**TLPI §23.8** | C source: [`demo_timerfd.c`](https://man7.org/tlpi/code/online/dist/timers/demo_timerfd.c.html)
 
 Demonstrates the Linux-specific `timerfd` API, which delivers timer expirations via an
 ordinary file descriptor.  The key advantage over `SIGALRM` or POSIX timer signals: the
@@ -101,9 +101,9 @@ re-arms as a periodic 50 ms timer and reads three more expirations.
 
 ---
 
-### `real_timer` — `src/bin/real_timer.rs`
+### `real_timer` — [`src/bin/real_timer.rs`](src/bin/real_timer.rs)
 
-**TLPI §23.1** | C source: `real_timer.c`
+**TLPI §23.1** | C source: [`real_timer.c`](https://man7.org/tlpi/code/online/dist/timers/real_timer.c.html)
 
 Demonstrates `setitimer(2)` with `ITIMER_REAL`, the traditional (pre-POSIX) interval
 timer API.  `ITIMER_REAL` counts wall-clock time and delivers `SIGALRM` on each
@@ -134,9 +134,9 @@ busy-wait spin between `SIGALRM` deliveries.
 
 ---
 
-### `ptmr_sigev_signal` — `src/bin/ptmr_sigev_signal.rs`
+### `ptmr_sigev_signal` — [`src/bin/ptmr_sigev_signal.rs`](src/bin/ptmr_sigev_signal.rs)
 
-**TLPI §23.6 / §23.6.1** | C source: `ptmr_sigev_signal.c`
+**TLPI §23.6 / §23.6.1** | C source: [`ptmr_sigev_signal.c`](https://man7.org/tlpi/code/online/dist/timers/ptmr_sigev_signal.c.html)
 
 Demonstrates the most common POSIX per-process timer notification mode: `SIGEV_SIGNAL`.
 
@@ -163,9 +163,9 @@ producing a repeating timer.
 
 ---
 
-### `ptmr_sigev_thread` — `src/bin/ptmr_sigev_thread.rs`
+### `ptmr_sigev_thread` — [`src/bin/ptmr_sigev_thread.rs`](src/bin/ptmr_sigev_thread.rs)
 
-**TLPI §23.6 / §23.6.2** | C source: `ptmr_sigev_thread.c`
+**TLPI §23.6 / §23.6.2** | C source: [`ptmr_sigev_thread.c`](https://man7.org/tlpi/code/online/dist/timers/ptmr_sigev_thread.c.html)
 
 Demonstrates the `SIGEV_THREAD` POSIX timer notification mode, wherein each timer
 expiration invokes a user function in a newly created thread.
@@ -197,9 +197,9 @@ This pattern avoids all async-signal-safety hazards while closely mimicking
 
 ---
 
-### `ptmr_null_evp` — `src/bin/ptmr_null_evp.rs`
+### `ptmr_null_evp` — [`src/bin/ptmr_null_evp.rs`](src/bin/ptmr_null_evp.rs)
 
-**TLPI §23.6 / §23.6.3** | C source: `ptmr_null_evp.c`
+**TLPI §23.6 / §23.6.3** | C source: [`ptmr_null_evp.c`](https://man7.org/tlpi/code/online/dist/timers/ptmr_null_evp.c.html)
 
 Demonstrates the `SIGEV_NONE` POSIX timer notification mode: the kernel tracks the timer
 but delivers no signal and creates no thread on expiration.  The application must poll
@@ -222,9 +222,9 @@ points in an event loop iteration.
 
 ---
 
-### `cpu_burner` — `src/bin/cpu_burner.rs`
+### `cpu_burner` — [`src/bin/cpu_burner.rs`](src/bin/cpu_burner.rs)
 
-**TLPI §23** | C source: `cpu_burner.c`
+**TLPI §23** | C source: [`cpu_burner.c`](https://man7.org/tlpi/code/online/dist/timers/cpu_burner.c.html)
 
 A utility program that consumes CPU time in a tight spin loop, useful for testing
 timer signal delivery under CPU load (particularly `ITIMER_VIRTUAL` and `ITIMER_PROF`,
@@ -246,9 +246,9 @@ burn loop itself makes no syscalls.
 
 ---
 
-### `cpu_multi_burner` — `src/bin/cpu_multi_burner.rs`
+### `cpu_multi_burner` — [`src/bin/cpu_multi_burner.rs`](src/bin/cpu_multi_burner.rs)
 
-**TLPI §23** | C source: `cpu_multi_burner.c`
+**TLPI §23** | C source: [`cpu_multi_burner.c`](https://man7.org/tlpi/code/online/dist/timers/cpu_multi_burner.c.html)
 
 Multi-process variant of `cpu_burner`.  Forks N child processes; each child installs a
 `SIGALRM` handler, calls `alarm(secs)`, and spins until the signal fires.  The parent
@@ -268,9 +268,9 @@ from the child and once from the parent — corrupting output.  The implementati
 
 ---
 
-### `cpu_multithread_burner` — `src/bin/cpu_multithread_burner.rs`
+### `cpu_multithread_burner` — [`src/bin/cpu_multithread_burner.rs`](src/bin/cpu_multithread_burner.rs)
 
-**TLPI §23** | C source: `cpu_multithread_burner.c`
+**TLPI §23** | C source: [`cpu_multithread_burner.c`](https://man7.org/tlpi/code/online/dist/timers/cpu_multithread_burner.c.html)
 
 Thread-based alternative to `cpu_multi_burner`.  Spawns N threads; each burns CPU for
 the specified duration.  This avoids `fork`/`waitpid` overhead and keeps all threads in
@@ -291,9 +291,9 @@ flag allows the main thread to cancel all burner threads early.
 
 ---
 
-### `timed_read` — `src/bin/timed_read.rs`
+### `timed_read` — [`src/bin/timed_read.rs`](src/bin/timed_read.rs)
 
-**TLPI §23** | C source: `timed_read.c`
+**TLPI §23** | C source: [`timed_read.c`](https://man7.org/tlpi/code/online/dist/timers/timed_read.c.html)
 
 Demonstrates `select(2)` with a timeout as the canonical "read with deadline" pattern.
 `select(2)` monitors a set of file descriptors and returns when at least one becomes

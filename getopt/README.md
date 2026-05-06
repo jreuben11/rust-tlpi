@@ -13,9 +13,9 @@ TLPI reference: Chapter 4 (§4.2). C source: https://man7.org/tlpi/code/online/a
 
 ## Binaries
 
-### `t_getopt` — `src/bin/t_getopt.rs`
+### `t_getopt` — [`src/bin/t_getopt.rs`](src/bin/t_getopt.rs)
 
-**TLPI §4.2** | C source: `t_getopt.c`
+**TLPI §4.2** | C source: [`t_getopt.c`](https://man7.org/tlpi/code/online/dist/getopt/t_getopt.c.html)
 
 Demonstrates POSIX short-option and GNU long-option parsing. In the C version `getopt`
 advances the global `optind` index on each call and writes the current option's argument

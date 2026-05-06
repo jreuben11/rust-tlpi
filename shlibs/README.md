@@ -51,9 +51,9 @@ GNU symbol-versioning needs without reaching for `metagoblin`.
 
 ## Binaries
 
-### `prog` — `src/bin/prog.rs`
+### `prog` — [`src/bin/prog.rs`](src/bin/prog.rs)
 
-**TLPI §42.1** | C source: `prog.c`
+**TLPI §42.1** | C source: [`prog.c`](https://man7.org/tlpi/code/online/dist/shlibs/prog.c.html)
 
 Demonstrates the canonical `dlopen` workflow: load two shared libraries at runtime by
 path, resolve a symbol from each, call it, then let RAII drop the handles (calling
@@ -86,9 +86,9 @@ prog target/debug
 
 ---
 
-### `dynload` — `src/bin/dynload.rs`
+### `dynload` — [`src/bin/dynload.rs`](src/bin/dynload.rs)
 
-**TLPI §42.1** | C source: `dynload.c`
+**TLPI §42.1** | C source: [`dynload.c`](https://man7.org/tlpi/code/online/dist/shlibs/dynload.c.html)
 
 Generic `dlopen`/`dlsym` demo: opens any shared library by path, resolves a named
 function with signature `fn(f64) -> f64`, calls it with a user-supplied argument, and
@@ -118,7 +118,7 @@ dynload libm.so.6 sqrt 2.0
 
 ---
 
-### `elf_inspect` — `src/bin/elf_inspect.rs`
+### `elf_inspect` — [`src/bin/elf_inspect.rs`](src/bin/elf_inspect.rs)
 
 **TLPI §42.7** | C source: analogous to `readelf -d` / `readelf -s`
 
@@ -169,7 +169,7 @@ elf_inspect /usr/lib/x86_64-linux-gnu/libpthread.so.0
 
 ---
 
-### `sym_versions` — `src/bin/sym_versions.rs`
+### `sym_versions` — [`src/bin/sym_versions.rs`](src/bin/sym_versions.rs)
 
 **TLPI §42.7** | C source: analogous to `readelf --version-info`
 

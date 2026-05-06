@@ -29,8 +29,8 @@ C source listings: <https://man7.org/tlpi/code/online/all_files_by_chapter.html>
 
 ## Binaries
 
-### `necho` — `src/bin/necho.rs`
-**TLPI §6.1** | C source: `necho.c`
+### `necho` — [`src/bin/necho.rs`](src/bin/necho.rs)
+**TLPI §6.1** | C source: [`necho.c`](https://man7.org/tlpi/code/online/dist/proc/necho.c.html)
 
 Prints all command-line arguments joined by a single space, with no trailing newline.
 
@@ -50,8 +50,8 @@ behaviour of `/bin/echo -n`.
 
 ---
 
-### `display_env` — `src/bin/display_env.rs`
-**TLPI §6.3** | C source: `display_env.c`
+### `display_env` — [`src/bin/display_env.rs`](src/bin/display_env.rs)
+**TLPI §6.3** | C source: [`display_env.c`](https://man7.org/tlpi/code/online/dist/proc/display_env.c.html)
 
 Iterates over all environment variables and prints each `KEY=VALUE` pair.
 
@@ -73,8 +73,8 @@ environment.
 
 ---
 
-### `t_getenv` — `src/bin/t_getenv.rs`
-**TLPI §6.3** | C source: `getenv.c`
+### `t_getenv` — [`src/bin/t_getenv.rs`](src/bin/t_getenv.rs)
+**TLPI §6.3** | C source: [`getenv.c`](https://man7.org/tlpi/code/online/dist/proc/getenv.c.html)
 
 Looks up one or more named environment variables and prints their values.
 
@@ -98,8 +98,8 @@ pointer.
 
 ---
 
-### `modify_env` — `src/bin/modify_env.rs`
-**TLPI §6.4** | C source: `modify_env.c`
+### `modify_env` — [`src/bin/modify_env.rs`](src/bin/modify_env.rs)
+**TLPI §6.4** | C source: [`modify_env.c`](https://man7.org/tlpi/code/online/dist/proc/modify_env.c.html)
 
 Accepts `KEY=VALUE` arguments on the command line, calls `set_var` for each, and then
 dumps the complete environment.
@@ -127,8 +127,8 @@ binary is intentionally single-threaded, making the `unsafe` block sound.
 
 ---
 
-### `setenv` — `src/bin/setenv.rs`
-**TLPI §6.4** | C source: `setenv.c`
+### `setenv` — [`src/bin/setenv.rs`](src/bin/setenv.rs)
+**TLPI §6.4** | C source: [`setenv.c`](https://man7.org/tlpi/code/online/dist/proc/setenv.c.html)
 
 Demonstrates the overwrite and removal semantics of `setenv(3)` / `putenv(3)` / `unsetenv(3)`.
 
@@ -152,8 +152,8 @@ aliasing hazard cannot arise. The `remove_var` function wraps `unsetenv(3)`. Aft
 
 ---
 
-### `mem_segments` — `src/bin/mem_segments.rs`
-**TLPI §6.3** | C source: `mem_segments.c`
+### `mem_segments` — [`src/bin/mem_segments.rs`](src/bin/mem_segments.rs)
+**TLPI §6.3** | C source: [`mem_segments.c`](https://man7.org/tlpi/code/online/dist/proc/mem_segments.c.html)
 
 Prints the virtual addresses of the five canonical process memory segments.
 
@@ -198,8 +198,8 @@ each printed address falls into.
 
 ---
 
-### `longjmp` — `src/bin/longjmp.rs`
-**TLPI §6.8** | C source: `longjmp.c`
+### `longjmp` — [`src/bin/longjmp.rs`](src/bin/longjmp.rs)
+**TLPI §6.8** | C source: [`longjmp.c`](https://man7.org/tlpi/code/online/dist/proc/longjmp.c.html)
 
 Demonstrates non-local jumps using `std::panic::catch_unwind` as the safe Rust analogue of
 `setjmp(3)`/`longjmp(3)`.
@@ -232,8 +232,8 @@ This binary recursively calls `inner(n-1)` until `n == 0`, at which point `asser
 
 ---
 
-### `bad_longjmp` — `src/bin/bad_longjmp.rs`
-**TLPI §6.8** | C source: `bad_longjmp.c`
+### `bad_longjmp` — [`src/bin/bad_longjmp.rs`](src/bin/bad_longjmp.rs)
+**TLPI §6.8** | C source: [`bad_longjmp.c`](https://man7.org/tlpi/code/online/dist/proc/bad_longjmp.c.html)
 
 Shows why jumping into a dead stack frame (a function that has already returned) is
 undefined behaviour in C, and how Rust's ownership model makes this class of bug impossible
@@ -264,8 +264,8 @@ that no dead-frame access can occur.
 
 ---
 
-### `setjmp_vars` — `src/bin/setjmp_vars.rs`
-**TLPI §6.8** | C source: `setjmp_vars.c`
+### `setjmp_vars` — [`src/bin/setjmp_vars.rs`](src/bin/setjmp_vars.rs)
+**TLPI §6.8** | C source: [`setjmp_vars.c`](https://man7.org/tlpi/code/online/dist/proc/setjmp_vars.c.html)
 
 Demonstrates the C `volatile` qualifier's role in preventing register-clobbering across
 `longjmp`, and shows that Rust requires no equivalent annotation.

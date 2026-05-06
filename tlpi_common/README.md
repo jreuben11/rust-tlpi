@@ -13,7 +13,7 @@ C source reference: https://man7.org/tlpi/code/online/all_files_by_chapter.html
 
 ## Modules
 
-### `error` — `src/error.rs`
+### `error` — [`src/error.rs`](src/error.rs)
 
 Equivalents of TLPI's `usageErr()`, `cmdLineErr()`, and `fatal()` from `error_functions.c`.
 
@@ -33,7 +33,7 @@ never return.
 
 ---
 
-### `daemon` — `src/daemon.rs`
+### `daemon` — [`src/daemon.rs`](src/daemon.rs)
 
 Implements `become_daemon(flags: u32) -> Result<(), DaemonError>`, the classic double-fork
 daemonisation sequence from TLPI §37.2.
@@ -89,7 +89,7 @@ because only async-signal-safe functions may be used between `fork()` and `exec(
 
 ---
 
-### `ename` — `src/ename.rs`
+### `ename` — [`src/ename.rs`](src/ename.rs)
 
 Mirrors TLPI's `ename.c` errno-to-name table (Appendix C).
 
@@ -104,7 +104,7 @@ version does.
 
 ---
 
-### `parse` — `src/parse.rs`
+### `parse` — [`src/parse.rs`](src/parse.rs)
 
 Mirrors `getLong` / `getInt` from TLPI's `lib/get_num.c`.
 
@@ -141,7 +141,7 @@ pub enum ParseNumError {
 
 ---
 
-### `time` — `src/time.rs`
+### `time` — [`src/time.rs`](src/time.rs)
 
 Mirrors `curr_time()` from TLPI's `lib/curr_time.c`.
 
@@ -159,7 +159,7 @@ Returns `None` only if `localtime_r` returns a null pointer (not expected in pra
 
 ---
 
-### `itimerspec` — `src/itimerspec.rs`
+### `itimerspec` — [`src/itimerspec.rs`](src/itimerspec.rs)
 
 Mirrors `itimerspecFromStr` from TLPI's timer utilities.
 

@@ -18,8 +18,8 @@ C source listings: https://man7.org/tlpi/code/online/all_files_by_chapter.html
 
 ## Binaries
 
-### `t_statfs` — `src/bin/t_statfs.rs`
-**TLPI §14.10** | C source: `t_statfs.c`
+### `t_statfs` — [`src/bin/t_statfs.rs`](src/bin/t_statfs.rs)
+**TLPI §14.10** | C source: [`t_statfs.c`](https://man7.org/tlpi/code/online/dist/filesys/t_statfs.c.html)
 
 Demonstrates the Linux-specific `statfs(2)` syscall. Given a path, the kernel traverses
 the VFS mount table to locate the filesystem that contains that path, then populates a
@@ -50,8 +50,8 @@ instead. `rustix::fs::statfs` wraps the raw Linux syscall with a safe Rust API.
 
 ---
 
-### `t_statvfs` — `src/bin/t_statvfs.rs`
-**TLPI §14.10** | C source: `t_statvfs.c`
+### `t_statvfs` — [`src/bin/t_statvfs.rs`](src/bin/t_statvfs.rs)
+**TLPI §14.10** | C source: [`t_statvfs.c`](https://man7.org/tlpi/code/online/dist/filesys/t_statvfs.c.html)
 
 Demonstrates `statvfs(3)`, the POSIX-standardised counterpart to `statfs(2)`. On Linux,
 `statvfs(3)` is a libc wrapper that calls `statfs(2)` internally and then translates the
@@ -87,8 +87,8 @@ this binary drops to `libc` directly.
 
 ---
 
-### `t_mount` — `src/bin/t_mount.rs`
-**TLPI §14.8** | C source: `t_mount.c` | **[A] requires `CAP_SYS_ADMIN`**
+### `t_mount` — [`src/bin/t_mount.rs`](src/bin/t_mount.rs)
+**TLPI §14.8** | C source: [`t_mount.c`](https://man7.org/tlpi/code/online/dist/filesys/t_mount.c.html) | **[A] requires `CAP_SYS_ADMIN`**
 
 Demonstrates the legacy `mount(2)` syscall. The kernel's VFS `mount` path validates the
 filesystem type against the list of registered filesystem drivers, allocates a new
@@ -124,8 +124,8 @@ from both paths.
 
 ---
 
-### `t_umount` — `src/bin/t_umount.rs`
-**TLPI §14.9** | C source: `t_umount.c` | **[A] requires `CAP_SYS_ADMIN`**
+### `t_umount` — [`src/bin/t_umount.rs`](src/bin/t_umount.rs)
+**TLPI §14.9** | C source: [`t_umount.c`](https://man7.org/tlpi/code/online/dist/filesys/t_umount.c.html) | **[A] requires `CAP_SYS_ADMIN`**
 
 Demonstrates `umount2(2)`, the extended unmount syscall. The kernel's `do_umount` path
 looks up the mount point in the calling process's mount namespace, removes the `vfsmount`
@@ -153,8 +153,8 @@ without waiting for all processes to close their file descriptors on the mount.
 
 ---
 
-### `open_tree` — `src/bin/open_tree.rs`
-**TLPI §14.9** | C source: `open_tree.c` | **[A] requires `CAP_SYS_ADMIN`** | Linux 5.2+
+### `open_tree` — [`src/bin/open_tree.rs`](src/bin/open_tree.rs)
+**TLPI §14.9** | C source: [`open_tree.c`](https://man7.org/tlpi/code/online/dist/filesys/open_tree.c.html) | **[A] requires `CAP_SYS_ADMIN`** | Linux 5.2+
 
 Demonstrates `open_tree(2)`, a building block of the new Linux mount API. The syscall
 returns a file descriptor that refers to a *detached mount copy*: the kernel creates a
@@ -189,8 +189,8 @@ detached tree mirrors the full nested mount hierarchy of the source.
 
 ---
 
-### `move_mount` — `src/bin/move_mount.rs`
-**TLPI §14.9** | C source: `move_mount.c` | **[A] requires `CAP_SYS_ADMIN`** | Linux 5.2+
+### `move_mount` — [`src/bin/move_mount.rs`](src/bin/move_mount.rs)
+**TLPI §14.9** | C source: [`move_mount.c`](https://man7.org/tlpi/code/online/dist/filesys/move_mount.c.html) | **[A] requires `CAP_SYS_ADMIN`** | Linux 5.2+
 
 Demonstrates the two-step new-API mount sequence: `open_tree(2)` to obtain a detached
 mount fd, followed by `move_mount(2)` to attach it at a target path. This pattern is the
@@ -224,8 +224,8 @@ target directory.
 
 ---
 
-### `fsopen_fsmount` — `src/bin/fsopen_fsmount.rs`
-**TLPI §14.9** | C source: `fsopen_fsmount.c` | **[A] requires `CAP_SYS_ADMIN`** | Linux 5.2+
+### `fsopen_fsmount` — [`src/bin/fsopen_fsmount.rs`](src/bin/fsopen_fsmount.rs)
+**TLPI §14.9** | C source: [`fsopen_fsmount.c`](https://man7.org/tlpi/code/online/dist/filesys/fsopen_fsmount.c.html) | **[A] requires `CAP_SYS_ADMIN`** | Linux 5.2+
 
 Demonstrates the complete new mount API pipeline: `fsopen` + `fsconfig` + `fsmount` +
 `move_mount`. This five-step sequence replaces the single monolithic `mount(2)` call with

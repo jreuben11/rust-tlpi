@@ -73,9 +73,9 @@ group-class entry.
 
 ## Binaries
 
-### `acl_view` — `src/bin/acl_view.rs`
+### `acl_view` — [`src/bin/acl_view.rs`](src/bin/acl_view.rs)
 
-**TLPI §17.4** | C source: `acl_view.c`
+**TLPI §17.4** | C source: [`acl_view.c`](https://man7.org/tlpi/code/online/dist/acl/acl_view.c.html)
 
 Reads and displays the POSIX ACL for one or more files in the long-text format produced by
 `getfacl(1)`. Demonstrates `acl_get_file(3)` and iteration over ACL entries with
@@ -125,9 +125,9 @@ inadvertently restricts the group owner if the mask is recalculated too conserva
 
 ---
 
-### `acl_update` — `src/bin/acl_update.rs`
+### `acl_update` — [`src/bin/acl_update.rs`](src/bin/acl_update.rs)
 
-**TLPI §17.5** | C source: `acl_update.c`
+**TLPI §17.5** | C source: [`acl_update.c`](https://man7.org/tlpi/code/online/dist/acl/acl_update.c.html)
 
 Reads the existing ACL for a file, inserts or overwrites a named-user (`ACL_USER`) entry
 for a given UID, and writes the updated ACL back. Demonstrates the full read–modify–write

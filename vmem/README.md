@@ -18,9 +18,9 @@ Book home page: <https://man7.org/tlpi/>
 
 ## Binaries
 
-### `t_mprotect` — `src/bin/t_mprotect.rs`
+### `t_mprotect` — [`src/bin/t_mprotect.rs`](src/bin/t_mprotect.rs)
 
-**TLPI §49.3** | C source: `t_mprotect.c`
+**TLPI §49.3** | C source: [`t_mprotect.c`](https://man7.org/tlpi/code/online/dist/vmem/t_mprotect.c.html)
 
 Demonstrates `mprotect(2)`: changing the access permissions of an already-mapped
 virtual memory region at runtime.
@@ -57,9 +57,9 @@ virtual memory region at runtime.
 
 ---
 
-### `memlock` — `src/bin/memlock.rs`
+### `memlock` — [`src/bin/memlock.rs`](src/bin/memlock.rs)
 
-**TLPI §50.2** | C source: `memlock.c`
+**TLPI §50.2** | C source: [`memlock.c`](https://man7.org/tlpi/code/online/dist/vmem/memlock.c.html)
 
 Demonstrates `mlock(2)`, `munlock(2)`, and `mlockall(2)`: pinning pages in
 physical RAM so they cannot be swapped out by the kernel.
@@ -102,9 +102,9 @@ memlock [num-bytes]
 
 ---
 
-### `madvise_dontneed` — `src/bin/madvise_dontneed.rs`
+### `madvise_dontneed` — [`src/bin/madvise_dontneed.rs`](src/bin/madvise_dontneed.rs)
 
-**TLPI §49.6** | C source: `madvise_dontneed.c`
+**TLPI §49.6** | C source: [`madvise_dontneed.c`](https://man7.org/tlpi/code/online/dist/vmem/madvise_dontneed.c.html)
 
 Demonstrates `madvise(MADV_DONTNEED)`: advising the kernel to reclaim physical
 pages backing a virtual address range, immediately returning zeros on next access.
@@ -150,7 +150,7 @@ next access.
 
 ---
 
-### `mseal` — `src/bin/mseal.rs`
+### `mseal` — [`src/bin/mseal.rs`](src/bin/mseal.rs)
 
 **TLPI §49 (supplement)** | C source: N/A — Linux 6.8+ extension
 

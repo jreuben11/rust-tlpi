@@ -41,8 +41,8 @@ C source listings: <https://man7.org/tlpi/code/online/all_files_by_chapter.html>
 
 ## Binaries
 
-### `ouch` — `src/bin/ouch.rs`
-**TLPI §20.3** | C source: `ouch.c`
+### `ouch` — [`src/bin/ouch.rs`](src/bin/ouch.rs)
+**TLPI §20.3** | C source: [`ouch.c`](https://man7.org/tlpi/code/online/dist/signals/ouch.c.html)
 
 The three signal dispositions in sequence: custom handler, ignore, default.  A
 `sigaction(2)` call is made for each disposition on SIGINT, and `raise(3)` self-delivers
@@ -72,8 +72,8 @@ the replaced address space.
 
 ---
 
-### `intquit` — `src/bin/intquit.rs`
-**TLPI §20.3** | C source: `intquit.c`
+### `intquit` — [`src/bin/intquit.rs`](src/bin/intquit.rs)
+**TLPI §20.3** | C source: [`intquit.c`](https://man7.org/tlpi/code/online/dist/signals/intquit.c.html)
 
 Installs separate handlers for SIGINT (Ctrl-C) and SIGQUIT (Ctrl-\\), self-delivers both,
 and counts deliveries with per-signal `AtomicU32` counters.  The distinction matters: the
@@ -97,8 +97,8 @@ acquire/release.
 
 ---
 
-### `signal` — `src/bin/signal.rs`
-**TLPI §20.13** | C source: `signal.c`
+### `signal` — [`src/bin/signal.rs`](src/bin/signal.rs)
+**TLPI §20.13** | C source: [`signal.c`](https://man7.org/tlpi/code/online/dist/signals/signal.c.html)
 
 Side-by-side comparison of `signal(2)` and `sigaction(2)` portability.  On Linux/glibc
 `signal()` is implemented via `sigaction` with `SA_RESETHAND | SA_NODEFER`, making it
@@ -115,8 +115,8 @@ non-portable.  `sigaction` with `SA_RESTART` is always portable and persistent.
 
 ---
 
-### `signal_functions` — `src/bin/signal_functions.rs`
-**TLPI §20** | C source: `signal_functions.c`
+### `signal_functions` — [`src/bin/signal_functions.rs`](src/bin/signal_functions.rs)
+**TLPI §20** | C source: [`signal_functions.c`](https://man7.org/tlpi/code/online/dist/signals/signal_functions.c.html)
 
 A reusable `signal_install` helper that wraps `sigaction` with `SA_RESTART`, returning the
 previous `SigHandler`.  Delivers SIGUSR1 three times to verify the handler remains installed
@@ -131,8 +131,8 @@ across multiple deliveries (confirming `SA_RESTART` does not imply one-shot beha
 
 ---
 
-### `t_kill` — `src/bin/t_kill.rs`
-**TLPI §20.5** | C source: `t_kill.c`
+### `t_kill` — [`src/bin/t_kill.rs`](src/bin/t_kill.rs)
+**TLPI §20.5** | C source: [`t_kill.c`](https://man7.org/tlpi/code/online/dist/signals/t_kill.c.html)
 
 Sends an arbitrary signal to a specified PID, demonstrating `kill(2)` permission rules.
 `kill(2)` is misnamed: it sends any signal, not just SIGKILL.  The kernel enforces that the
@@ -150,8 +150,8 @@ a broadcast to all processes the sender may signal.
 
 ---
 
-### `sig_sender` — `src/bin/sig_sender.rs`
-**TLPI §20.5** | C source: `sig_sender.c`
+### `sig_sender` — [`src/bin/sig_sender.rs`](src/bin/sig_sender.rs)
+**TLPI §20.5** | C source: [`sig_sender.c`](https://man7.org/tlpi/code/online/dist/signals/sig_sender.c.html)
 
 Sends `num-sigs` copies of a chosen signal to a target PID as fast as possible, then sends
 SIGTERM to indicate completion.  Intended to be paired with `sig_receiver` to measure
@@ -169,8 +169,8 @@ the handler.  `serial_test::serial` prevents concurrent test signal interference
 
 ---
 
-### `sig_receiver` — `src/bin/sig_receiver.rs`
-**TLPI §20.9** | C source: `sig_receiver.c`
+### `sig_receiver` — [`src/bin/sig_receiver.rs`](src/bin/sig_receiver.rs)
+**TLPI §20.9** | C source: [`sig_receiver.c`](https://man7.org/tlpi/code/online/dist/signals/sig_receiver.c.html)
 
 Counts SIGUSR1 deliveries and exits on SIGTERM, demonstrating two blocking strategies:
 
@@ -189,8 +189,8 @@ Counts SIGUSR1 deliveries and exits on SIGTERM, demonstrating two blocking strat
 
 ---
 
-### `t_sigsuspend` — `src/bin/t_sigsuspend.rs`
-**TLPI §22.9** | C source: `t_sigsuspend.c`
+### `t_sigsuspend` — [`src/bin/t_sigsuspend.rs`](src/bin/t_sigsuspend.rs)
+**TLPI §22.9** | C source: [`t_sigsuspend.c`](https://man7.org/tlpi/code/online/dist/signals/t_sigsuspend.c.html)
 
 Demonstrates the race condition in the naive `sigprocmask` + `pause` idiom and shows how
 `sigsuspend(2)` eliminates it.  The naive approach:
@@ -221,8 +221,8 @@ pause();                                  // <- missed! pause never wakes
 
 ---
 
-### `signalfd_sigval` — `src/bin/signalfd_sigval.rs`
-**TLPI §22.11** | C source: `signalfd_sigval.c`
+### `signalfd_sigval` — [`src/bin/signalfd_sigval.rs`](src/bin/signalfd_sigval.rs)
+**TLPI §22.11** | C source: [`signalfd_sigval.c`](https://man7.org/tlpi/code/online/dist/signals/signalfd_sigval.c.html)
 
 Creates a `signalfd(2)` file descriptor that delivers SIGUSR1 as readable data rather than
 via a handler.  This is the Linux-specific alternative to signal handlers: instead of
@@ -252,8 +252,8 @@ events and signals in the same thread without threads or async handlers.
 
 ---
 
-### `catch_rtsigs` — `src/bin/catch_rtsigs.rs`
-**TLPI §22.8** | C source: `catch_rtsigs.c`
+### `catch_rtsigs` — [`src/bin/catch_rtsigs.rs`](src/bin/catch_rtsigs.rs)
+**TLPI §22.8** | C source: [`catch_rtsigs.c`](https://man7.org/tlpi/code/online/dist/signals/catch_rtsigs.c.html)
 
 Proves RT signal queueing semantics by self-sending `SIGRTMIN` and `SIGRTMIN+1` three times
 each while they are blocked, then observing all six deliveries.  If these were standard
@@ -282,8 +282,8 @@ lower-numbered signals first.
 
 ---
 
-### `sig_speed_sigsuspend` — `src/bin/sig_speed_sigsuspend.rs`
-**TLPI §20.14** | C source: `sig_speed_sigsuspend.c`
+### `sig_speed_sigsuspend` — [`src/bin/sig_speed_sigsuspend.rs`](src/bin/sig_speed_sigsuspend.rs)
+**TLPI §20.14** | C source: [`sig_speed_sigsuspend.c`](https://man7.org/tlpi/code/online/dist/signals/sig_speed_sigsuspend.c.html)
 
 Round-trip signal latency benchmark.  Forks a parent and child; they ping-pong SIGUSR1
 (parent→child) and SIGUSR2 (child→parent) for `num-sigs` iterations using `sigsuspend` for
@@ -308,8 +308,8 @@ the expected signal and re-blocks it implicitly when the handler returns.
 
 ---
 
-### `t_sigqueue` — `src/bin/t_sigqueue.rs`
-**TLPI §22.8** | C source: `t_sigqueue.c`
+### `t_sigqueue` — [`src/bin/t_sigqueue.rs`](src/bin/t_sigqueue.rs)
+**TLPI §22.8** | C source: [`t_sigqueue.c`](https://man7.org/tlpi/code/online/dist/signals/t_sigqueue.c.html)
 
 Sends a signal with an integer payload via `sigqueue(3)`.  Neither rustix nor nix 0.29
 wraps `sigqueue(3)` or the underlying `rt_sigqueueinfo(2)` syscall, so this binary calls
@@ -333,8 +333,8 @@ handlers check this field to know whether `si_value` is meaningful.
 
 ---
 
-### `t_sigwaitinfo` — `src/bin/t_sigwaitinfo.rs`
-**TLPI §22.10** | C source: `t_sigwaitinfo.c`
+### `t_sigwaitinfo` — [`src/bin/t_sigwaitinfo.rs`](src/bin/t_sigwaitinfo.rs)
+**TLPI §22.10** | C source: [`t_sigwaitinfo.c`](https://man7.org/tlpi/code/online/dist/signals/t_sigwaitinfo.c.html)
 
 Demonstrates `sigwaitinfo(2)`, the synchronous signal consumption API.  Unlike a handler
 (which runs asynchronously and interrupts the main thread), `sigwaitinfo` *is* the blocking
@@ -355,8 +355,8 @@ signal not in the wait set (uncommon in single-threaded programs but possible).
 
 ---
 
-### `t_sigaltstack` — `src/bin/t_sigaltstack.rs`
-**TLPI §21.3** | C source: `t_sigaltstack.c`
+### `t_sigaltstack` — [`src/bin/t_sigaltstack.rs`](src/bin/t_sigaltstack.rs)
+**TLPI §21.3** | C source: [`t_sigaltstack.c`](https://man7.org/tlpi/code/online/dist/signals/t_sigaltstack.c.html)
 
 Allocates an alternate signal stack in a heap `Vec`, installs it with `sigaltstack(2)`, and
 installs a SIGUSR1 handler with `SA_ONSTACK`.  The handler reads the hardware stack pointer
@@ -380,8 +380,8 @@ used as an escape hatch.
 
 ---
 
-### `siginterrupt` — `src/bin/siginterrupt.rs`
-**TLPI §21.5** | C source: `siginterrupt.c`
+### `siginterrupt` — [`src/bin/siginterrupt.rs`](src/bin/siginterrupt.rs)
+**TLPI §21.5** | C source: [`siginterrupt.c`](https://man7.org/tlpi/code/online/dist/signals/siginterrupt.c.html)
 
 Contrasts the behaviour of a blocking `read(2)` on a pipe when a SIGALRM fires, with and
 without `SA_RESTART`.
@@ -409,8 +409,8 @@ The write end of the pipe must be held open while `read` is blocking; closing it
 
 ---
 
-### `sigmask_longjmp` — `src/bin/sigmask_longjmp.rs`
-**TLPI §21.2** | C source: `sigmask_longjmp.c`
+### `sigmask_longjmp` — [`src/bin/sigmask_longjmp.rs`](src/bin/sigmask_longjmp.rs)
+**TLPI §21.2** | C source: [`sigmask_longjmp.c`](https://man7.org/tlpi/code/online/dist/signals/sigmask_longjmp.c.html)
 
 Rust has no `setjmp`/`longjmp` equivalent in safe code.  This binary emulates the
 semantics of `sigsetjmp(buf, 1)` + `siglongjmp` — the C functions that save and restore
@@ -431,8 +431,8 @@ idiom achieves the same guarantee with a saved `SigSet` variable.
 
 ---
 
-### `ignore_pending_sig` — `src/bin/ignore_pending_sig.rs`
-**TLPI §20.11** | C source: `ignore_pending_sig.c`
+### `ignore_pending_sig` — [`src/bin/ignore_pending_sig.rs`](src/bin/ignore_pending_sig.rs)
+**TLPI §20.11** | C source: [`ignore_pending_sig.c`](https://man7.org/tlpi/code/online/dist/signals/ignore_pending_sig.c.html)
 
 Shows that a pending signal is silently discarded when its disposition is changed to
 `SIG_IGN` before it is unblocked.  Steps:
@@ -455,8 +455,8 @@ is dropped from the kernel's pending set.
 
 ---
 
-### `nonreentrant` — `src/bin/nonreentrant.rs`
-**TLPI §21.1** | C source: `nonreentrant.c`
+### `nonreentrant` — [`src/bin/nonreentrant.rs`](src/bin/nonreentrant.rs)
+**TLPI §21.1** | C source: [`nonreentrant.c`](https://man7.org/tlpi/code/online/dist/signals/nonreentrant.c.html)
 
 Demonstrates the reentrancy hazard when a signal handler and the main thread share a global
 buffer without synchronisation.  The program fills a `static mut [u8; 64]` with `'M'`, then
@@ -483,8 +483,8 @@ compile to a plain `MOV` on x86-64 and are unconditionally safe in handlers.
 
 ---
 
-### `demo_SIGFPE` — `src/bin/demo_SIGFPE.rs`
-**TLPI §20.3** | C source: `demo_SIGFPE.c`
+### `demo_SIGFPE` — [`src/bin/demo_SIGFPE.rs`](src/bin/demo_SIGFPE.rs)
+**TLPI §20.3** | C source: [`demo_SIGFPE.c`](https://man7.org/tlpi/code/online/dist/signals/demo_SIGFPE.c.html)
 
 Installs a SIGFPE handler and raises the signal.  The handler exits via `libc::_exit(0)`
 rather than returning.  This is mandatory: SIGFPE is a synchronous hardware exception

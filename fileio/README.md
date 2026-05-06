@@ -15,8 +15,8 @@ C source listings: https://man7.org/tlpi/code/online/all_files_by_chapter.html
 
 ## Binaries
 
-### `copy` — `src/bin/copy.rs`
-**TLPI §4.1** | C source: [`copy.c`](https://man7.org/tlpi/code/online/all_files_by_chapter.html#fileio)
+### `copy` — [`src/bin/copy.rs`](src/bin/copy.rs)
+**TLPI §4.1** | C source: [`copy.c`](https://man7.org/tlpi/code/online/dist/fileio/copy.c.html)
 
 The simplest illustration of the universal I/O model: open two file descriptors, loop
 on `read(2)` into a fixed-size buffer, and `write(2)` every byte read out to the
@@ -55,8 +55,8 @@ the C `close(2)` call.
 
 ---
 
-### `seek_io` — `src/bin/seek_io.rs`
-**TLPI §4.7** | C source: [`seek_io.c`](https://man7.org/tlpi/code/online/all_files_by_chapter.html#fileio)
+### `seek_io` — [`src/bin/seek_io.rs`](src/bin/seek_io.rs)
+**TLPI §4.7** | C source: [`seek_io.c`](https://man7.org/tlpi/code/online/dist/fileio/seek_io.c.html)
 
 An interactive command-driven tool for exploring arbitrary seek-and-I/O patterns on a
 single open file descriptor. It accepts a sequence of operation tokens on the command
@@ -87,8 +87,8 @@ with a positive `SEEK_END` offset extends the file and is not an error on Linux.
 
 ---
 
-### `atomic_append` — `src/bin/atomic_append.rs`
-**TLPI §5.1** | C source: [`atomic_append.c`](https://man7.org/tlpi/code/online/all_files_by_chapter.html#fileio)
+### `atomic_append` — [`src/bin/atomic_append.rs`](src/bin/atomic_append.rs)
+**TLPI §5.1** | C source: [`atomic_append.c`](https://man7.org/tlpi/code/online/dist/fileio/atomic_append.c.html)
 
 A race-condition demonstration. The program writes N single-byte records to a file,
 either with `O_APPEND` (atomic, correct) or without it (racy). Running two instances
@@ -120,8 +120,8 @@ when writing multiple non-contiguous records; it only ensures that each individu
 
 ---
 
-### `bad_exclusive_open` — `src/bin/bad_exclusive_open.rs`
-**TLPI §5.3** | C source: [`bad_exclusive_open.c`](https://man7.org/tlpi/code/online/all_files_by_chapter.html#fileio)
+### `bad_exclusive_open` — [`src/bin/bad_exclusive_open.rs`](src/bin/bad_exclusive_open.rs)
+**TLPI §5.3** | C source: [`bad_exclusive_open.c`](https://man7.org/tlpi/code/online/dist/fileio/bad_exclusive_open.c.html)
 
 Demonstrates the TOCTOU (Time-Of-Check / Time-Of-Use) vulnerability in the two-step
 "check then create" pattern, and then the correct atomic fix with `O_CREAT | O_EXCL`.
@@ -152,8 +152,8 @@ purpose).
 
 ---
 
-### `close_range` — `src/bin/close_range.rs`
-**TLPI §5.11** | C source: [`t_close_range.c`](https://man7.org/tlpi/code/online/all_files_by_chapter.html#fileio)
+### `close_range` — [`src/bin/close_range.rs`](src/bin/close_range.rs)
+**TLPI §5.11** | C source: [`t_close_range.c`](https://man7.org/tlpi/code/online/dist/fileio/t_close_range.c.html)
 
 Exercises the `close_range(2)` syscall added in Linux 5.9 (glibc 2.34). It closes all
 open file descriptors in the range `[first, last]` in a single syscall, replacing the
@@ -185,8 +185,8 @@ pattern from CLAUDE.md.
 
 ---
 
-### `large_file` — `src/bin/large_file.rs`
-**TLPI §5.10** | C source: [`large_file.c`](https://man7.org/tlpi/code/online/all_files_by_chapter.html#fileio)
+### `large_file` — [`src/bin/large_file.rs`](src/bin/large_file.rs)
+**TLPI §5.10** | C source: [`large_file.c`](https://man7.org/tlpi/code/online/dist/fileio/large_file.c.html)
 
 Demonstrates sparse-file creation and large-file offsets. Seeks to an arbitrary
 64-bit offset and writes a single byte; the gap between byte 0 and the written byte
@@ -219,8 +219,8 @@ as zero bytes on any subsequent `read(2)` without touching disk.
 
 ---
 
-### `multi_descriptors` — `src/bin/multi_descriptors.rs`
-**TLPI §5.4** | C source: [`multi_descriptors.c`](https://man7.org/tlpi/code/online/all_files_by_chapter.html#fileio)
+### `multi_descriptors` — [`src/bin/multi_descriptors.rs`](src/bin/multi_descriptors.rs)
+**TLPI §5.4** | C source: [`multi_descriptors.c`](https://man7.org/tlpi/code/online/dist/fileio/multi_descriptors.c.html)
 
 Illustrates the three-level kernel indirection and what "sharing a file description"
 means in practice:
@@ -259,8 +259,8 @@ sharing descriptions) and is the mechanism behind shell I/O redirection.
 
 ---
 
-### `t_readv` — `src/bin/t_readv.rs`
-**TLPI §5.7** | C source: [`t_readv.c`](https://man7.org/tlpi/code/online/all_files_by_chapter.html#fileio)
+### `t_readv` — [`src/bin/t_readv.rs`](src/bin/t_readv.rs)
+**TLPI §5.7** | C source: [`t_readv.c`](https://man7.org/tlpi/code/online/dist/fileio/t_readv.c.html)
 
 Demonstrates scatter/gather I/O via `writev(2)` and `readv(2)`. The kernel processes
 the vector of `iovec` structs in one syscall, gathering data from (or scattering data
@@ -294,8 +294,8 @@ concatenation buffer. This reduces both allocations and the number of syscalls.
 
 ---
 
-### `t_truncate` — `src/bin/t_truncate.rs`
-**TLPI §5.8** | C source: [`t_truncate.c`](https://man7.org/tlpi/code/online/all_files_by_chapter.html#fileio)
+### `t_truncate` — [`src/bin/t_truncate.rs`](src/bin/t_truncate.rs)
+**TLPI §5.8** | C source: [`t_truncate.c`](https://man7.org/tlpi/code/online/dist/fileio/t_truncate.c.html)
 
 Exercises both flavours of file resizing: `truncate(2)` (path-based) and
 `ftruncate(2)` (fd-based). Both set the file's size to an exact length:

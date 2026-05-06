@@ -17,9 +17,9 @@ C source listings: <https://man7.org/tlpi/code/online/all_files_by_chapter.html>
 
 ## Binaries
 
-### `t_stat` — `src/bin/t_stat.rs`
+### `t_stat` — [`src/bin/t_stat.rs`](src/bin/t_stat.rs)
 
-**TLPI §15.1** | C source: `files/t_stat.c`
+**TLPI §15.1** | C source: [`files/t_stat.c`](https://man7.org/tlpi/code/online/dist/files/files/t_stat.c.html)
 
 Calls `stat(2)` and `lstat(2)` to print every field of the kernel `struct stat` for one or
 more paths.
@@ -67,9 +67,9 @@ link. The `print_stat` helper selects the call via the `follow` boolean.
 
 ---
 
-### `file_perms` — `src/bin/file_perms.rs`
+### `file_perms` — [`src/bin/file_perms.rs`](src/bin/file_perms.rs)
 
-**TLPI §15.4** | C source: `files/file_perms.c`
+**TLPI §15.4** | C source: [`files/file_perms.c`](https://man7.org/tlpi/code/online/dist/files/files/file_perms.c.html)
 
 Reads the current permission bits of a file, applies a user-supplied octal mode via
 `chmod(2)`, and prints the before/after modes.
@@ -113,9 +113,9 @@ only the permission portion.
 
 ---
 
-### `t_chown` — `src/bin/t_chown.rs`
+### `t_chown` — [`src/bin/t_chown.rs`](src/bin/t_chown.rs)
 
-**TLPI §15.3** | C source: `files/t_chown.c`
+**TLPI §15.3** | C source: [`files/t_chown.c`](https://man7.org/tlpi/code/online/dist/files/files/t_chown.c.html)
 
 Changes the owning UID and/or GID of a file, with `skip` meaning "leave unchanged". Prints
 the resulting `st_uid`/`st_gid` after the syscall.
@@ -156,9 +156,9 @@ function uses `fchownat(2)` with `AT_SYMLINK_NOFOLLOW` when passed a path, which
 
 ---
 
-### `t_umask` — `src/bin/t_umask.rs`
+### `t_umask` — [`src/bin/t_umask.rs`](src/bin/t_umask.rs)
 
-**TLPI §15.4.6** | C source: `files/t_umask.c`
+**TLPI §15.4.6** | C source: [`files/t_umask.c`](https://man7.org/tlpi/code/online/dist/files/files/t_umask.c.html)
 
 Sets the process umask to a user-supplied octal value, creates a file requesting mode
 `0666`, and prints the resulting actual permissions to demonstrate masking.
@@ -203,9 +203,9 @@ Key properties of `umask(2)`:
 
 ---
 
-### `chiflag` — `src/bin/chiflag.rs`
+### `chiflag` — [`src/bin/chiflag.rs`](src/bin/chiflag.rs)
 
-**TLPI §15.5** | C source: `files/chiflag.c`
+**TLPI §15.5** | C source: [`files/chiflag.c`](https://man7.org/tlpi/code/online/dist/files/files/chiflag.c.html)
 
 Sets or clears the **immutable** (`FS_IMMUTABLE_FL`) inode flag on a file using the
 `FS_IOC_GETFLAGS` / `FS_IOC_SETFLAGS` ioctl commands.
@@ -253,9 +253,9 @@ The ioctl only requires an open file descriptor with `O_RDONLY` — the kernel c
 
 ---
 
-### `t_utime` — `src/bin/t_utime.rs`
+### `t_utime` — [`src/bin/t_utime.rs`](src/bin/t_utime.rs)
 
-**TLPI §15.2** | C source: `files/t_utime.c`
+**TLPI §15.2** | C source: [`files/t_utime.c`](https://man7.org/tlpi/code/online/dist/files/files/t_utime.c.html)
 
 Sets a file's `atime` and `mtime` to caller-supplied Unix timestamps (seconds precision),
 using `utimensat(2)` as the modern superseded replacement for `utime(2)`.
@@ -303,9 +303,9 @@ hold `CAP_FOWNER`. An unprivileged non-owner process may only reset both timesta
 
 ---
 
-### `t_utimes` — `src/bin/t_utimes.rs`
+### `t_utimes` — [`src/bin/t_utimes.rs`](src/bin/t_utimes.rs)
 
-**TLPI §15.2** | C source: `files/t_utimes.c`
+**TLPI §15.2** | C source: [`files/t_utimes.c`](https://man7.org/tlpi/code/online/dist/files/files/t_utimes.c.html)
 
 Sets a file's `atime` and `mtime` with full nanosecond precision by accepting four arguments:
 seconds and nanoseconds for each timestamp independently.

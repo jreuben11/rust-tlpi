@@ -65,9 +65,9 @@ from being silently stranded.
 
 ## Binaries
 
-### `t_setsid` — `src/bin/t_setsid.rs`
+### `t_setsid` — [`src/bin/t_setsid.rs`](src/bin/t_setsid.rs)
 
-**TLPI §34.2** | C source: `t_setsid.c`
+**TLPI §34.2** | C source: [`t_setsid.c`](https://man7.org/tlpi/code/online/dist/pgsjc/t_setsid.c.html)
 
 Demonstrates `setsid(2)`: the creation of a new session and the loss of the
 controlling terminal.
@@ -104,9 +104,9 @@ recipe (TLPI §37.2).
 
 ---
 
-### `catch_SIGHUP` — `src/bin/catch_SIGHUP.rs`
+### `catch_SIGHUP` — [`src/bin/catch_SIGHUP.rs`](src/bin/catch_SIGHUP.rs)
 
-**TLPI §34.3** | C source: `catch_SIGHUP.c`
+**TLPI §34.3** | C source: [`catch_SIGHUP.c`](https://man7.org/tlpi/code/online/dist/pgsjc/catch_SIGHUP.c.html)
 
 Demonstrates that `SIGHUP` is delivered only to the *foreground* process group
 when the controlling terminal is closed, not to background groups.
@@ -143,9 +143,9 @@ acts as a fallback so processes exit cleanly even if no `SIGHUP` arrives.
 
 ---
 
-### `disc_SIGHUP` — `src/bin/disc_SIGHUP.rs`
+### `disc_SIGHUP` — [`src/bin/disc_SIGHUP.rs`](src/bin/disc_SIGHUP.rs)
 
-**TLPI §34.4** | C source: `disc_SIGHUP.c`
+**TLPI §34.4** | C source: [`disc_SIGHUP.c`](https://man7.org/tlpi/code/online/dist/pgsjc/disc_SIGHUP.c.html)
 
 Demonstrates `SIGHUP` delivery when the **foreground process group leader** (the
 session leader) exits — the scenario you get when a process is made the session
@@ -182,9 +182,9 @@ which replaces the shell with this program and makes it the session leader.
 
 ---
 
-### `job_mon` — `src/bin/job_mon.rs`
+### `job_mon` — [`src/bin/job_mon.rs`](src/bin/job_mon.rs)
 
-**TLPI §34.5** | C source: `job_mon.c`
+**TLPI §34.5** | C source: [`job_mon.c`](https://man7.org/tlpi/code/online/dist/pgsjc/job_mon.c.html)
 
 Monitors job-control signal delivery across a multi-stage pipeline, showing that
 all stages share a single process group and all receive `SIGINT`/`SIGTSTP`
@@ -232,9 +232,9 @@ The `SIGTSTP` handler re-raises `SIGSTOP` (which cannot be caught or ignored, on
 
 ---
 
-### `handling_SIGTSTP` — `src/bin/handling_SIGTSTP.rs`
+### `handling_SIGTSTP` — [`src/bin/handling_SIGTSTP.rs`](src/bin/handling_SIGTSTP.rs)
 
-**TLPI §34.6** | C source: `handling_SIGTSTP.c`
+**TLPI §34.6** | C source: [`handling_SIGTSTP.c`](https://man7.org/tlpi/code/online/dist/pgsjc/handling_SIGTSTP.c.html)
 
 Demonstrates the correct, portable pattern for handling `SIGTSTP` in a
 job-control-aware application without breaking shell `fg`/`bg` semantics.
@@ -289,9 +289,9 @@ the convention is to respect an inherited `SIG_IGN` for `SIGTSTP`.
 
 ---
 
-### `orphaned_pgrp_SIGHUP` — `src/bin/orphaned_pgrp_SIGHUP.rs`
+### `orphaned_pgrp_SIGHUP` — [`src/bin/orphaned_pgrp_SIGHUP.rs`](src/bin/orphaned_pgrp_SIGHUP.rs)
 
-**TLPI §34.7** | C source: `orphaned_pgrp_SIGHUP.c`
+**TLPI §34.7** | C source: [`orphaned_pgrp_SIGHUP.c`](https://man7.org/tlpi/code/online/dist/pgsjc/orphaned_pgrp_SIGHUP.c.html)
 
 Demonstrates the kernel's automatic `SIGHUP` + `SIGCONT` delivery to a newly
 orphaned process group that contains stopped members.

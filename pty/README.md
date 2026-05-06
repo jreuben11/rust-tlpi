@@ -48,8 +48,8 @@ The master fd is temporarily disowned (`.into_raw_fd()`) before `fork` so neithe
 
 ## Binaries
 
-### `pty_master_open` — `src/bin/pty_master_open.rs`
-**TLPI §64.3** | C source: `pty_master_open.c`
+### `pty_master_open` — [`src/bin/pty_master_open.rs`](src/bin/pty_master_open.rs)
+**TLPI §64.3** | C source: [`pty_master_open.c`](https://man7.org/tlpi/code/online/dist/pty/pty_master_open.c.html)
 
 Demonstrates the four-step POSIX PTY creation sequence in isolation. Calls `pty::pty_master_open()` (the library helper) and prints the master fd number and the slave device path.
 
@@ -64,8 +64,8 @@ Demonstrates the four-step POSIX PTY creation sequence in isolation. Calls `pty:
 
 ---
 
-### `pty_master_open_bsd` — `src/bin/pty_master_open_bsd.rs`
-**TLPI §64.2** | C source: `pty_master_open_bsd.c`
+### `pty_master_open_bsd` — [`src/bin/pty_master_open_bsd.rs`](src/bin/pty_master_open_bsd.rs)
+**TLPI §64.2** | C source: [`pty_master_open_bsd.c`](https://man7.org/tlpi/code/online/dist/pty/pty_master_open_bsd.c.html)
 
 Demonstrates the pre-POSIX BSD pty allocation algorithm for historical reference. Before `posix_openpt(3)` was standardised, BSD systems allocated PTY pairs by scanning a fixed two-dimensional namespace: master devices were `/dev/pty[p-z][0-9a-f]` and the corresponding slaves were `/dev/tty[p-z][0-9a-f]`. A process iterated through masters attempting `open(2)` until one succeeded (indicating it was free).
 
@@ -81,8 +81,8 @@ On modern Linux the `/dev/pty[XY]` devices do not exist (the kernel exclusively 
 
 ---
 
-### `pty_fork` — `src/bin/pty_fork.rs`
-**TLPI §64.5** | C source: `pty_fork.c`
+### `pty_fork` — [`src/bin/pty_fork.rs`](src/bin/pty_fork.rs)
+**TLPI §64.5** | C source: [`pty_fork.c`](https://man7.org/tlpi/code/online/dist/pty/pty_fork.c.html)
 
 Exercises the `pty::pty_fork()` library helper end-to-end. The child writes a greeting to stdout (which is now the slave pty), and the parent reads it back from the master fd and prints it.
 
@@ -98,8 +98,8 @@ Exercises the `pty::pty_fork()` library helper end-to-end. The child writes a gr
 
 ---
 
-### `script` — `src/bin/script.rs`
-**TLPI §64.6** | C source: `script.c` | Guardrail: `[B]` (writes a log file)
+### `script` — [`src/bin/script.rs`](src/bin/script.rs)
+**TLPI §64.6** | C source: [`script.c`](https://man7.org/tlpi/code/online/dist/pty/script.c.html) | Guardrail: `[B]` (writes a log file)
 
 A `script(1)`-like terminal session recorder. Forks a child shell (reads `$SHELL`, defaults to `/bin/sh`) whose stdio is connected to a pty slave. The parent multiplexes between the calling terminal and the pty master using `select(2)`:
 
@@ -126,8 +126,8 @@ The parent's terminal is placed in **raw mode** for the duration of the session 
 
 ---
 
-### `unbuffer` — `src/bin/unbuffer.rs`
-**TLPI §64.7** | C source: `unbuffer.c`
+### `unbuffer` — [`src/bin/unbuffer.rs`](src/bin/unbuffer.rs)
+**TLPI §64.7** | C source: [`unbuffer.c`](https://man7.org/tlpi/code/online/dist/pty/unbuffer.c.html)
 
 Forces a command's stdout to be line-buffered by connecting it to a pty slave. When the C `stdio` library starts up, it checks `isatty(fileno(stdout))`: if true (i.e. stdout is a terminal device), it uses line-buffered mode and flushes after each `\n`; if false (pipe, regular file), it uses fully-buffered mode (typically 4 or 8 KiB). By substituting a pty slave for the child's stdout, `isatty` returns true and the child flushes in real time.
 

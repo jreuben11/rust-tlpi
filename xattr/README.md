@@ -57,9 +57,9 @@ The `f`-prefixed variants take an open file descriptor instead of a path.
 
 ## Binaries
 
-### `t_setxattr` — `src/bin/t_setxattr.rs`
+### `t_setxattr` — [`src/bin/t_setxattr.rs`](src/bin/t_setxattr.rs)
 
-**TLPI §16.1** | C source: `xattr/t_setxattr.c`
+**TLPI §16.1** | C source: [`xattr/t_setxattr.c`](https://man7.org/tlpi/code/online/dist/xattr/xattr/t_setxattr.c.html)
 
 Demonstrates setting a `user.*` extended attribute on a file with `setxattr(2)`, then
 immediately reading it back with `getxattr(2)` to verify the round-trip.
@@ -95,9 +95,9 @@ and call again — the kernel returns the value length even when the buffer is t
 
 ---
 
-### `xattr_view` — `src/bin/xattr_view.rs`
+### `xattr_view` — [`src/bin/xattr_view.rs`](src/bin/xattr_view.rs)
 
-**TLPI §16.2** | C source: `xattr/xattr_view.c`
+**TLPI §16.2** | C source: [`xattr/xattr_view.c`](https://man7.org/tlpi/code/online/dist/xattr/xattr/xattr_view.c.html)
 
 Lists all extended attributes on one or more files using `listxattr(2)`, then retrieves
 and prints each value with `getxattr(2)`. Accepts multiple path arguments on the

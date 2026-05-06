@@ -60,9 +60,9 @@ currently executing on a CPU removed from the mask, it is migrated immediately.
 
 ## Binaries
 
-### `t_setpriority` — `src/bin/t_setpriority.rs`
+### `t_setpriority` — [`src/bin/t_setpriority.rs`](src/bin/t_setpriority.rs)
 
-**TLPI §35.1** | C source: `t_setpriority.c`
+**TLPI §35.1** | C source: [`t_setpriority.c`](https://man7.org/tlpi/code/online/dist/procpri/t_setpriority.c.html)
 
 Demonstrates `setpriority(2)` and `getpriority(2)` for process, process-group, and
 user-wide nice-value changes. The program sets the requested nice value, then reads it
@@ -97,9 +97,9 @@ t_setpriority {p|g|u} who priority
 
 ---
 
-### `sched_view` — `src/bin/sched_view.rs`
+### `sched_view` — [`src/bin/sched_view.rs`](src/bin/sched_view.rs)
 
-**TLPI §35.3** | C source: `sched_view.c`
+**TLPI §35.3** | C source: [`sched_view.c`](https://man7.org/tlpi/code/online/dist/procpri/sched_view.c.html)
 
 Prints the scheduling policy and static priority for one or more PIDs. Useful for
 inspecting arbitrary processes and for verifying the effect of `sched_set`.
@@ -131,9 +131,9 @@ sched_view pid...
 
 ---
 
-### `sched_set` — `src/bin/sched_set.rs`
+### `sched_set` — [`src/bin/sched_set.rs`](src/bin/sched_set.rs)
 
-**TLPI §35.2** | C source: `sched_set.c`
+**TLPI §35.2** | C source: [`sched_set.c`](https://man7.org/tlpi/code/online/dist/procpri/sched_set.c.html)
 
 Sets the scheduling policy and static priority for one or more processes atomically via a
 single `sched_setscheduler(2)` call per target. If no PIDs are given, applies to the
@@ -166,9 +166,9 @@ sched_set policy priority [pid...]
 
 ---
 
-### `demo_sched_fifo` — `src/bin/demo_sched_fifo.rs`
+### `demo_sched_fifo` — [`src/bin/demo_sched_fifo.rs`](src/bin/demo_sched_fifo.rs)
 
-**TLPI §35.3 exercise** | C source: `demo_sched_fifo.c`
+**TLPI §35.3 exercise** | C source: [`demo_sched_fifo.c`](https://man7.org/tlpi/code/online/dist/procpri/demo_sched_fifo.c.html)
 
 A live demonstration of `SCHED_FIFO` FIFO preemption semantics. The process pins both
 itself and a child to the same CPU (to force serialisation on SMP hardware), elevates to
@@ -228,9 +228,9 @@ demo_sched_fifo   # must run as root or with RLIMIT_RTPRIO set
 
 ---
 
-### `t_sched_setaffinity` — `src/bin/t_sched_setaffinity.rs`
+### `t_sched_setaffinity` — [`src/bin/t_sched_setaffinity.rs`](src/bin/t_sched_setaffinity.rs)
 
-**TLPI §35 supplementary** | C source: `t_sched_setaffinity.c`
+**TLPI §35 supplementary** | C source: [`t_sched_setaffinity.c`](https://man7.org/tlpi/code/online/dist/procpri/t_sched_setaffinity.c.html)
 
 Sets the CPU affinity mask for an arbitrary process from a hex bitmask argument. Bit N
 set in the mask means the thread is allowed to run on logical CPU N.
@@ -260,9 +260,9 @@ t_sched_setaffinity pid mask
 
 ---
 
-### `t_sched_getaffinity` — `src/bin/t_sched_getaffinity.rs`
+### `t_sched_getaffinity` — [`src/bin/t_sched_getaffinity.rs`](src/bin/t_sched_getaffinity.rs)
 
-**TLPI §35 supplementary** | C source: `t_sched_getaffinity.c`
+**TLPI §35 supplementary** | C source: [`t_sched_getaffinity.c`](https://man7.org/tlpi/code/online/dist/procpri/t_sched_getaffinity.c.html)
 
 Reads and prints the CPU affinity mask for a given PID. The program calls
 `sched_getaffinity(2)` and then iterates over all possible CPU slots in the returned

@@ -34,9 +34,9 @@ Book home page: <https://man7.org/tlpi/>
 
 ## Binaries
 
-### `idshow` — `src/bin/idshow.rs`
+### `idshow` — [`src/bin/idshow.rs`](src/bin/idshow.rs)
 
-**TLPI §9.1** | C source: `idshow.c`
+**TLPI §9.1** | C source: [`idshow.c`](https://man7.org/tlpi/code/online/dist/proccred/idshow.c.html)
 
 Prints the full set of credentials for the calling process: real UID, effective
 UID, real GID, effective GID, and the complete supplementary group list.

@@ -23,9 +23,9 @@ TLPI reference: Chapter 18. C source: https://man7.org/tlpi/code/online/all_file
 
 ## Binaries
 
-### `bad_symlink` — `src/bin/bad_symlink.rs`
+### `bad_symlink` — [`src/bin/bad_symlink.rs`](src/bin/bad_symlink.rs)
 
-**TLPI §18.5** | C source: `bad_symlink.c`
+**TLPI §18.5** | C source: [`bad_symlink.c`](https://man7.org/tlpi/code/online/dist/dirs_links/bad_symlink.c.html)
 
 A symlink is an `S_IFLNK` inode whose data block stores the target path string. The kernel
 does not validate the target at creation time — it may point to a non-existent path
@@ -44,9 +44,9 @@ symlinks using `lstat` rather than `stat`.
 
 ---
 
-### `view_symlink` — `src/bin/view_symlink.rs`
+### `view_symlink` — [`src/bin/view_symlink.rs`](src/bin/view_symlink.rs)
 
-**TLPI §18.5** | C source: `view_symlink.c`
+**TLPI §18.5** | C source: [`view_symlink.c`](https://man7.org/tlpi/code/online/dist/dirs_links/view_symlink.c.html)
 
 `readlink(2)` is the only syscall that reads the raw target string stored in a symlink
 inode without following the link. Used alongside `lstat(2)`, it lets user-space tools
@@ -62,9 +62,9 @@ symlink's own inode — distinct from the target's inode number.
 
 ---
 
-### `t_unlink` — `src/bin/t_unlink.rs`
+### `t_unlink` — [`src/bin/t_unlink.rs`](src/bin/t_unlink.rs)
 
-**TLPI §18.3** | C source: `t_unlink.c`
+**TLPI §18.3** | C source: [`t_unlink.c`](https://man7.org/tlpi/code/online/dist/dirs_links/t_unlink.c.html)
 
 A filename is just a hard link — a directory entry mapping a name to an inode number.
 `link(2)` creates an additional directory entry pointing to the same inode, incrementing
@@ -83,9 +83,9 @@ inode numbers are only unique within a single filesystem (`st_dev`).
 
 ---
 
-### `t_dirbasename` — `src/bin/t_dirbasename.rs`
+### `t_dirbasename` — [`src/bin/t_dirbasename.rs`](src/bin/t_dirbasename.rs)
 
-**TLPI §18.7** | C source: `t_dirbasename.c`
+**TLPI §18.7** | C source: [`t_dirbasename.c`](https://man7.org/tlpi/code/online/dist/dirs_links/t_dirbasename.c.html)
 
 The POSIX functions `dirname(3)` and `basename(3)` decompose a pathname into its directory
 component and final filename component. Their C implementations may modify the input
@@ -102,9 +102,9 @@ before decomposition, and an empty string maps to `"."`.
 
 ---
 
-### `list_files` — `src/bin/list_files.rs`
+### `list_files` — [`src/bin/list_files.rs`](src/bin/list_files.rs)
 
-**TLPI §18.8** | C source: `list_files.c`
+**TLPI §18.8** | C source: [`list_files.c`](https://man7.org/tlpi/code/online/dist/dirs_links/list_files.c.html)
 
 On Linux, a directory's data blocks contain a sequence of `dirent` records mapping
 filenames to inode numbers. `opendir(3)` opens a directory stream; `readdir(3)` returns
@@ -124,9 +124,9 @@ exposes an iterator, providing the same semantics as `opendir`/`readdir` without
 
 ---
 
-### `list_files_readdir_r` — `src/bin/list_files_readdir_r.rs`
+### `list_files_readdir_r` — [`src/bin/list_files_readdir_r.rs`](src/bin/list_files_readdir_r.rs)
 
-**TLPI §18.9** | C source: `list_files_readdir_r.c`
+**TLPI §18.9** | C source: [`list_files_readdir_r.c`](https://man7.org/tlpi/code/online/dist/dirs_links/list_files_readdir_r.c.html)
 
 POSIX `readdir(3)` is not thread-safe because it stores its result in a static buffer
 shared across all callers on the same `DIR*`. The C solution, `readdir_r(3)`, writes
@@ -147,9 +147,9 @@ collecting and sorting names, then printing after all threads join.
 
 ---
 
-### `file_type_stats` — `src/bin/file_type_stats.rs`
+### `file_type_stats` — [`src/bin/file_type_stats.rs`](src/bin/file_type_stats.rs)
 
-**TLPI §18.9** | C source: `file_type_stats.c`
+**TLPI §18.9** | C source: [`file_type_stats.c`](https://man7.org/tlpi/code/online/dist/dirs_links/file_type_stats.c.html)
 
 The `dirent` structure's `d_type` field (when the filesystem supports it) exposes the
 file type without requiring a separate `stat(2)` call. `lstat(2)` always provides the
@@ -169,9 +169,9 @@ block devices, character devices, FIFOs, and Unix-domain sockets.
 
 ---
 
-### `nftw_dir_tree` — `src/bin/nftw_dir_tree.rs`
+### `nftw_dir_tree` — [`src/bin/nftw_dir_tree.rs`](src/bin/nftw_dir_tree.rs)
 
-**TLPI §18.9** | C source: `nftw_dir_tree.c`
+**TLPI §18.9** | C source: [`nftw_dir_tree.c`](https://man7.org/tlpi/code/online/dist/dirs_links/nftw_dir_tree.c.html)
 
 `nftw(3)` ("file tree walk") performs a depth-first traversal of a directory tree,
 invoking a callback for each entry with a type flag (`FTW_F`, `FTW_D`, `FTW_SL`, etc.)

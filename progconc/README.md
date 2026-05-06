@@ -13,9 +13,9 @@ TLPI reference: §3 (supplementary). C source: https://man7.org/tlpi/code/online
 
 ## Binaries
 
-### `syscall_speed` — `src/bin/syscall_speed.rs`
+### `syscall_speed` — [`src/bin/syscall_speed.rs`](src/bin/syscall_speed.rs)
 
-**TLPI §3 supplementary** | C source: `syscall_speed.c`
+**TLPI §3 supplementary** | C source: [`syscall_speed.c`](https://man7.org/tlpi/code/online/dist/progconc/syscall_speed.c.html)
 
 Calls `getppid(2)` in a tight loop the specified number of times (default 10,000,000) to
 measure raw syscall overhead. `getppid` is chosen over other syscalls because it has no

@@ -40,9 +40,9 @@ fn sem_failed() -> *mut libc::sem_t {
 
 ## Binaries
 
-### `psem_create` — `src/bin/psem_create.rs`
+### `psem_create` — [`src/bin/psem_create.rs`](src/bin/psem_create.rs)
 
-**TLPI §53.3** | C source: `psem_create.c`
+**TLPI §53.3** | C source: [`psem_create.c`](https://man7.org/tlpi/code/online/dist/psem/psem_create.c.html)
 
 Creates or opens a named semaphore.
 
@@ -72,9 +72,9 @@ Usage: psem_create [-cx] [-v value] /sem-name
 
 ---
 
-### `psem_wait` — `src/bin/psem_wait.rs`
+### `psem_wait` — [`src/bin/psem_wait.rs`](src/bin/psem_wait.rs)
 
-**TLPI §53.5** | C source: `psem_wait.c`
+**TLPI §53.5** | C source: [`psem_wait.c`](https://man7.org/tlpi/code/online/dist/psem/psem_wait.c.html)
 
 Blocks until the semaphore value is greater than zero, then atomically decrements it
 (the classical P / "proberen" operation).
@@ -95,9 +95,9 @@ Usage: psem_wait /sem-name
 
 ---
 
-### `psem_trywait` — `src/bin/psem_trywait.rs`
+### `psem_trywait` — [`src/bin/psem_trywait.rs`](src/bin/psem_trywait.rs)
 
-**TLPI §53.5** | C source: `psem_trywait.c`
+**TLPI §53.5** | C source: [`psem_trywait.c`](https://man7.org/tlpi/code/online/dist/psem/psem_trywait.c.html)
 
 Non-blocking decrement.  If the semaphore value is zero, returns immediately with
 `EAGAIN` instead of blocking.  Useful for polling-style resource acquisition.
@@ -119,9 +119,9 @@ succeeds) and a semaphore with initial value `0` (trywait returns an error conta
 
 ---
 
-### `psem_timedwait` — `src/bin/psem_timedwait.rs`
+### `psem_timedwait` — [`src/bin/psem_timedwait.rs`](src/bin/psem_timedwait.rs)
 
-**TLPI §53.5** | C source: `psem_timedwait.c`
+**TLPI §53.5** | C source: [`psem_timedwait.c`](https://man7.org/tlpi/code/online/dist/psem/psem_timedwait.c.html)
 
 Timed blocking decrement.  Blocks until the value becomes positive or an absolute
 deadline expires; returns `ETIMEDOUT` on expiry.
@@ -147,9 +147,9 @@ Usage: psem_timedwait /sem-name secs
 
 ---
 
-### `psem_post` — `src/bin/psem_post.rs`
+### `psem_post` — [`src/bin/psem_post.rs`](src/bin/psem_post.rs)
 
-**TLPI §53.5** | C source: `psem_post.c`
+**TLPI §53.5** | C source: [`psem_post.c`](https://man7.org/tlpi/code/online/dist/psem/psem_post.c.html)
 
 Atomically increments the semaphore value (the V / "verhogen" operation), waking one
 blocked `sem_wait` caller if any are queued.  `sem_post(3)` is async-signal-safe and
@@ -171,9 +171,9 @@ The unit test verifies the increment by immediately reading back the value with
 
 ---
 
-### `psem_getvalue` — `src/bin/psem_getvalue.rs`
+### `psem_getvalue` — [`src/bin/psem_getvalue.rs`](src/bin/psem_getvalue.rs)
 
-**TLPI §53.5** | C source: `psem_getvalue.c`
+**TLPI §53.5** | C source: [`psem_getvalue.c`](https://man7.org/tlpi/code/online/dist/psem/psem_getvalue.c.html)
 
 Reads the current integer count of a named semaphore and prints it to stdout.
 
@@ -198,9 +198,9 @@ Usage: psem_getvalue /sem-name
 
 ---
 
-### `psem_unlink` — `src/bin/psem_unlink.rs`
+### `psem_unlink` — [`src/bin/psem_unlink.rs`](src/bin/psem_unlink.rs)
 
-**TLPI §53.3** | C source: `psem_unlink.c`
+**TLPI §53.3** | C source: [`psem_unlink.c`](https://man7.org/tlpi/code/online/dist/psem/psem_unlink.c.html)
 
 Removes the named semaphore's filesystem entry.  Analogous to `unlink(2)` for files:
 open descriptors (`*mut sem_t` handles) remain valid until each is closed; the
@@ -222,9 +222,9 @@ path (unlink a nonexistent name returns `Err`).
 
 ---
 
-### `thread_incr_psem` — `src/bin/thread_incr_psem.rs`
+### `thread_incr_psem` — [`src/bin/thread_incr_psem.rs`](src/bin/thread_incr_psem.rs)
 
-**TLPI §53.6** | C source: `thread_incr_psem.c`
+**TLPI §53.6** | C source: [`thread_incr_psem.c`](https://man7.org/tlpi/code/online/dist/psem/thread_incr_psem.c.html)
 
 Demonstrates POSIX named semaphores as a mutex.  Two threads each increment a shared
 counter `loops` times, using a binary semaphore (initial value `1`) to serialise access

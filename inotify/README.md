@@ -14,9 +14,9 @@ TLPI book: https://man7.org/tlpi/
 
 ## Binaries
 
-### `demo_inotify` — `src/bin/demo_inotify.rs`
+### `demo_inotify` — [`src/bin/demo_inotify.rs`](src/bin/demo_inotify.rs)
 
-**TLPI §19.1** | C source: `demo_inotify.c`
+**TLPI §19.1** | C source: [`demo_inotify.c`](https://man7.org/tlpi/code/online/dist/inotify/demo_inotify.c.html)
 
 Adds an inotify watch for `IN_ALL_EVENTS` on every pathname given on the command line,
 then loops printing each event. For every event it reports the watch descriptor, the
@@ -57,9 +57,9 @@ enabling deterministic integration tests.
 
 ---
 
-### `inotify_dtree` — `src/bin/inotify_dtree.rs`
+### `inotify_dtree` — [`src/bin/inotify_dtree.rs`](src/bin/inotify_dtree.rs)
 
-**TLPI §19 (supplement)** | C source: `inotify_dtree.c`
+**TLPI §19 (supplement)** | C source: [`inotify_dtree.c`](https://man7.org/tlpi/code/online/dist/inotify/inotify_dtree.c.html)
 
 Recursively watches entire directory subtrees. On startup it walks every directory
 under the given root paths with `std::fs::read_dir` and calls `inotify_add_watch` on
@@ -87,9 +87,9 @@ corresponding load-generator.
 
 ---
 
-### `dnotify` — `src/bin/dnotify.rs`
+### `dnotify` — [`src/bin/dnotify.rs`](src/bin/dnotify.rs)
 
-**TLPI §19 (supplement)** | C source: `dnotify.c`
+**TLPI §19 (supplement)** | C source: [`dnotify.c`](https://man7.org/tlpi/code/online/dist/inotify/dnotify.c.html)
 
 Demonstrates the older `dnotify` interface using `fcntl(F_NOTIFY)`. Each command-line
 argument is `dir[:events]` where events is a string of single-character codes. The
@@ -125,9 +125,9 @@ This binary is tagged `[C]` (signal/process operations).
 
 ---
 
-### `rand_dtree` — `src/bin/rand_dtree.rs`
+### `rand_dtree` — [`src/bin/rand_dtree.rs`](src/bin/rand_dtree.rs)
 
-**TLPI §19 (supplement)** | C source: `rand_dtree.c`
+**TLPI §19 (supplement)** | C source: [`rand_dtree.c`](https://man7.org/tlpi/code/online/dist/inotify/rand_dtree.c.html)
 
 A directory-tree stress generator used alongside `inotify_dtree` to verify that the
 recursive watch cache remains consistent under heavy churn. Each iteration picks one of
@@ -153,9 +153,9 @@ temporary paths in tests; never hardcodes `/tmp`).
 
 ---
 
-### `fanotify_basic` — `src/bin/fanotify_basic.rs`
+### `fanotify_basic` — [`src/bin/fanotify_basic.rs`](src/bin/fanotify_basic.rs)
 
-**TLPI §19 (supplement)** | C source: `fanotify.c`
+**TLPI §19 (supplement)** | C source: [`fanotify.c`](https://man7.org/tlpi/code/online/dist/inotify/fanotify.c.html)
 
 Monitors `FAN_OPEN | FAN_CLOSE | FAN_MODIFY` on the mount point containing the given
 directory. For each event it prints the event mask, the pid that triggered it, and the
@@ -179,9 +179,9 @@ closes the fd after use.
 
 ---
 
-### `fanotify_pidfd` — `src/bin/fanotify_pidfd.rs`
+### `fanotify_pidfd` — [`src/bin/fanotify_pidfd.rs`](src/bin/fanotify_pidfd.rs)
 
-**TLPI §19 (supplement)** | C source: `fanotify_pidfd.c`
+**TLPI §19 (supplement)** | C source: [`fanotify_pidfd.c`](https://man7.org/tlpi/code/online/dist/inotify/fanotify_pidfd.c.html)
 
 Extends `fanotify_basic` with `FAN_REPORT_PIDFD` (Linux 5.15+). When this flag is set
 in `fanotify_init`, the kernel includes a pidfd for the process that triggered each
@@ -202,9 +202,9 @@ churn. Requires `CAP_SYS_ADMIN` and Linux 5.15+.
 
 ---
 
-### `fanotify_errors` — `src/bin/fanotify_errors.rs`
+### `fanotify_errors` — [`src/bin/fanotify_errors.rs`](src/bin/fanotify_errors.rs)
 
-**TLPI §19 (supplement)** | C source: `fanotify_errors.c`
+**TLPI §19 (supplement)** | C source: [`fanotify_errors.c`](https://man7.org/tlpi/code/online/dist/inotify/fanotify_errors.c.html)
 
 Demonstrates `FAN_FS_ERROR` (Linux 5.16+), which delivers a notification when the
 kernel detects an internal filesystem error such as a corrupted journal entry. Unlike
@@ -238,9 +238,9 @@ default overlayfs storage driver does not support `FAN_FS_ERROR` marks and retur
 
 ---
 
-### `fanotify_rename` — `src/bin/fanotify_rename.rs`
+### `fanotify_rename` — [`src/bin/fanotify_rename.rs`](src/bin/fanotify_rename.rs)
 
-**TLPI §19 (supplement)** | C source: `fanotify_rename.c`
+**TLPI §19 (supplement)** | C source: [`fanotify_rename.c`](https://man7.org/tlpi/code/online/dist/inotify/fanotify_rename.c.html)
 
 Demonstrates `FAN_RENAME` (Linux 5.17+), which delivers a single atomic event
 containing both the source and destination of a rename(2) call, in contrast to

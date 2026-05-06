@@ -23,9 +23,9 @@ C source listings: https://man7.org/tlpi/code/online/all_files_by_chapter.html
 
 ## Binaries
 
-### `print_rlimit` — `src/bin/print_rlimit.rs`
+### `print_rlimit` — [`src/bin/print_rlimit.rs`](src/bin/print_rlimit.rs)
 
-**TLPI §36.2** | C source: `print_rlimit.c`
+**TLPI §36.2** | C source: [`print_rlimit.c`](https://man7.org/tlpi/code/online/dist/procres/print_rlimit.c.html)
 
 Calls `getrlimit(2)` for every `RLIMIT_*` resource defined on Linux and prints both the soft
 and hard values. When the value is `RLIM_INFINITY` (no limit), rustix represents it as `None`
@@ -63,9 +63,9 @@ The 15 resources covered and what each limits:
 
 ---
 
-### `print_rusage` — `src/bin/print_rusage.rs`
+### `print_rusage` — [`src/bin/print_rusage.rs`](src/bin/print_rusage.rs)
 
-**TLPI §36.2 exercise** | C source: `print_rusage.c`
+**TLPI §36.2 exercise** | C source: [`print_rusage.c`](https://man7.org/tlpi/code/online/dist/procres/print_rusage.c.html)
 
 Calls `getrusage(RUSAGE_SELF)` and pretty-prints every field of `struct rusage`. At the point
 this binary is called the process has done very little work, so most counters are near zero —
@@ -104,9 +104,9 @@ compatibility only.
 
 ---
 
-### `rusage` — `src/bin/rusage.rs`
+### `rusage` — [`src/bin/rusage.rs`](src/bin/rusage.rs)
 
-**TLPI §36.2 exercise** | C source: `rusage.c`
+**TLPI §36.2 exercise** | C source: [`rusage.c`](https://man7.org/tlpi/code/online/dist/procres/rusage.c.html)
 
 Forks a child, execs the command given on the command line via `execvp`, waits for the child
 to finish, and then prints `getrusage(RUSAGE_CHILDREN)`. This demonstrates the critical
@@ -137,9 +137,9 @@ This pattern is how shells and build systems measure the cost of subprocesses.
 
 ---
 
-### `rusage_wait` — `src/bin/rusage_wait.rs`
+### `rusage_wait` — [`src/bin/rusage_wait.rs`](src/bin/rusage_wait.rs)
 
-**TLPI §36.1 exercise** | C source: `rusage_wait.c`
+**TLPI §36.1 exercise** | C source: [`rusage_wait.c`](https://man7.org/tlpi/code/online/dist/procres/rusage_wait.c.html)
 
 Isolates and makes observable the exact moment `RUSAGE_CHILDREN` becomes non-zero: it forks a
 child that spins for `NSECS=3` seconds burning CPU, signals the parent when done, then the
@@ -186,9 +186,9 @@ I/O buffers shared with the parent.
 
 ---
 
-### `rlimit_nproc` — `src/bin/rlimit_nproc.rs`
+### `rlimit_nproc` — [`src/bin/rlimit_nproc.rs`](src/bin/rlimit_nproc.rs)
 
-**TLPI §36.3** | C source: `rlimit_nproc.c`
+**TLPI §36.3** | C source: [`rlimit_nproc.c`](https://man7.org/tlpi/code/online/dist/procres/rlimit_nproc.c.html)
 
 Demonstrates `RLIMIT_NPROC` enforcement: sets the soft (and optionally hard) limit on the
 number of processes owned by this UID, then forks in a loop until `fork(2)` returns `EAGAIN`,

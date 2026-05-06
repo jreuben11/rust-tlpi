@@ -22,9 +22,9 @@ TLPI book home: <https://man7.org/tlpi/>
 
 ## Binaries
 
-### `svshm_create` — `src/bin/svshm_create.rs`
+### `svshm_create` — [`src/bin/svshm_create.rs`](src/bin/svshm_create.rs)
 
-**TLPI §48.1** | C source: `svshm_create.c`
+**TLPI §48.1** | C source: [`svshm_create.c`](https://man7.org/tlpi/code/online/dist/svshm/svshm_create.c.html)
 
 Creates a new SysV shared memory segment or opens an existing one by key.
 
@@ -54,9 +54,9 @@ svshm_create [-c] [-x] {-k <key> | -p} <size> [octal-perms]
 
 ---
 
-### `svshm_attach` — `src/bin/svshm_attach.rs`
+### `svshm_attach` — [`src/bin/svshm_attach.rs`](src/bin/svshm_attach.rs)
 
-**TLPI §48.2** | C source: `svshm_attach.c`
+**TLPI §48.2** | C source: [`svshm_attach.c`](https://man7.org/tlpi/code/online/dist/svshm/svshm_attach.c.html)
 
 Attaches a segment to the process address space, prints the mapped address, then
 immediately detaches it.
@@ -83,9 +83,9 @@ svshm_attach <shmid>
 
 ---
 
-### `svshm_mon` — `src/bin/svshm_mon.rs`
+### `svshm_mon` — [`src/bin/svshm_mon.rs`](src/bin/svshm_mon.rs)
 
-**TLPI §48.3** | C source: `svshm_mon.c`
+**TLPI §48.3** | C source: [`svshm_mon.c`](https://man7.org/tlpi/code/online/dist/svshm/svshm_mon.c.html)
 
 Displays runtime metadata for an existing segment.
 
@@ -111,9 +111,9 @@ svshm_mon <shmid>
 
 ---
 
-### `svshm_info` — `src/bin/svshm_info.rs`
+### `svshm_info` — [`src/bin/svshm_info.rs`](src/bin/svshm_info.rs)
 
-**TLPI §48.4** | C source: `svshm_info.c`
+**TLPI §48.4** | C source: [`svshm_info.c`](https://man7.org/tlpi/code/online/dist/svshm/svshm_info.c.html)
 
 Displays system-wide SysV shared memory usage statistics.
 
@@ -142,9 +142,9 @@ svshm_info
 
 ---
 
-### `svshm_lock` — `src/bin/svshm_lock.rs`
+### `svshm_lock` — [`src/bin/svshm_lock.rs`](src/bin/svshm_lock.rs)
 
-**TLPI §48.5** | C source: `svshm_lock.c`
+**TLPI §48.5** | C source: [`svshm_lock.c`](https://man7.org/tlpi/code/online/dist/svshm/svshm_lock.c.html)
 
 Locks one or more segments into physical RAM.
 
@@ -166,9 +166,9 @@ svshm_lock <shmid>...
 
 ---
 
-### `svshm_unlock` — `src/bin/svshm_unlock.rs`
+### `svshm_unlock` — [`src/bin/svshm_unlock.rs`](src/bin/svshm_unlock.rs)
 
-**TLPI §48.5** | C source: `svshm_unlock.c`
+**TLPI §48.5** | C source: [`svshm_unlock.c`](https://man7.org/tlpi/code/online/dist/svshm/svshm_unlock.c.html)
 
 Reverses a previous `SHM_LOCK`, allowing the kernel to swap the segment's pages back
 to disk.
@@ -186,9 +186,9 @@ svshm_unlock <shmid>...
 
 ---
 
-### `svshm_rm` — `src/bin/svshm_rm.rs`
+### `svshm_rm` — [`src/bin/svshm_rm.rs`](src/bin/svshm_rm.rs)
 
-**TLPI §48.6** | C source: `svshm_rm.c`
+**TLPI §48.6** | C source: [`svshm_rm.c`](https://man7.org/tlpi/code/online/dist/svshm/svshm_rm.c.html)
 
 Marks one or more segments for deletion.
 
@@ -214,9 +214,9 @@ svshm_rm <shmid>...
 
 ---
 
-### `svshm_xfr_writer` — `src/bin/svshm_xfr_writer.rs`
+### `svshm_xfr_writer` — [`src/bin/svshm_xfr_writer.rs`](src/bin/svshm_xfr_writer.rs)
 
-**TLPI §48.7** | C source: `svshm_xfr_writer.c`
+**TLPI §48.7** | C source: [`svshm_xfr_writer.c`](https://man7.org/tlpi/code/online/dist/svshm/svshm_xfr_writer.c.html)
 
 Writer side of a producer-consumer data-transfer demo that uses SysV shared memory
 as the transport and a two-semaphore SysV semaphore set for synchronisation.
@@ -266,9 +266,9 @@ svshm_xfr_writer < infile &
 
 ---
 
-### `svshm_xfr_reader` — `src/bin/svshm_xfr_reader.rs`
+### `svshm_xfr_reader` — [`src/bin/svshm_xfr_reader.rs`](src/bin/svshm_xfr_reader.rs)
 
-**TLPI §48.7** | C source: `svshm_xfr_reader.c`
+**TLPI §48.7** | C source: [`svshm_xfr_reader.c`](https://man7.org/tlpi/code/online/dist/svshm/svshm_xfr_reader.c.html)
 
 Reader side of the producer-consumer demo; must be started after
 `svshm_xfr_writer` has created the semaphore set and shared segment.

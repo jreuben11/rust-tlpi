@@ -103,9 +103,9 @@ single-threaded (or call `exec` immediately after `fork`, which this function do
 
 ## Binaries
 
-### `become_daemon` — `src/bin/become_daemon.rs`
+### `become_daemon` — [`src/bin/become_daemon.rs`](src/bin/become_daemon.rs)
 
-**TLPI §37.2** | C source: `become_daemon.c`
+**TLPI §37.2** | C source: [`become_daemon.c`](https://man7.org/tlpi/code/online/dist/daemons/become_daemon.c.html)
 
 Demonstrates the complete daemonisation sequence by calling `tlpi_common::daemon::become_daemon`
 and then writing its new PID to a log file before sleeping indefinitely.
@@ -131,9 +131,9 @@ Default log path: `/tmp/become_daemon.log`.
 
 ---
 
-### `test_become_daemon` — `src/bin/test_become_daemon.rs`
+### `test_become_daemon` — [`src/bin/test_become_daemon.rs`](src/bin/test_become_daemon.rs)
 
-**TLPI §37.2** | C source: `test_become_daemon.c`
+**TLPI §37.2** | C source: [`test_become_daemon.c`](https://man7.org/tlpi/code/online/dist/daemons/test_become_daemon.c.html)
 
 Integration test harness that spawns the `become_daemon` binary and verifies the observable
 effects of daemonisation: the spawned child exits immediately (double-fork), the grandchild
@@ -158,9 +158,9 @@ is reparented to init/systemd, and the PID log is written with a valid PID.
 
 ---
 
-### `daemon_SIGHUP` — `src/bin/daemon_SIGHUP.rs`
+### `daemon_SIGHUP` — [`src/bin/daemon_SIGHUP.rs`](src/bin/daemon_SIGHUP.rs)
 
-**TLPI §37.3** | C source: `daemon_SIGHUP.c`
+**TLPI §37.3** | C source: [`daemon_SIGHUP.c`](https://man7.org/tlpi/code/online/dist/daemons/daemon_SIGHUP.c.html)
 
 Demonstrates the Unix convention of using `SIGHUP` to trigger a configuration reload in a
 daemon. Because daemons have no controlling terminal, `SIGHUP` has no terminal-disconnect
@@ -210,9 +210,9 @@ entry in the log. The daemon runs until killed with `SIGTERM` or `SIGKILL`.
 
 ---
 
-### `t_syslog` — `src/bin/t_syslog.rs`
+### `t_syslog` — [`src/bin/t_syslog.rs`](src/bin/t_syslog.rs)
 
-**TLPI §37.5** | C source: `t_syslog.c`
+**TLPI §37.5** | C source: [`t_syslog.c`](https://man7.org/tlpi/code/online/dist/daemons/t_syslog.c.html)
 
 Demonstrates the POSIX/BSD syslog API: `openlog(3)`, `syslog(3)`, `closelog(3)`. On
 modern Linux, messages are routed to `journald`; on traditional systems they go to

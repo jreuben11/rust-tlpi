@@ -13,9 +13,9 @@ C source listings: [all files by chapter](https://man7.org/tlpi/code/online/all_
 
 ## Binaries
 
-### `copy_buf` — `src/bin/copy_buf.rs`
+### `copy_buf` — [`src/bin/copy_buf.rs`](src/bin/copy_buf.rs)
 
-**TLPI §13** | C source: `copy.c` (extended with buffering modes)
+**TLPI §13** | C source: [`copy.c`](https://man7.org/tlpi/code/online/dist/filebuff/copy.c.html) (extended with buffering modes)
 
 Demonstrates the performance difference between **userspace-buffered** and **unbuffered** file copy by implementing both strategies and letting the user choose at runtime.
 
@@ -32,9 +32,9 @@ Demonstrates the performance difference between **userspace-buffered** and **unb
 
 ---
 
-### `direct_read` — `src/bin/direct_read.rs`
+### `direct_read` — [`src/bin/direct_read.rs`](src/bin/direct_read.rs)
 
-**TLPI §13.6** | C source: `direct_read.c`
+**TLPI §13.6** | C source: [`direct_read.c`](https://man7.org/tlpi/code/online/dist/filebuff/direct_read.c.html)
 
 Shows the `O_DIRECT` kernel flag, which bypasses the page cache and issues DMA transfers straight between the userspace buffer and the storage hardware.
 
@@ -54,9 +54,9 @@ Because `O_DIRECT` bypasses the page cache, a read returns data as it existed on
 
 ---
 
-### `write_bytes` — `src/bin/write_bytes.rs`
+### `write_bytes` — [`src/bin/write_bytes.rs`](src/bin/write_bytes.rs)
 
-**TLPI §13.7** | C source: `write_bytes.c`
+**TLPI §13.7** | C source: [`write_bytes.c`](https://man7.org/tlpi/code/online/dist/filebuff/write_bytes.c.html)
 
 Measures the throughput cost of syscall granularity by writing a fixed number of bytes to a file in chunks of configurable size. The experiment isolates the per-`write(2)` overhead from the data-movement cost.
 
@@ -73,9 +73,9 @@ The program also demonstrates **short-write** handling: `write(2)` is permitted 
 
 ---
 
-### `mix23io` — `src/bin/mix23io.rs`
+### `mix23io` — [`src/bin/mix23io.rs`](src/bin/mix23io.rs)
 
-**TLPI §13** | C source: `mix23io.c`
+**TLPI §13** | C source: [`mix23io.c`](https://man7.org/tlpi/code/online/dist/filebuff/mix23io.c.html)
 
 Illustrates the **fd-offset desynchronisation hazard** that arises when `BufReader` (buffered I/O) and `rustix::io::read` (unbuffered I/O) are used on the same underlying file descriptor.
 
@@ -91,9 +91,9 @@ This is the Rust analogue of the C rule: **never mix `fread`/`fwrite` with `read
 
 ---
 
-### `mix23_linebuff` — `src/bin/mix23_linebuff.rs`
+### `mix23_linebuff` — [`src/bin/mix23_linebuff.rs`](src/bin/mix23_linebuff.rs)
 
-**TLPI §13** | C source: `mix23_linebuff.c` (conceptually)
+**TLPI §13** | C source: [`mix23_linebuff.c`](https://man7.org/tlpi/code/online/dist/filebuff/mix23_linebuff.c.html) (conceptually)
 
 Demonstrates the three userspace buffering modes available in Rust's `std::io`: **fully buffered** (`BufWriter`) and **line-buffered** (`LineWriter`). (The third C mode, **unbuffered**, is represented by writing directly to a raw `File`.)
 

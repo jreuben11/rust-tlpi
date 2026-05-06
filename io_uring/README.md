@@ -42,7 +42,7 @@ TLPI home: https://man7.org/tlpi/
 
 ## Binaries
 
-### `basic_read` — `src/bin/basic_read.rs`
+### `basic_read` — [`src/bin/basic_read.rs`](src/bin/basic_read.rs)
 
 **Linux concept: minimal io_uring lifecycle with `IORING_OP_READ` (kernel 5.6+)**
 
@@ -87,7 +87,7 @@ lock held while performing I/O — allowing other threads to continue using the 
 
 ---
 
-### `fixed_buffers` — `src/bin/fixed_buffers.rs`
+### `fixed_buffers` — [`src/bin/fixed_buffers.rs`](src/bin/fixed_buffers.rs)
 
 **Linux concept: pre-registered (pinned) buffers with `IORING_OP_READ_FIXED` (kernel 5.1+)**
 
@@ -122,7 +122,7 @@ until the ring fd is closed.
 
 ---
 
-### `linked_ops` — `src/bin/linked_ops.rs`
+### `linked_ops` — [`src/bin/linked_ops.rs`](src/bin/linked_ops.rs)
 
 **Linux concept: ordered SQE chains with `IOSQE_IO_LINK` (kernel 5.3+)**
 
@@ -159,7 +159,7 @@ then submits a chained write+read pair via io_uring, and prints both CQE results
 
 ---
 
-### `multishot_accept` — `src/bin/multishot_accept.rs`
+### `multishot_accept` — [`src/bin/multishot_accept.rs`](src/bin/multishot_accept.rs)
 
 **Linux concept: persistent multishot accept with `IORING_ACCEPT_MULTISHOT` (kernel 5.19+)**
 
@@ -195,7 +195,7 @@ connections have been accepted.
 
 ---
 
-### `registered_ring` — `src/bin/registered_ring.rs`
+### `registered_ring` — [`src/bin/registered_ring.rs`](src/bin/registered_ring.rs)
 
 **Linux concept: ring-fd registration with `IORING_REGISTER_RING_FDS` (kernel 5.18+)**
 

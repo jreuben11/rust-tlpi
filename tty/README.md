@@ -71,9 +71,9 @@ in one call — identical to cfmakeraw(3) behaviour.
 
 ## Binaries
 
-### `tty_functions` — `src/bin/tty_functions.rs`
+### `tty_functions` — [`src/bin/tty_functions.rs`](src/bin/tty_functions.rs)
 
-**TLPI §62.3** | C source: `tty/tty_functions.c`
+**TLPI §62.3** | C source: [`tty/tty_functions.c`](https://man7.org/tlpi/code/online/dist/tty/tty/tty_functions.c.html)
 
 A thin documentation binary that prints the public API of the `tty` library crate.
 Running it does not modify any terminal settings.  The interactive counterpart is
@@ -83,9 +83,9 @@ Running it does not modify any terminal settings.  The interactive counterpart i
 
 ---
 
-### `test_tty_functions` — `src/bin/test_tty_functions.rs`
+### `test_tty_functions` — [`src/bin/test_tty_functions.rs`](src/bin/test_tty_functions.rs)
 
-**TLPI §62.4** | C source: `tty/test_tty_functions.c`
+**TLPI §62.4** | C source: [`tty/test_tty_functions.c`](https://man7.org/tlpi/code/online/dist/tty/tty/test_tty_functions.c.html)
 
 Demonstrates noncanonical terminal input in both raw and cbreak modes.  The binary
 switches stdin to raw mode (or cbreak mode if any argument is given), then reads one
@@ -119,9 +119,9 @@ keeping the signal handler lifetime independent of the stack frame.
 
 ---
 
-### `no_echo` — `src/bin/no_echo.rs`
+### `no_echo` — [`src/bin/no_echo.rs`](src/bin/no_echo.rs)
 
-**TLPI §62.2** | C source: `tty/no_echo.c`
+**TLPI §62.2** | C source: [`tty/no_echo.c`](https://man7.org/tlpi/code/online/dist/tty/tty/no_echo.c.html)
 
 Shows the standard technique for reading a password: disable `ECHO` while leaving
 `ICANON` active so the user still gets full line editing, then read a line, then restore
@@ -149,9 +149,9 @@ user still benefits from `Backspace`, `Ctrl-U` (erase line), and `Ctrl-W` (erase
 
 ---
 
-### `new_intr` — `src/bin/new_intr.rs`
+### `new_intr` — [`src/bin/new_intr.rs`](src/bin/new_intr.rs)
 
-**TLPI §62.1** | C source: `tty/new_intr.c`
+**TLPI §62.1** | C source: [`tty/new_intr.c`](https://man7.org/tlpi/code/online/dist/tty/tty/new_intr.c.html)
 
 Changes (or disables) the terminal's interrupt character (`VINTR`), which normally maps
 to `Ctrl-C`.  With no argument the interrupt character is disabled by setting it to the
@@ -180,9 +180,9 @@ all; this program leaves `ISIG` untouched.
 
 ---
 
-### `ttyname` — `src/bin/ttyname.rs`
+### `ttyname` — [`src/bin/ttyname.rs`](src/bin/ttyname.rs)
 
-**TLPI §62 exercise** | C source: `tty/ttyname.c`
+**TLPI §62 exercise** | C source: [`tty/ttyname.c`](https://man7.org/tlpi/code/online/dist/tty/tty/ttyname.c.html)
 
 Reimplements `ttyname(3)` using the Linux-specific `/proc/self/fd/<n>` symlink instead
 of the traditional approach of walking `/dev/pts` and `/dev` looking for a device with a
@@ -211,9 +211,9 @@ avoids the cost of iterating `/dev`.
 
 ---
 
-### `demo_SIGWINCH` — `src/bin/demo_SIGWINCH.rs`
+### `demo_SIGWINCH` — [`src/bin/demo_SIGWINCH.rs`](src/bin/demo_SIGWINCH.rs)
 
-**TLPI §62.5** | C source: `tty/demo_SIGWINCH.c`
+**TLPI §62.5** | C source: [`tty/demo_SIGWINCH.c`](https://man7.org/tlpi/code/online/dist/tty/tty/demo_SIGWINCH.c.html)
 
 Blocks in a signal-handling loop.  Each time the user resizes the terminal window the
 kernel delivers `SIGWINCH` to the foreground process.  The program wakes, calls

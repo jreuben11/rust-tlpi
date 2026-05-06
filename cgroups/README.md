@@ -30,7 +30,7 @@ TLPI book home: https://man7.org/tlpi/
 
 ## Binaries
 
-### `view_v2_cgroups` — `src/bin/view_v2_cgroups.rs`
+### `view_v2_cgroups` — [`src/bin/view_v2_cgroups.rs`](src/bin/view_v2_cgroups.rs)
 **cgroup v2 hierarchy walker (TLPI §49.2)**
 
 Recursively walks the cgroup v2 unified hierarchy from a given root (default
@@ -59,7 +59,7 @@ view_v2_cgroups [root]
 
 ---
 
-### `alloc_mem` — `src/bin/alloc_mem.rs`
+### `alloc_mem` — [`src/bin/alloc_mem.rs`](src/bin/alloc_mem.rs)
 **Memory allocator for OOM testing (TLPI §49.3) `[A]`**
 
 Allocates a user-specified number of MiB and touches every page to force physical
@@ -96,7 +96,7 @@ alloc_mem <size_mb>
 
 ---
 
-### `psi_monitor` — `src/bin/psi_monitor.rs`
+### `psi_monitor` — [`src/bin/psi_monitor.rs`](src/bin/psi_monitor.rs)
 **Pressure Stall Information reader (TLPI §49.5)**
 
 Reads and formats the PSI (Pressure Stall Information) metrics from
@@ -130,7 +130,7 @@ psi_monitor [cgroup_path]
 
 ---
 
-### `cgroup_kill` — `src/bin/cgroup_kill.rs`
+### `cgroup_kill` — [`src/bin/cgroup_kill.rs`](src/bin/cgroup_kill.rs)
 **Atomic SIGKILL to an entire cgroup subtree (TLPI §49.6) `[A]`**
 
 Writes `1` to the `cgroup.kill` file of the specified cgroup, causing the kernel
@@ -162,7 +162,7 @@ cgroup_kill <cgroup_path>
 
 ---
 
-### `cgroup_freeze` — `src/bin/cgroup_freeze.rs`
+### `cgroup_freeze` — [`src/bin/cgroup_freeze.rs`](src/bin/cgroup_freeze.rs)
 **Freeze / thaw all processes in a cgroup (TLPI §49) `[A]`**
 
 Writes `1` (freeze) or `0` (thaw) to the `cgroup.freeze` file of the specified
@@ -195,7 +195,7 @@ cgroup_freeze <cgroup_path> <0|1>
 
 ---
 
-### `oom_group` — `src/bin/oom_group.rs`
+### `oom_group` — [`src/bin/oom_group.rs`](src/bin/oom_group.rs)
 **Enable group OOM kill for a cgroup (TLPI §49) `[A]`**
 
 Writes `1` (enable) or `0` (disable) to `memory.oom.group` of the specified
@@ -227,7 +227,7 @@ oom_group <cgroup_path> <0|1>
 
 ---
 
-### `fork_bomb` — `src/bin/fork_bomb.rs`
+### `fork_bomb` — [`src/bin/fork_bomb.rs`](src/bin/fork_bomb.rs)
 **Hit the `pids.max` limit of the current cgroup (TLPI §49.4) `[A]`**
 
 Reads the current `pids.max` from the process's own cgroup via

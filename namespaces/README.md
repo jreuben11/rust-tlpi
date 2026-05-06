@@ -37,7 +37,7 @@ TLPI homepage: https://man7.org/tlpi/
 
 ## Binaries
 
-### `demo_uts_namespaces` — `src/bin/demo_uts_namespaces.rs`
+### `demo_uts_namespaces` — [`src/bin/demo_uts_namespaces.rs`](src/bin/demo_uts_namespaces.rs)
 
 **UTS namespace / `CLONE_NEWUTS` / Linux 2.6.19+**
 
@@ -56,7 +56,7 @@ Usage: `demo_uts_namespaces`
 
 ---
 
-### `hostname` — `src/bin/hostname.rs`
+### `hostname` — [`src/bin/hostname.rs`](src/bin/hostname.rs)
 
 **UTS namespace — `gethostname(2)` / `sethostname(2)` / Linux 2.6.19+**
 
@@ -72,7 +72,7 @@ Usage:
 
 ---
 
-### `demo_userns` — `src/bin/demo_userns.rs`
+### `demo_userns` — [`src/bin/demo_userns.rs`](src/bin/demo_userns.rs)
 
 **User namespace / `CLONE_NEWUSER` / Linux 3.8+**
 
@@ -89,7 +89,7 @@ Usage: `demo_userns`
 
 ---
 
-### `show_creds` — `src/bin/show_creds.rs`
+### `show_creds` — [`src/bin/show_creds.rs`](src/bin/show_creds.rs)
 
 **User namespace credentials / `/proc/self/status` / Linux 3.8+**
 
@@ -104,7 +104,7 @@ Usage: `show_creds`
 
 ---
 
-### `simple_init` — `src/bin/simple_init.rs`
+### `simple_init` — [`src/bin/simple_init.rs`](src/bin/simple_init.rs)
 
 **PID namespace init process / `CLONE_NEWPID` / Linux 3.8+**
 
@@ -119,7 +119,7 @@ Usage: `simple_init` (typically via `ns_child_exec --pid simple_init`)
 
 ---
 
-### `pidns_init_sleep` — `src/bin/pidns_init_sleep.rs`
+### `pidns_init_sleep` — [`src/bin/pidns_init_sleep.rs`](src/bin/pidns_init_sleep.rs)
 
 **PID namespace long-lived init / `CLONE_NEWPID` / Linux 3.8+**
 
@@ -134,7 +134,7 @@ Usage: `pidns_init_sleep` (via `ns_child_exec --pid pidns_init_sleep`)
 
 ---
 
-### `ns_child_exec` — `src/bin/ns_child_exec.rs`
+### `ns_child_exec` — [`src/bin/ns_child_exec.rs`](src/bin/ns_child_exec.rs)
 
 **Multi-namespace entry via fork + unshare + exec / All `CLONE_NEW*` / Linux 3.8+**
 
@@ -154,7 +154,7 @@ Usage: `ns_child_exec [--uts] [--ipc] [--net] [--pid] [--mnt] [--user] <cmd> [ar
 
 ---
 
-### `unshare` — `src/bin/unshare.rs`
+### `unshare` — [`src/bin/unshare.rs`](src/bin/unshare.rs)
 
 **`unshare(2)` — in-place namespace reassignment / All `CLONE_NEW*` / Linux 3.8+**
 
@@ -173,7 +173,7 @@ Usage: `unshare [--uts] [--ipc] [--net] [--pid] [--mnt] [--user] <cmd> [args...]
 
 ---
 
-### `ns_run` — `src/bin/ns_run.rs`
+### `ns_run` — [`src/bin/ns_run.rs`](src/bin/ns_run.rs)
 
 **`setns(2)` by PID + namespace type / All `CLONE_NEW*` / Linux 3.0+**
 
@@ -192,7 +192,7 @@ Example: `ns_run 1234 uts bash`
 
 ---
 
-### `ns_exec` — `src/bin/ns_exec.rs`
+### `ns_exec` — [`src/bin/ns_exec.rs`](src/bin/ns_exec.rs)
 
 **`setns(2)` by explicit file path / All namespace types / Linux 3.0+**
 
@@ -211,7 +211,7 @@ Example: `ns_exec /proc/1234/ns/uts /proc/1234/ns/mnt -- bash`
 
 ---
 
-### `multi_pidns` — `src/bin/multi_pidns.rs`
+### `multi_pidns` — [`src/bin/multi_pidns.rs`](src/bin/multi_pidns.rs)
 
 **Nested PID namespaces / `CLONE_NEWPID` / Linux 3.8+**
 
@@ -235,7 +235,7 @@ Usage: `multi_pidns`
 
 ---
 
-### `userns_setns_test` — `src/bin/userns_setns_test.rs`
+### `userns_setns_test` — [`src/bin/userns_setns_test.rs`](src/bin/userns_setns_test.rs)
 
 **`setns(2)` restrictions for user namespaces / `CLONE_NEWUSER` / Linux 3.8+**
 
@@ -265,7 +265,7 @@ Usage: `userns_setns_test`
 
 ---
 
-### `t_setns_userns` — `src/bin/t_setns_userns.rs`
+### `t_setns_userns` — [`src/bin/t_setns_userns.rs`](src/bin/t_setns_userns.rs)
 
 **`setns(2)` into a descendant user namespace / `CLONE_NEWUSER` / Linux 3.8+**
 
@@ -294,7 +294,7 @@ Usage: `t_setns_userns`
 
 ---
 
-### `userns_child_exec` — `src/bin/userns_child_exec.rs`
+### `userns_child_exec` — [`src/bin/userns_child_exec.rs`](src/bin/userns_child_exec.rs)
 
 **User namespace with UID/GID mapping + multi-namespace exec / `CLONE_NEWUSER` + others / Linux 3.8+**
 
@@ -317,7 +317,7 @@ Example: `userns_child_exec -Uu show_creds` (new user + UTS namespace; run `show
 
 ---
 
-### `ns_capable` — `src/bin/ns_capable.rs`
+### `ns_capable` — [`src/bin/ns_capable.rs`](src/bin/ns_capable.rs)
 
 **Capability sets inside a namespace / `caps` crate / Linux 3.8+**
 
@@ -336,7 +336,7 @@ Usage: `ns_capable`
 
 ---
 
-### `cred_launcher` — `src/bin/cred_launcher.rs`
+### `cred_launcher` — [`src/bin/cred_launcher.rs`](src/bin/cred_launcher.rs)
 
 **Credential switching before exec / `setresuid(2)` + `setresgid(2)` / TLPI §28.4**
 
@@ -358,7 +358,7 @@ Example: `cred_launcher -u 1000 -g 1000 -v -- id`
 
 ---
 
-### `time_namespace` — `src/bin/time_namespace.rs`
+### `time_namespace` — [`src/bin/time_namespace.rs`](src/bin/time_namespace.rs)
 
 **Time namespace / `CLONE_NEWTIME` / Linux 5.6+**
 

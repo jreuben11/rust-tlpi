@@ -48,9 +48,9 @@ an owned `User`/`Group` struct with no lifetime concerns.
 
 ## Binaries
 
-### `ugid_functions` — `src/bin/ugid_functions.rs`
+### `ugid_functions` — [`src/bin/ugid_functions.rs`](src/bin/ugid_functions.rs)
 
-**TLPI §8.1** | C source: `ugid_functions.c` / `ugid_functions.h`
+**TLPI §8.1** | C source: [`ugid_functions.c`](https://man7.org/tlpi/code/online/dist/users_groups/ugid_functions.c.html) / `ugid_functions.h`
 
 Demonstrates the two fundamental user/group lookups:
 - name → UID/GID via `getpwnam_r(3)` / `getgrnam_r(3)`
@@ -85,9 +85,9 @@ the `passwd:` and `group:` lines in `/etc/nsswitch.conf`.
 
 ---
 
-### `t_getpwnam_r` — `src/bin/t_getpwnam_r.rs`
+### `t_getpwnam_r` — [`src/bin/t_getpwnam_r.rs`](src/bin/t_getpwnam_r.rs)
 
-**TLPI §8.4** | C source: `t_getpwnam_r.c`
+**TLPI §8.4** | C source: [`t_getpwnam_r.c`](https://man7.org/tlpi/code/online/dist/users_groups/t_getpwnam_r.c.html)
 
 Focused demonstration of `getpwnam_r(3)` via the `nix` wrapper: prints every
 field of the `passwd` struct for a named user.
@@ -119,9 +119,9 @@ as the initial buffer size and doubling until the call succeeds.
 
 ---
 
-### `t_getpwent` — `src/bin/t_getpwent.rs`
+### `t_getpwent` — [`src/bin/t_getpwent.rs`](src/bin/t_getpwent.rs)
 
-**TLPI §8.3** | C source: `t_getpwent.c`
+**TLPI §8.3** | C source: [`t_getpwent.c`](https://man7.org/tlpi/code/online/dist/users_groups/t_getpwent.c.html)
 
 Iterates through the entire user database using the `getpwent(3)` three-call
 API and prints a tabular summary of login name, UID, GID, and home directory.
@@ -159,9 +159,9 @@ Linux/glibc extension, not POSIX) should be used instead.
 
 ---
 
-### `check_password` — `src/bin/check_password.rs`
+### `check_password` — [`src/bin/check_password.rs`](src/bin/check_password.rs)
 
-**TLPI §8.3** | C source: `check_password.c` | Guardrail: **[C]** (reads `/etc/shadow`)
+**TLPI §8.3** | C source: [`check_password.c`](https://man7.org/tlpi/code/online/dist/users_groups/check_password.c.html) | Guardrail: **[C]** (reads `/etc/shadow`)
 
 Reads the shadow password entry for a user via `getspnam(3)`, prompts for a
 password (with echo disabled) using `getpass(3)`, hashes the typed password

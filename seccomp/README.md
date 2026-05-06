@@ -60,7 +60,7 @@ TLPI book home: <https://man7.org/tlpi/>
 
 ## Binaries
 
-### `seccomp_deny_open` — `src/bin/seccomp_deny_open.rs`
+### `seccomp_deny_open` — [`src/bin/seccomp_deny_open.rs`](src/bin/seccomp_deny_open.rs)
 
 **TLPI §63.5 — Block `open(2)` and `openat(2)` with `SECCOMP_RET_ERRNO`**
 
@@ -89,7 +89,7 @@ On x86-64, glibc's `open(3)` wrapper calls `openat(2)` (with `AT_FDCWD` as
 
 ---
 
-### `seccomp_logging` — `src/bin/seccomp_logging.rs`
+### `seccomp_logging` — [`src/bin/seccomp_logging.rs`](src/bin/seccomp_logging.rs)
 
 **TLPI §63.5 — Log syscalls to the kernel audit ring without blocking them**
 
@@ -107,7 +107,7 @@ in production before switching to `ERRNO` or `KILL`.  The log appears in
 
 ---
 
-### `seccomp_trap_sigsys` — `src/bin/seccomp_trap_sigsys.rs`
+### `seccomp_trap_sigsys` — [`src/bin/seccomp_trap_sigsys.rs`](src/bin/seccomp_trap_sigsys.rs)
 
 **TLPI §63.5 — Catch blocked syscalls in a `SIGSYS` signal handler**
 
@@ -138,7 +138,7 @@ via direct `libc::write` to avoid re-entrancy through glibc stdio.
 
 ---
 
-### `seccomp_control_open` — `src/bin/seccomp_control_open.rs`
+### `seccomp_control_open` — [`src/bin/seccomp_control_open.rs`](src/bin/seccomp_control_open.rs)
 
 **TLPI §63.5 — Conditional filtering: block write-mode `open(2)` by inspecting `flags`**
 
@@ -173,7 +173,7 @@ and both are filtered here.
 
 ---
 
-### `seccomp_arg64` — `src/bin/seccomp_arg64.rs`
+### `seccomp_arg64` — [`src/bin/seccomp_arg64.rs`](src/bin/seccomp_arg64.rs)
 
 **TLPI §63.5 — Exact 64-bit argument match: block `kill(2)` for `SIGKILL` only**
 
@@ -202,7 +202,7 @@ during the demonstration.
 
 ---
 
-### `seccomp_multiarch` — `src/bin/seccomp_multiarch.rs`
+### `seccomp_multiarch` — [`src/bin/seccomp_multiarch.rs`](src/bin/seccomp_multiarch.rs)
 
 **TLPI §63.6 — Architecture-aware filter: covering both x86-64 and IA-32 ABIs**
 
@@ -238,7 +238,7 @@ evaluator.
 
 ---
 
-### `seccomp_perf` — `src/bin/seccomp_perf.rs`
+### `seccomp_perf` — [`src/bin/seccomp_perf.rs`](src/bin/seccomp_perf.rs)
 
 **TLPI §63.7 — Measure BPF filter overhead per syscall**
 
@@ -270,7 +270,7 @@ two numbers would come from different processes and not be comparable.
 
 ---
 
-### `seccomp_launch` — `src/bin/seccomp_launch.rs`
+### `seccomp_launch` — [`src/bin/seccomp_launch.rs`](src/bin/seccomp_launch.rs)
 
 **TLPI §63.5 — Install a minimal whitelist before exec'ing an untrusted child**
 
@@ -300,7 +300,7 @@ file creation, network access, or privilege escalation.
 
 ---
 
-### `seccomp_user_notification` — `src/bin/seccomp_user_notification.rs`
+### `seccomp_user_notification` — [`src/bin/seccomp_user_notification.rs`](src/bin/seccomp_user_notification.rs)
 
 **TLPI §63.6 — Supervisor intercepts syscalls via `SECCOMP_RET_USER_NOTIF`**
 
@@ -340,7 +340,7 @@ return value.
 
 ---
 
-### `dump_seccomp_filter` — `src/bin/dump_seccomp_filter.rs`
+### `dump_seccomp_filter` — [`src/bin/dump_seccomp_filter.rs`](src/bin/dump_seccomp_filter.rs)
 
 **TLPI §63.8 — Retrieve and decode a seccomp BPF filter via `PTRACE_SECCOMP_GET_FILTER`**
 
@@ -393,7 +393,7 @@ raw constant `0x420c` from `<linux/ptrace.h>`.
 
 ---
 
-### `landlock_fs` — `src/bin/landlock_fs.rs`
+### `landlock_fs` — [`src/bin/landlock_fs.rs`](src/bin/landlock_fs.rs)
 
 **TLPI §63.7 — Landlock v1 filesystem sandboxing**
 
@@ -435,7 +435,7 @@ After restriction, any access not explicitly granted returns `EACCES`.
 
 ---
 
-### `landlock_net` — `src/bin/landlock_net.rs`
+### `landlock_net` — [`src/bin/landlock_net.rs`](src/bin/landlock_net.rs)
 
 **TLPI §63.7 — Landlock v4 TCP bind/connect port restrictions (Linux 6.7+)**
 
@@ -465,7 +465,7 @@ On kernels older than 6.7, `ABI::V4` degrades to `PartiallyEnforced` or
 
 ---
 
-### `landlock_refer` — `src/bin/landlock_refer.rs`
+### `landlock_refer` — [`src/bin/landlock_refer.rs`](src/bin/landlock_refer.rs)
 
 **TLPI §63.7 — Landlock v2 `LANDLOCK_ACCESS_FS_REFER`: cross-directory rename control**
 

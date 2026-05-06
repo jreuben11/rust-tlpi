@@ -16,9 +16,9 @@ TLPI home: https://man7.org/tlpi/
 
 ## Binaries
 
-### `pmsg_create` — `src/bin/pmsg_create.rs`
+### `pmsg_create` — [`src/bin/pmsg_create.rs`](src/bin/pmsg_create.rs)
 
-**TLPI §52.4** | C source: `pmsg_create.c`
+**TLPI §52.4** | C source: [`pmsg_create.c`](https://man7.org/tlpi/code/online/dist/pmsg/pmsg_create.c.html)
 
 Creates or opens a POSIX message queue.  Demonstrates `mq_open(3)` with creation flags
 and `mq_attr` to set queue capacity and message-size limits.
@@ -54,9 +54,9 @@ state.
 
 ---
 
-### `pmsg_send` — `src/bin/pmsg_send.rs`
+### `pmsg_send` — [`src/bin/pmsg_send.rs`](src/bin/pmsg_send.rs)
 
-**TLPI §52.5** | C source: `pmsg_send.c`
+**TLPI §52.5** | C source: [`pmsg_send.c`](https://man7.org/tlpi/code/online/dist/pmsg/pmsg_send.c.html)
 
 Sends a single message to an existing queue.
 
@@ -80,9 +80,9 @@ larger than `mq_msgsize` results in `EMSGSIZE`.
 
 ---
 
-### `pmsg_receive` — `src/bin/pmsg_receive.rs`
+### `pmsg_receive` — [`src/bin/pmsg_receive.rs`](src/bin/pmsg_receive.rs)
 
-**TLPI §52.5** | C source: `pmsg_receive.c`
+**TLPI §52.5** | C source: [`pmsg_receive.c`](https://man7.org/tlpi/code/online/dist/pmsg/pmsg_receive.c.html)
 
 Removes and prints the highest-priority message from a queue.
 
@@ -107,9 +107,9 @@ With `O_NONBLOCK` on an empty queue the kernel returns `EAGAIN`.
 
 ---
 
-### `pmsg_getattr` — `src/bin/pmsg_getattr.rs`
+### `pmsg_getattr` — [`src/bin/pmsg_getattr.rs`](src/bin/pmsg_getattr.rs)
 
-**TLPI §52.4** | C source: `pmsg_getattr.c`
+**TLPI §52.4** | C source: [`pmsg_getattr.c`](https://man7.org/tlpi/code/online/dist/pmsg/pmsg_getattr.c.html)
 
 Displays the attributes of an existing queue.
 
@@ -134,9 +134,9 @@ Unprivileged processes are limited to `maxmsg ≤ /proc/sys/fs/mqueue/msg_max` a
 
 ---
 
-### `pmsg_unlink` — `src/bin/pmsg_unlink.rs`
+### `pmsg_unlink` — [`src/bin/pmsg_unlink.rs`](src/bin/pmsg_unlink.rs)
 
-**TLPI §52.4** | C source: `pmsg_unlink.c`
+**TLPI §52.4** | C source: [`pmsg_unlink.c`](https://man7.org/tlpi/code/online/dist/pmsg/pmsg_unlink.c.html)
 
 Removes a queue name from `/dev/mqueue/`.
 
@@ -156,9 +156,9 @@ decoupled from the lifetime of the kernel object.
 
 ---
 
-### `mq_notify_sig` — `src/bin/mq_notify_sig.rs`
+### `mq_notify_sig` — [`src/bin/mq_notify_sig.rs`](src/bin/mq_notify_sig.rs)
 
-**TLPI §52.6** | C source: `mq_notify_sig.c`
+**TLPI §52.6** | C source: [`mq_notify_sig.c`](https://man7.org/tlpi/code/online/dist/pmsg/mq_notify_sig.c.html)
 
 Demonstrates `mq_notify(3)` with `SIGEV_SIGNAL`: the process receives `SIGUSR1` when a
 message arrives on a previously empty queue.
@@ -193,9 +193,9 @@ on the same queue returns `EBUSY`.
 
 ---
 
-### `mq_notify_siginfo` — `src/bin/mq_notify_siginfo.rs`
+### `mq_notify_siginfo` — [`src/bin/mq_notify_siginfo.rs`](src/bin/mq_notify_siginfo.rs)
 
-**TLPI §52.6** | C source: `mq_notify_siginfo.c`
+**TLPI §52.6** | C source: [`mq_notify_siginfo.c`](https://man7.org/tlpi/code/online/dist/pmsg/mq_notify_siginfo.c.html)
 
 Extends `mq_notify_sig` by embedding the queue descriptor in `sigevent.sigev_value`
 so the three-argument `SA_SIGINFO` handler can identify the queue without a global
@@ -227,9 +227,9 @@ registration time.  This avoids the need for a separate global to track which qu
 
 ---
 
-### `mq_notify_sigwaitinfo` — `src/bin/mq_notify_sigwaitinfo.rs`
+### `mq_notify_sigwaitinfo` — [`src/bin/mq_notify_sigwaitinfo.rs`](src/bin/mq_notify_sigwaitinfo.rs)
 
-**TLPI §52.6** | C source: `mq_notify_sigwaitinfo.c`
+**TLPI §52.6** | C source: [`mq_notify_sigwaitinfo.c`](https://man7.org/tlpi/code/online/dist/pmsg/mq_notify_sigwaitinfo.c.html)
 
 Uses `sigwaitinfo(2)` to synchronously consume the `SIGUSR1` notification instead of
 installing a signal handler, eliminating the async-signal-safety constraint entirely.
@@ -260,9 +260,9 @@ notification the program re-registers and loops.
 
 ---
 
-### `mq_notify_thread` — `src/bin/mq_notify_thread.rs`
+### `mq_notify_thread` — [`src/bin/mq_notify_thread.rs`](src/bin/mq_notify_thread.rs)
 
-**TLPI §52.6** | C source: `mq_notify_thread.c`
+**TLPI §52.6** | C source: [`mq_notify_thread.c`](https://man7.org/tlpi/code/online/dist/pmsg/mq_notify_thread.c.html)
 
 Demonstrates `mq_notify` with `SIGEV_THREAD`: the kernel spawns a new POSIX thread and
 calls a callback function when a message arrives.
@@ -307,9 +307,9 @@ stack size).
 
 ---
 
-### `mq_notify_via_signal` — `src/bin/mq_notify_via_signal.rs`
+### `mq_notify_via_signal` — [`src/bin/mq_notify_via_signal.rs`](src/bin/mq_notify_via_signal.rs)
 
-**TLPI §52.6** | C source: `mq_notify_via_signal.c`
+**TLPI §52.6** | C source: [`mq_notify_via_signal.c`](https://man7.org/tlpi/code/online/dist/pmsg/mq_notify_via_signal.c.html)
 
 Shows the canonical persistent-notification pattern: re-register *inside* the signal
 handler, before draining, to close the race window where a new message could arrive
@@ -344,9 +344,9 @@ guarantees no messages are silently dropped.
 
 ---
 
-### `mq_notify_via_thread` — `src/bin/mq_notify_via_thread.rs`
+### `mq_notify_via_thread` — [`src/bin/mq_notify_via_thread.rs`](src/bin/mq_notify_via_thread.rs)
 
-**TLPI §52.6** | C source: `mq_notify_via_thread.c`
+**TLPI §52.6** | C source: [`mq_notify_via_thread.c`](https://man7.org/tlpi/code/online/dist/pmsg/mq_notify_via_thread.c.html)
 
 The thread variant of the persistent-notification pattern: the `SIGEV_THREAD` callback
 re-registers before draining, then processes all queued messages.

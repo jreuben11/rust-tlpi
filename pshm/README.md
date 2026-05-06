@@ -15,8 +15,8 @@ TLPI home: https://man7.org/tlpi/
 
 ## Binaries
 
-### `pshm_create` — `src/bin/pshm_create.rs`
-**TLPI §54.2** | C source: `pshm_create.c`
+### `pshm_create` — [`src/bin/pshm_create.rs`](src/bin/pshm_create.rs)
+**TLPI §54.2** | C source: [`pshm_create.c`](https://man7.org/tlpi/code/online/dist/pshm/pshm_create.c.html)
 
 Creates (or opens) a POSIX shared memory object, sets its size with `ftruncate`, maps it,
 then immediately unmaps.  The object persists in `/dev/shm` after the process exits.
@@ -49,8 +49,8 @@ call, and `size` matches in both calls.
 
 ---
 
-### `pshm_write` — `src/bin/pshm_write.rs`
-**TLPI §54.2** | C source: `pshm_write.c`
+### `pshm_write` — [`src/bin/pshm_write.rs`](src/bin/pshm_write.rs)
+**TLPI §54.2** | C source: [`pshm_write.c`](https://man7.org/tlpi/code/online/dist/pshm/pshm_write.c.html)
 
 Opens an existing shared memory object, resizes it to exactly fit the supplied string,
 maps it writable, copies the bytes in with `ptr::copy_nonoverlapping`, then unmaps.
@@ -73,8 +73,8 @@ that maps the same object.
 
 ---
 
-### `pshm_read` — `src/bin/pshm_read.rs`
-**TLPI §54.2** | C source: `pshm_read.c`
+### `pshm_read` — [`src/bin/pshm_read.rs`](src/bin/pshm_read.rs)
+**TLPI §54.2** | C source: [`pshm_read.c`](https://man7.org/tlpi/code/online/dist/pshm/pshm_read.c.html)
 
 Opens an existing shared memory object read-only, discovers its current size via
 `fstat(2)`, maps it with `PROT_READ | MAP_SHARED`, writes the raw bytes to stdout, then
@@ -100,8 +100,8 @@ implicitly through `ftruncate`.
 
 ---
 
-### `pshm_unlink` — `src/bin/pshm_unlink.rs`
-**TLPI §54.2** | C source: `pshm_unlink.c`
+### `pshm_unlink` — [`src/bin/pshm_unlink.rs`](src/bin/pshm_unlink.rs)
+**TLPI §54.2** | C source: [`pshm_unlink.c`](https://man7.org/tlpi/code/online/dist/pshm/pshm_unlink.c.html)
 
 Removes a named shared memory object from the filesystem namespace by calling
 `shm_unlink(3)`.  Mirrors `unlink(2)` semantics: the name disappears immediately, but any
